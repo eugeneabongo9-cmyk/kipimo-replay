@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Kipimo Replay · Release investigation</title>
+<style>
+:root{--ink:#192b30;--sub:#50666a;--line:#d9e3df;--paper:#f3f6f2;--mint:#baedd5;--green:#006549;--red:#a23924;--redbg:#ffede4;--greenbg:#e2f6eb;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:1160px;margin:auto;padding:0 32px}
+header{background:#142c30;color:white}
+.head,.brand,.row,.controls,.pair,.summary,.drow{display:flex;align-items:center;gap:14px}
+.head,.row,.drow{justify-content:space-between}
+.head{min-height:75px}.brand{font-size:23px;letter-spacing:-.8px;font-weight:700;gap:7px}
+.brand span{font-weight:400;color:#b8d0cc}.mark{width:33px;height:33px;margin-right:4px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4vw,49px);letter-spacing:-.048em;line-height:1.06;margin:9px 0 13px;font-weight:660}
+h2{font-size:20px;line-height:1.3;letter-spacing:-.55px}
+h3{font-size:17px;line-height:1.4}
+button,select{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
+button,.select{font-size:14px;font-weight:600;border-radius:8px;padding:10px 16px}
+button:hover{filter:brightness(.95);text-decoration:underline}
+button:focus-visible,select:focus-visible{outline:3px solid #448bed;outline-offset:3px}
+.primary{background:var(--mint);color:#102f2b}
+.mono,.eyebrow,.badge,.caption,.score,.cell span,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.eyebrow,.badge,.caption{font-size:11px;letter-spacing:1.2px;font-weight:650;text-transform:uppercase;color:var(--sub)}
+.hero{padding:34px 0 26px;display:flex;justify-content:space-between;align-items:center;gap:24px}
+.hero p{max-width:645px;color:var(--sub);font-size:16px}
+.switch{background:#e4ebe7;display:flex;gap:2px;padding:4px;border-radius:11px;flex-shrink:0}
+.switch button{color:var(--sub);padding:9px 16px}
+.switch button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 5px #182a3124}
+.board{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin-bottom:18px}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:23px 25px;min-width:0}
+.badge{border-radius:5px;letter-spacing:.4px;padding:5px 9px;display:inline-block}
+.bad,.badge.bad{color:var(--red)}.good,.badge.good{color:var(--green)}
+.badge.bad{background:var(--redbg)}.badge.good{background:var(--greenbg)}
+.summary{font-size:42px;letter-spacing:-2px;font-weight:600;line-height:1.1;margin:20px 0 10px;gap:15px}
+.summary .start{color:var(--sub);font-weight:450}
+.arrow{color:#7e9691;font-size:26px;font-weight:400}
+.description,.help,.foot{font-size:14px;color:var(--sub)}
+.help{font-size:13px;margin-top:10px}
+.labels,.stat{display:grid;grid-template-columns:1.4fr 2fr 1fr;gap:14px;align-items:center}
+.labels{margin-top:20px;padding-top:15px;border-top:1px solid var(--line)}
+.labels :last-child,.change{text-align:right}
+.stat{margin-top:13px}
+.bars{display:flex;flex-direction:column;gap:4px}.track{height:7px;border-radius:3px;background:#e9eeea}
+.fill{display:block;border-radius:3px;height:100%;background:#96ada8}
+.fill.after{background:#137e64}.fill.loss{background:#c55537}
+.num{font-weight:500;font-size:14px;white-space:nowrap}
+.stat b{font-size:14px;display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.cell{background:#f6f8f6;border-radius:9px;padding:11px 15px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:4px}
+.cell span{font-size:11px;color:var(--sub);grid-column:1/-1}
+.cell b{font-size:14px;font-weight:550}
+.cell strong{font-size:23px;letter-spacing:-.7px}
+.cell.active{background:#193c3e;color:white}.cell.active span{color:#bce6d8}
+.explain{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.explain b{color:var(--green)}
+.select{border:1px solid #cad7d2;background:white;min-width:190px;max-width:100%;font-size:14px}
+.q{font-size:21px;letter-spacing:-.45px;font-weight:550;margin:18px 0 5px}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:21px 0}
+.source{border-left:3px solid #a3bbb3;padding-left:15px}
+.source.right{border-color:#16866b}.source.wrong{border-color:#d2674a}
+.source p{margin:8px 0}.source .num{font-weight:600}
+.note{font-size:14px;padding:13px 16px;background:#f3f6f2;border-radius:8px}
+.foot{padding:18px 0 27px;font-size:13px}
+.foot a{color:var(--green)}
+dialog{width:min(920px,94vw);padding:0;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px}
+dialog::backdrop{background:#0f272ec9}
+.drow{padding:14px 22px;background:white;border-bottom:1px solid var(--line)}
+dialog .body{padding:18px 24px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:57vh;overflow:auto;font:14px/1.6 var(--mono);padding:17px;border:1px solid var(--line);background:white;border-radius:8px}
+@media(max-width:860px){.board,.sources{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column;gap:15px}.head{min-height:65px}.sources{gap:17px}.wrap{padding:0 20px}}
+@media(max-width:530px){.wrap{padding:0 14px}.panel{padding:18px 15px}.hero{padding:24px 0 18px}.row,.drow{flex-wrap:wrap;gap:10px}.brand{font-size:19px;gap:5px}.primary{font-size:13px;padding:9px 10px}.mark{width:26px;height:26px}.cell{padding:10px;grid-template-columns:1fr}.cell b{font-size:13px}.cell strong{font-size:21px}.summary{font-size:34px;gap:12px}.labels,.stat{grid-template-columns:1.2fr 1.4fr 1fr;gap:9px}.eyebrow,.caption{font-size:10px;letter-spacing:.6px}.q{font-size:19px}.select{width:100%}dialog .body{padding:12px}.stat b{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap head"><div class="brand"><svg viewBox="0 0 32 32" class="mark" aria-hidden="true"><path d="M4 3h6v26H4zm9 11L23 3h8L20 14zm0 4h7l11 11h-8z" fill="#b4ecd2"/></svg>Kipimo <span>Replay</span></div><button class="primary" id="open">View build prompt</button></div></header>
+<main class="wrap">
+<div class="hero">
+<div><div class="eyebrow">Synthetic timetables &nbsp; / &nbsp; 16 questions</div>
+<h1 id="title">Should this update ship?</h1><p id="lede" aria-live="polite"></p></div>
+<div class="switch" role="group" aria-label="Compare versions"><button id="candidate" aria-pressed="true">Candidate</button><button id="repair" aria-pressed="false">Repair</button></div>
+</div>
+<section class="board" aria-label="Release results">
+<article class="panel">
+<div class="row"><h2>Correct answers</h2><span class="badge" id="verdict"></span></div>
+<div class="summary"><span class="start" id="before"></span><span class="arrow">→</span><strong id="after"></strong></div>
+<p class="description" id="diff"></p>
+<div class="labels caption"><span>Language</span><span>Before / after</span><span>Change</span></div>
+<div id="stats"></div>
+</article>
+<article class="panel">
+<h2>Which change mattered?</h2>
+<p class="help">The same 16 questions, replayed four ways.</p>
+<div class="grid" id="grid"></div>
+<p class="explain" id="effect"></p>
+</article>
+</section>
+<section class="panel" aria-labelledby="inspect">
+<div class="row"><h2 id="inspect">Inspect the evidence</h2><select class="select" aria-label="Select question" id="pick"></select></div>
+<div aria-live="polite"><p class="q" id="question"></p><p class="description" id="gold"></p>
+<div class="sources" id="sources"></div>
+<p class="note" id="note"></p></div>
+</section>
+<div class="foot">This local demo uses lexical search and a rule-based time reader. A fixture pass means neither language lost correct answers. These 16 authored examples cannot establish model quality on real traffic. One error remains on EN-08.</div>
+</main>
+<dialog id="dialog" aria-labelledby="p-title">
+<div class="drow"><h2 id="p-title">GitHub build prompt</h2><div class="controls"><button class="primary" id="copy">Copy prompt</button><button id="close">Close ×</button></div></div>
+<div class="body"><p>Open your target repository in a coding agent, then paste the entire prompt. It works with an empty checkout or the starter kit.</p><pre id="prompt" tabindex="0">%%PROMPT%%</pre><div role="status" id="status" class="description"></div></div>
+</dialog>
+<script id="payload" type="application/json">%%PAYLOAD%%</script>
+<script>
+"use strict";
+const data=JSON.parse(document.getElementById('payload').textContent);
+const $=id=>document.getElementById(id);
+const fmt=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
+const el=(tag,cls='',txt='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
+const names={en:'English',sw:'Kiswahili'};
+let mode='candidate';
+const label=id=>({'SW-02':'Lost route number','SW-04':'Lost route number','EN-08':'Remaining error','EN-01':'Updated departure','EN-07':'No published time','SW-08':'No published time'}[id]||'Trace');
+for(const [id] of data.questions) $('pick').add(new Option(id+'  ·  '+label(id),id));
+$('pick').value='SW-02';
+function draw(){
+  const obj=data[mode], c=obj.counts.all, delta=c['11']-c['00'], blocked=obj.decision==='BLOCK_FIXTURE';
+  for(const k of ['candidate','repair']) $(k).setAttribute('aria-pressed',String(k===mode));
+  $('title').textContent=blocked?'The total rose. Kiswahili fell.':'The repair restores both routes.';
+  $('lede').textContent=blocked?'A better time reader hides two search errors. The language check blocks the update.':'Keeping one-digit route numbers fixes both search errors. The reader still confuses boarding with departure on EN-08.';
+  $('verdict').textContent=blocked?'Fixture blocked':'Fixture passed';
+  $('verdict').className='badge '+(blocked?'bad':'good');
+  $('before').textContent=c['00']+'/16';$('after').textContent=c['11']+'/16';
+  $('diff').textContent=fmt(delta)+' correct answers overall, including correct abstentions.';
+  $('stats').replaceChildren();
+  for(const [lang,name] of Object.entries(names)){
+    const counts=obj.counts[lang],before=counts['00'],after=counts['11'],d=after-before;
+    const row=el('div','stat'), l=el('div'), bars=el('div','bars');
+    l.append(el('b','',name),el('span','num',before+'/8 → '+after+'/8'));
+    for(const [i,n] of [before,after].entries()){
+      const bar=el('div','track'), fill=el('span','fill '+(i?(d<0?'loss':'after'):''));
+      fill.style.width=n*12.5+'%';bar.append(fill);bars.append(bar)
+    }
+    row.append(l,bars,el('div','change num '+(d>0?'good':d<0?'bad':''),fmt(d)+' / 8'));
+    $('stats').append(row)
+  }
+  $('grid').replaceChildren();
+  for(const [cell,title] of [['00','Baseline'],['10','Search only'],['01','Reader only'],['11','Both changes']]){
+    const card=el('div','cell '+(cell==='11'?'active':''));
+    card.append(el('span','',cell),el('b','',title),el('strong','',c[cell]+'/16'));$('grid').append(card)
+  }
+  $('effect').textContent='Search '+fmt(c['10']-c['00'])+'   ·   Reader '+fmt(c['01']-c['00'])+'   ·   Interaction '+fmt(c['11']-c['10']-c['01']+c['00'])+'. '+(blocked?'The reader gains four answers, while search loses two.':'The original reader gain survives the tokenizer repair.');
+  showTrace()
+}
+function showTrace(){
+  const key=$('pick').value,[time,gold]=data.gold[key], [id,lang,q]=data.questions.find(r=>r[0]===key);
+  $('question').textContent=q;$('question').lang=lang;
+  $('gold').textContent=names[lang]+'  ·  Expected '+(time?time+' from '+gold:'abstention without a citation');
+  $('sources').replaceChildren();
+  for(const cell of ['00','11']){
+    const row=data[mode].events.find(e=>e.id===key&&e.cell===cell);
+    const ok=row.answer===time&&row.citation===gold;
+    const card=el('div','source '+(ok?'right':'wrong'));
+    const title=cell==='00'?'Baseline':mode==='repair'?'Repair':'Candidate';
+    const text=el('p','',data.docs[row.hits[0]]);text.lang=lang;
+    card.append(el('div','caption',title+'   ·   Top passage '+row.hits[0]),text,
+      el('span','num '+(ok?'good':'bad'),(row.answer||'Abstain')+'  ·  '+(ok?'Correct':'Incorrect')));
+    $('sources').append(card)
+  }
+  $('note').textContent=['SW-02','SW-04'].includes(key)?(mode==='repair'?'The tokenizer preserves the digit 2. Route 2 ranks above route 1 again.':'Removing single-character tokens erases the route number. Both passages tie and the lower ID wins. The reader quotes the wrong route accurately.'):
+    key==='EN-08'?'Both readers choose the first clock value when there is no explicit current-time marker. Boarding starts at 14:40, but departure is 15:05.':
+    !time?'The retrieved passage has no confirmed time. The reader correctly declines to answer.':
+    ['EN-01','EN-02','EN-03','EN-04'].includes(key)?'Both searches retrieve the right schedule. The new reader selects the time marked “Now” instead of the superseded departure.':
+    'Both versions return the expected time and document on this question.';
+}
+$('candidate').onclick=()=>{mode='candidate';draw()};$('repair').onclick=()=>{mode='repair';draw()};
+$('pick').onchange=showTrace;
+$('open').onclick=()=>{$('status').textContent='';$('dialog').showModal()};
+$('close').onclick=()=>$('dialog').close();
+$('copy').onclick=async()=>{
+  const text=$('prompt').textContent;
+  try{await navigator.clipboard.writeText(text);$('status').textContent='Copied the full prompt.'}
+  catch{const r=document.createRange();r.selectNodeContents($('prompt'));getSelection().removeAllRanges();getSelection().addRange(r);
+    let ok=false;try{ok=document.execCommand('copy')}catch{}
+    $('status').textContent=ok?'Copied the full prompt.':'Full prompt selected. Press Ctrl+C or ⌘C to copy.'}
+};
+draw()
+</script>
+</body></html>

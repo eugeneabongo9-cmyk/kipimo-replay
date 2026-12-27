@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "source": "authored parallel synthetic families",
+  "seed": 173,
+  "splits": {"train": 100, "tune": 30, "calibrate": 30, "evaluation": 80},
+  "evaluation": "one frozen evaluation, exploratory use thereafter",
+  "languages": ["en","sw"],
+  "metrics": ["macro_success","en_success","sw_success","en_coverage","sw_coverage"],
+  "floors": [-0.01, -0.02, -0.02, -0.02, -0.02],
+  "alpha": 0.05,
+  "draws": 10000,
+  "min_families": 200,
+  "max_p95_ms": 250,
+  "power_target": 0.8,
+  "miracl": {"sw":"entire corpus, all dev topics","en":"first official 500000 passage shard, all dev topics","ranker":"BM25 with k1=1.2 b=0.75, distinct query terms, title + text","endpoints":["nDCG@10","Recall@20"]},
+  "policy": "No production pass from synthetic, retrieval-only or unreviewed labels"
+}

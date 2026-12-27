@@ -1,0 +1,68 @@
+{
+  "e5/model_quantized.onnx": {
+    "bytes": 118308185,
+    "profile": "e5",
+    "sha256": "f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193",
+    "url": "https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/onnx/model_quantized.onnx"
+  },
+  "e5/tokenizer.json": {
+    "bytes": 17082730,
+    "profile": "e5",
+    "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+    "url": "https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/tokenizer.json"
+  },
+  "en/docs-0.jsonl.gz": {
+    "bytes": 98856369,
+    "profile": "en",
+    "sha256": "f437e7f1a3c8e62a3d8dc7cc510db9b8ae40f6d088912324ab732f2bf51293f0",
+    "url": "https://huggingface.co/datasets/miracl/miracl-corpus/resolve/d921ec7e349ce0d28daf30b2da9da5ee698bef0d/miracl-corpus-v1.0-en/docs-0.jsonl.gz"
+  },
+  "m/qrels.miracl-v1.0-en-dev.tsv": {
+    "bytes": 167817,
+    "profile": "en",
+    "sha256": "a0af836c300e85088c4d73449492e2378280f967cac032853c9e11f3bc8a8d81",
+    "url": "https://huggingface.co/datasets/miracl/miracl/resolve/5be20db9509754dadad47689368639fcec739c00/miracl-v1.0-en/qrels/qrels.miracl-v1.0-en-dev.tsv"
+  },
+  "m/qrels.miracl-v1.0-sw-dev.tsv": {
+    "bytes": 89581,
+    "profile": "sw",
+    "sha256": "a1e6438ac732dabd9a24fd5c8dfc0c64168aea81ff477d8b1986fde5ad193a63",
+    "url": "https://huggingface.co/datasets/miracl/miracl/resolve/5be20db9509754dadad47689368639fcec739c00/miracl-v1.0-sw/qrels/qrels.miracl-v1.0-sw-dev.tsv"
+  },
+  "m/topics.miracl-v1.0-en-dev.tsv": {
+    "bytes": 36782,
+    "profile": "en",
+    "sha256": "25d9e6d17656674fd7aa3b67ee912c71545e664a842b147bfc17e9ff391db3da",
+    "url": "https://huggingface.co/datasets/miracl/miracl/resolve/5be20db9509754dadad47689368639fcec739c00/miracl-v1.0-en/topics/topics.miracl-v1.0-en-dev.tsv"
+  },
+  "m/topics.miracl-v1.0-sw-dev.tsv": {
+    "bytes": 21465,
+    "profile": "sw",
+    "sha256": "15cde3f614cb75b3106fb4606a16162140ee157da22c4a57aae756571788b722",
+    "url": "https://huggingface.co/datasets/miracl/miracl/resolve/5be20db9509754dadad47689368639fcec739c00/miracl-v1.0-sw/topics/topics.miracl-v1.0-sw-dev.tsv"
+  },
+  "sw/docs-0.jsonl.gz": {
+    "bytes": 10199394,
+    "profile": "sw",
+    "sha256": "1a604a6571cd74061ba2778082bfff7eddc734c9076e11c5bad04125a39fd246",
+    "url": "https://huggingface.co/datasets/miracl/miracl-corpus/resolve/d921ec7e349ce0d28daf30b2da9da5ee698bef0d/miracl-corpus-v1.0-sw/docs-0.jsonl.gz"
+  },
+  "t5/decoder_model_quantized.onnx": {
+    "bytes": 58943318,
+    "profile": "t5",
+    "sha256": "7f090cbd1281a9c896a070b424ceb18df45da6e78d16895a14c72387708db216",
+    "url": "https://huggingface.co/Xenova/flan-t5-small/resolve/311454e83bc784267fd7eef5940ee854144abbec/onnx/decoder_model_quantized.onnx"
+  },
+  "t5/encoder_model_quantized.onnx": {
+    "bytes": 35759127,
+    "profile": "t5",
+    "sha256": "968ce399b8dcdfd4c36833db51e9f78f327f7272ee9e2777fc2b3c8693208e90",
+    "url": "https://huggingface.co/Xenova/flan-t5-small/resolve/311454e83bc784267fd7eef5940ee854144abbec/onnx/encoder_model_quantized.onnx"
+  },
+  "t5/tokenizer.json": {
+    "bytes": 2422164,
+    "profile": "t5",
+    "sha256": "d7af4599a1914d04aaf44839418757f40ccca4c78033edeba369484978378335",
+    "url": "https://huggingface.co/Xenova/flan-t5-small/resolve/311454e83bc784267fd7eef5940ee854144abbec/tokenizer.json"
+  }
+}

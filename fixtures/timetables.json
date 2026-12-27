@@ -1,0 +1,18 @@
+[
+  ["e01","en","Aster service. Previously 07:45. Now 08:10."],
+  ["e02","en","Cedar service. Previously 09:10. Now 09:25."],
+  ["e03","en","Ember service. Previously 10:00. Now 10:20."],
+  ["e04","en","Harbor service. Previously 13:15. Now 13:55."],
+  ["e05","en","Lumen service. Departs 12:10."],
+  ["e06","en","Willow service. Departs 15:25."],
+  ["e07","en","Fern service. Departure pending."],
+  ["e08","en","Sage service. Boarding 14:40. Departure 15:05."],
+  ["s01","sw","Treni ya Miale, njia ya 1, inaondoka saa 06:10."],
+  ["s02","sw","Treni ya Miale, njia ya 2, inaondoka saa 06:40."],
+  ["s03","sw","Treni ya Mawimbi, njia ya 1, inaondoka saa 17:15."],
+  ["s04","sw","Treni ya Mawimbi, njia ya 2, inaondoka saa 17:45."],
+  ["s05","sw","Treni ya Bahari inaondoka saa 11:20."],
+  ["s06","sw","Treni ya Zawadi inaondoka saa 12:05."],
+  ["s07","sw","Treni ya Nyota inaondoka saa 13:30."],
+  ["s08","sw","Muda wa kuondoka kwa treni ya Amani bado haujatangazwa."]
+]
