@@ -1,0 +1,11 @@
+/build/
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+.cache/
+
+node_modules/
+.ruff_cache/
+.DS_Store
