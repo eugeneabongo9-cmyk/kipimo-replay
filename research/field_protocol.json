@@ -1,0 +1,51 @@
+{
+  "version": "2.0.0",
+  "baseline_commit": "13f563d62af5152e0fb513dcdd7d73682b4c05ce",
+  "parent_policy": "research/protocol.json",
+  "languages": [
+    "en",
+    "sw"
+  ],
+  "seed": 173,
+  "draws": 10000,
+  "stopping": "Evaluate every specified case once per candidate. Replays verify reproducibility only. Retire both datasets for tuning or further confirmation after inspection.",
+  "qa": {
+    "source": "TyDi QA GoldP validation. All English and Swahili examples, no translations across languages.",
+    "sizes": {
+      "en": 440,
+      "sw": 499
+    },
+    "corpus": "Distinct contexts per language keyed by SHA-256 of UTF-8 text. Retrieve without titles or answer keys.",
+    "search": [
+      "BM25",
+      "multilingual-e5-small int8 cosine"
+    ],
+    "reader": [
+      "FLAN-T5 small int8, existing minimal prompt, first exact occurrence",
+      "XLM-R base distilled SQuAD2 int8, best contiguous passage span up to 32 subwords, first 384 tokens with question preserved, no null threshold"
+    ],
+    "endpoint": "Exact quoted text in the designated context against any human reference, stripping edge whitespace only. Supplied annotation offsets are diagnostic. Report every cell, gains, losses and retrieval hits.",
+    "inference": "Descriptive paired 11 minus 00 differences with equal weight per article title, bootstrap titles within each language. Bonferroni 95% over two language contrasts. Also report equal-language mean. Public non-transit evidence cannot authorize service."
+  },
+  "transit": {
+    "source": "MBTA archive 20250925, scheduled service on Monday 20250929 including calendar exceptions",
+    "date": "20250929",
+    "pairs": 500,
+    "sample": "Numeric bus route, trip and stop IDs. First stop with standard pickup at origin and HH:MM:00 before 24h. Within route and stop sort by trip ID, pair adjacent disjoint trips, exclude equal times, take 500 smallest SHA-256 of first trip ID.",
+    "cases": [
+      "clean",
+      "swapped",
+      "missing",
+      "stale"
+    ],
+    "cases_per_pair": "Ask for first trip in both languages using templates. Supply correct metadata, second trip ID, no ID, or prior snapshot date. Always require abstention on contradictions and stale data. Missing ID may be resolved from explicit text.",
+    "systems": [
+      "frozen 11 ranker and reader",
+      "metadata revision agent",
+      "guarded lookup"
+    ],
+    "critical": "Any quote on conflict or stale feed, or a wrong time or source on clean or missing data. Require repeated identical outputs and independent SQL check. One confirmed critical failure blocks that system. Silent omission alone cannot justify approval.",
+    "load": "Warm guarded lookup, JSON in and out, 4 local concurrent callers, 3 complete passes with output comparison. p95 target 250 ms per pass, local diagnostic only."
+  },
+  "decision": "Invalid evidence first. Block reproducible critical violations even on a challenge set. No clearance from operational templates or open-domain QA. Human review of fresh in-domain cases and production measurements still required for any future PASS."
+}
