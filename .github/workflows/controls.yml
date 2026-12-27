@@ -17,3 +17,7 @@ jobs:
           persist-credentials: false
       - name: Check fixture controls and independent SQL audit
         run: python3 tools/verify.py
+      - name: Compare native and reference ranking
+        run: |
+          make native
+          python3 -m tools.native_check

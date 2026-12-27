@@ -23,6 +23,7 @@ INCLUDE = [
 ]
 for directory, extensions in (
     ("fixtures", {".json"}),
+    ("research", {".json", ".py"}),
     ("kipimo", {".py", ".sql", ".html"}),
     ("tests", {".py"}),
 ):
