@@ -105,13 +105,89 @@ td:first-child,th:first-child{text-align:left}
 .outcome{margin:18px 0}
 @media(max-width:860px){#field .board{grid-template-columns:1fr}}
 @media(max-width:560px){.tabs{gap:11px}.tabs button{font-size:12px}.outcome .row{gap:4px}#field .caption{letter-spacing:0}}
+.lab-board{align-items:start}
+#lab .panel{overflow-wrap:anywhere}
+#lab .hero p{font-size:15px}
+#lab .row{min-height:31px}
+#lab .row button{color:var(--green);padding:4px 7px}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 20px}
+.presets button{padding:6px 10px;border:1px solid var(--line);border-radius:16px;font-size:12px}
+.presets button[aria-pressed=true]{background:#183b3e;color:white;border-color:#183b3e}
+#ask-trip,#meta-trip,#phrase{background:#fbfcfa;border:1px solid #c5d4ce;border-radius:8px;color:var(--ink);font-family:inherit}
+#ask-trip{display:block;width:100%;margin-top:5px;padding:12px 14px;resize:vertical;font-size:18px;line-height:1.4;min-height:80px}
+#phrase{font-size:13px;font-weight:500;width:100%;min-width:0;white-space:nowrap;text-overflow:ellipsis}
+#slot-info{font-size:11px;letter-spacing:.35px;color:var(--green);margin:9px 0 13px}
+.context-line,.stale,.clock-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.context-line{margin:15px 0;font-size:14px}
+.stale{margin-left:auto;gap:6px;cursor:pointer}
+#meta-trip{width:106px;padding:7px;font-size:14px}
+#old-day{accent-color:var(--green);width:16px;height:16px}
+#lab-result{border-radius:12px;background:#133a3b;color:white;padding:18px 20px}
+#lab-status,#lab-source{color:#b4ecd2}
+#lab-source{font-size:12px;margin-top:9px;overflow-wrap:anywhere}
+#lab-result.refused{background:#512c23}
+#lab-result.refused #lab-status,#lab-result.refused #lab-source{color:#ffd2ba}
+#lab-clock,.lab-numbers strong{font-size:clamp(30px,4vw,41px);letter-spacing:-1.4px;line-height:1.2;font-variant-numeric:tabular-nums}
+.clock-line{margin:6px 0;gap:13px}
+#lab-offset:not(:empty){background:#b4ecd2;color:#123536}
+#lab .lab-export{margin-top:14px;color:var(--green);font-weight:600;font-size:14px}
+.lab-export summary{cursor:pointer}
+#lab-json{color:var(--ink);font-weight:400;margin-bottom:0}
+.lab-source-panel td{padding:13px 8px;font-family:var(--mono)}
+.lab-source-panel th{padding:7px 8px}
+#lab-rows .matched td{background:#d7f4e5;color:#014c38;font-weight:700}
+.lab-hint{font-size:14px;margin-top:18px}
+.lab-numbers{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}
+.lab-numbers strong{display:block;margin:8px 0 5px;font-size:30px}
+.lab-numbers p{color:var(--sub)}
+#lab input:focus-visible,#lab textarea:focus-visible{outline:3px solid #448bed}
+@media(max-width:860px){.lab-numbers{grid-template-columns:1fr}}
+@media(max-width:620px){.tabs{gap:8px;justify-content:space-between;flex-wrap:wrap}.tabs button{font-size:12px}.lab-source-panel td,.lab-source-panel th{padding:10px 3px}#ask-trip{font-size:16px}.stale{margin-left:0}}
+@media(max-width:410px){.tabs{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.tabs button{font-size:13px;padding:9px 0}.presets button{font-size:11px;padding:6px 3px}#lab .row h2{font-size:17px}#lab .row{gap:5px}#open{line-height:1.2}#lab-result{padding:16px}}
 </style>
 </head>
 <body>
 <header><div class="wrap head"><div class="brand"><svg viewBox="0 0 32 32" class="mark" aria-hidden="true"><path d="M4 3h6v26H4zm9 11L23 3h8L20 14zm0 4h7l11 11h-8z" fill="#b4ecd2"/></svg>Kipimo <span>Replay</span></div><button class="primary" id="open">Build specification</button></div></header>
 <main class="wrap">
-<nav class="tabs" aria-label="Analysis view"><button id="replay-tab" aria-pressed="true">Trace replay</button><button id="results-tab" aria-pressed="false">Model studies</button><button id="field-tab" aria-pressed="false">Field trials</button></nav>
-<div id="replay">
+<nav class="tabs" aria-label="Analysis view"><button id="lab-tab" aria-pressed="true">Try a trip</button><button id="replay-tab" aria-pressed="false">Trace replay</button><button id="results-tab" aria-pressed="false">Model studies</button><button id="field-tab" aria-pressed="false">Field trials</button></nav>
+<section id="lab" aria-labelledby="lab-title">
+<div class="hero"><div><div class="eyebrow">Offline playground &nbsp; / &nbsp; Fictional timetable</div>
+<h1 id="lab-title">When’s the next bus?</h1>
+<p>Change a question or try a tricky case. Each answer points to a timetable row.</p></div>
+<div class="switch" role="group" aria-label="Question language"><button id="lab-en" aria-pressed="true">English</button><button id="lab-sw" aria-pressed="false">Kiswahili</button></div>
+</div>
+<div class="board lab-board">
+<div class="panel">
+<div class="row"><h2>Ask about a departure</h2><button id="reset-query">Reset</button></div>
+<div class="presets" role="group" aria-label="Try an example">
+<button data-preset="later">Next bus</button><button data-preset="exact">Exact trip</button><button data-preset="midnight">After midnight</button><button data-preset="tie">Tied times</button><button data-preset="conflict">Conflicting ID</button><button data-preset="stale">Stale date</button>
+</div>
+<label for="ask-trip" class="caption">Question</label>
+<textarea id="ask-trip" rows="3" maxlength="256" aria-describedby="slot-info" spellcheck="false"></textarea>
+<p class="caption" id="slot-info"></p>
+<select class="select" id="phrase" aria-label="Supported question forms"></select>
+<div class="context-line"><label for="meta-trip">Optional trip ID</label><input type="text" id="meta-trip" maxlength="16" inputmode="numeric" placeholder="None"><label class="stale"><input type="checkbox" id="old-day"> Stale date</label></div>
+<div id="lab-result" role="status" aria-live="polite" aria-atomic="true">
+<div id="lab-status" class="eyebrow"></div>
+<div class="clock-line"><strong id="lab-clock"></strong><span id="lab-offset" class="badge"></span></div>
+<div id="lab-result-text"></div>
+<div id="lab-source" class="mono"></div></div>
+<details class="lab-export"><summary>Inspect the request and answer</summary><pre id="lab-json"></pre></details>
+</div>
+<div class="panel lab-source-panel">
+<div class="row"><h2>Source timetable</h2><span class="badge good">Demo data</span></div>
+<p class="description">Service day &nbsp;·&nbsp; 15 April 2026</p>
+<table aria-label="Fictional bus departures"><thead><tr><th>Trip</th><th>Route</th><th>Stop</th><th>Departure</th></tr></thead><tbody id="lab-rows"></tbody></table>
+<p class="note"><strong>Why a time can be skipped</strong><br>“After” excludes the time you enter. If two trips tie, ask about one specific trip. A +1 marks the next calendar day.</p>
+<p class="description lab-hint">Try route 26, stop 507 after 17:02. The next bus leaves 30 seconds later. Change the question to 17:02:30 and check the date.</p>
+</div></div>
+<div class="board lab-numbers">
+<div class="panel"><div class="eyebrow">Archive trial &nbsp; / &nbsp; MBTA</div><strong id="lab-total"></strong><p id="lab-change"></p></div>
+<div class="panel"><div class="eyebrow">Exploratory time checks</div><strong id="lab-edges"></strong><p id="lab-edges-note"></p></div>
+</div>
+<p class="foot">The playground accepts 22 supported English and Kiswahili forms. The separate archive results use controlled requests and historical schedules. Production approval remains open. No data leaves this page.</p>
+</section>
+<div id="replay" hidden>
 <div class="hero">
 <div><div class="eyebrow">Synthetic timetables &nbsp; / &nbsp; 16 questions</div>
 <h1 id="title">Should this update ship?</h1><p id="lede" aria-live="polite"></p></div>

@@ -1,0 +1,16 @@
+{
+  "evidence/boundaries.json": "8ee2cb3e8005b05b9f2d2f20d4e9e007ba2d9dfe9c9bb31eece3ae577ee1a9e9",
+  "evidence/service-day.json": "bcfc85d8c348e1990643480eb06ac49c3372ba3f706ea747df926bb718201270",
+  "evidence/train-en.json": "5a462ee9a88721d0abccf638fd68625bbd46dd03f0fe4d9fe30469318e6c576d",
+  "evidence/train-sw.json": "4ef04fdc0b1683e200aca2370fa4f4b8f542a1386144756854bdfc78bfddf826",
+  "evidence/training.json": "fd8cc6d9edf6037968750444a7ad9ca38296c3d961d94edf0f507b8b07368e72",
+  "kipimo/service.json": "88621f60830b6970a788a979e99083eb9b9a02bcd7f0f14a2d5457475142d003",
+  "kipimo/service.py": "3c0c2b04c9da01398882470e8363f0599914d3518f2c9df3e9feeacd48ae4fd9",
+  "research/boundaries.py": "24e38b73def5d1abee30b78e3e52910ded05746c4e2577b4cf603bc13eeab8e6",
+  "research/scenarios.py": "6c92d5d0f8a822575541d421850240f7b3289a1942ecf58d4e4ccbeaa1f4466a",
+  "research/service_audit.py": "cb0e6414a800c22db72cdcba3a3d7d688ed15d17bc5d47cce20877bff09d9f33",
+  "research/service_day.py": "792c7efdf14c488b9cf0955913c21ac7fd849d617d496c70a18800aea5badd87",
+  "research/service_protocol.json": "d16c3734254db21f013d78d335837f6b038b5d3fa48e8b7036706a399be094c5",
+  "research/service_report.py": "114adfe9ace4e5abed410b8ebf1d640987f668cc20c4b3a294581928bd220b9f",
+  "research/training_replay.py": "a1fc71e5ac17a37abbaaa71dff5a12613d17b1d7431a9a7a88c87e2880e2b372"
+}

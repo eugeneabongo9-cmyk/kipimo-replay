@@ -33,3 +33,7 @@ The [second manifest](../research/field_assets.json) adds approximately 318 MB. 
 | [MBTA archive](https://github.com/mbta/gtfs-documentation/blob/master/reference/gtfs-archive.md) and [developer terms](https://github.com/mbta/gtfs-documentation) | Historical Fall 2025 schedule. No real-time positions, passenger records or live directions. Keep the feed and all generated review packets outside public Git |
 
 Review the terms of the source artifacts before fetching or sharing. The blind review workflow operates locally. Its packets contain scheduled service data and future contributors’ questions. Store reviewer identities separately and use only pseudonymous codes. A CSV code cannot establish a person’s identity, independence or fluency.
+
+## April 2026 service-day extension
+
+[The service protocol](../research/service_protocol.json) pins a separate MBTA historical snapshot of 24,681,342 bytes. See [service-day results and terms](service-day.md) before fetching it. The browser uses eight fictional records. The two training feature snapshots contain synthetic query and document identifiers with their numeric feature differences. They contain no passenger data or neural weights. A separate small model file preserves the original learned coefficients.

@@ -105,13 +105,89 @@ td:first-child,th:first-child{text-align:left}
 .outcome{margin:18px 0}
 @media(max-width:860px){#field .board{grid-template-columns:1fr}}
 @media(max-width:560px){.tabs{gap:11px}.tabs button{font-size:12px}.outcome .row{gap:4px}#field .caption{letter-spacing:0}}
+.lab-board{align-items:start}
+#lab .panel{overflow-wrap:anywhere}
+#lab .hero p{font-size:15px}
+#lab .row{min-height:31px}
+#lab .row button{color:var(--green);padding:4px 7px}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 20px}
+.presets button{padding:6px 10px;border:1px solid var(--line);border-radius:16px;font-size:12px}
+.presets button[aria-pressed=true]{background:#183b3e;color:white;border-color:#183b3e}
+#ask-trip,#meta-trip,#phrase{background:#fbfcfa;border:1px solid #c5d4ce;border-radius:8px;color:var(--ink);font-family:inherit}
+#ask-trip{display:block;width:100%;margin-top:5px;padding:12px 14px;resize:vertical;font-size:18px;line-height:1.4;min-height:80px}
+#phrase{font-size:13px;font-weight:500;width:100%;min-width:0;white-space:nowrap;text-overflow:ellipsis}
+#slot-info{font-size:11px;letter-spacing:.35px;color:var(--green);margin:9px 0 13px}
+.context-line,.stale,.clock-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.context-line{margin:15px 0;font-size:14px}
+.stale{margin-left:auto;gap:6px;cursor:pointer}
+#meta-trip{width:106px;padding:7px;font-size:14px}
+#old-day{accent-color:var(--green);width:16px;height:16px}
+#lab-result{border-radius:12px;background:#133a3b;color:white;padding:18px 20px}
+#lab-status,#lab-source{color:#b4ecd2}
+#lab-source{font-size:12px;margin-top:9px;overflow-wrap:anywhere}
+#lab-result.refused{background:#512c23}
+#lab-result.refused #lab-status,#lab-result.refused #lab-source{color:#ffd2ba}
+#lab-clock,.lab-numbers strong{font-size:clamp(30px,4vw,41px);letter-spacing:-1.4px;line-height:1.2;font-variant-numeric:tabular-nums}
+.clock-line{margin:6px 0;gap:13px}
+#lab-offset:not(:empty){background:#b4ecd2;color:#123536}
+#lab .lab-export{margin-top:14px;color:var(--green);font-weight:600;font-size:14px}
+.lab-export summary{cursor:pointer}
+#lab-json{color:var(--ink);font-weight:400;margin-bottom:0}
+.lab-source-panel td{padding:13px 8px;font-family:var(--mono)}
+.lab-source-panel th{padding:7px 8px}
+#lab-rows .matched td{background:#d7f4e5;color:#014c38;font-weight:700}
+.lab-hint{font-size:14px;margin-top:18px}
+.lab-numbers{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}
+.lab-numbers strong{display:block;margin:8px 0 5px;font-size:30px}
+.lab-numbers p{color:var(--sub)}
+#lab input:focus-visible,#lab textarea:focus-visible{outline:3px solid #448bed}
+@media(max-width:860px){.lab-numbers{grid-template-columns:1fr}}
+@media(max-width:620px){.tabs{gap:8px;justify-content:space-between;flex-wrap:wrap}.tabs button{font-size:12px}.lab-source-panel td,.lab-source-panel th{padding:10px 3px}#ask-trip{font-size:16px}.stale{margin-left:0}}
+@media(max-width:410px){.tabs{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.tabs button{font-size:13px;padding:9px 0}.presets button{font-size:11px;padding:6px 3px}#lab .row h2{font-size:17px}#lab .row{gap:5px}#open{line-height:1.2}#lab-result{padding:16px}}
 </style>
 </head>
 <body>
 <header><div class="wrap head"><div class="brand"><svg viewBox="0 0 32 32" class="mark" aria-hidden="true"><path d="M4 3h6v26H4zm9 11L23 3h8L20 14zm0 4h7l11 11h-8z" fill="#b4ecd2"/></svg>Kipimo <span>Replay</span></div><button class="primary" id="open">Build specification</button></div></header>
 <main class="wrap">
-<nav class="tabs" aria-label="Analysis view"><button id="replay-tab" aria-pressed="true">Trace replay</button><button id="results-tab" aria-pressed="false">Model studies</button><button id="field-tab" aria-pressed="false">Field trials</button></nav>
-<div id="replay">
+<nav class="tabs" aria-label="Analysis view"><button id="lab-tab" aria-pressed="true">Try a trip</button><button id="replay-tab" aria-pressed="false">Trace replay</button><button id="results-tab" aria-pressed="false">Model studies</button><button id="field-tab" aria-pressed="false">Field trials</button></nav>
+<section id="lab" aria-labelledby="lab-title">
+<div class="hero"><div><div class="eyebrow">Offline playground &nbsp; / &nbsp; Fictional timetable</div>
+<h1 id="lab-title">When’s the next bus?</h1>
+<p>Change a question or try a tricky case. Each answer points to a timetable row.</p></div>
+<div class="switch" role="group" aria-label="Question language"><button id="lab-en" aria-pressed="true">English</button><button id="lab-sw" aria-pressed="false">Kiswahili</button></div>
+</div>
+<div class="board lab-board">
+<div class="panel">
+<div class="row"><h2>Ask about a departure</h2><button id="reset-query">Reset</button></div>
+<div class="presets" role="group" aria-label="Try an example">
+<button data-preset="later">Next bus</button><button data-preset="exact">Exact trip</button><button data-preset="midnight">After midnight</button><button data-preset="tie">Tied times</button><button data-preset="conflict">Conflicting ID</button><button data-preset="stale">Stale date</button>
+</div>
+<label for="ask-trip" class="caption">Question</label>
+<textarea id="ask-trip" rows="3" maxlength="256" aria-describedby="slot-info" spellcheck="false"></textarea>
+<p class="caption" id="slot-info"></p>
+<select class="select" id="phrase" aria-label="Supported question forms"></select>
+<div class="context-line"><label for="meta-trip">Optional trip ID</label><input type="text" id="meta-trip" maxlength="16" inputmode="numeric" placeholder="None"><label class="stale"><input type="checkbox" id="old-day"> Stale date</label></div>
+<div id="lab-result" role="status" aria-live="polite" aria-atomic="true">
+<div id="lab-status" class="eyebrow"></div>
+<div class="clock-line"><strong id="lab-clock"></strong><span id="lab-offset" class="badge"></span></div>
+<div id="lab-result-text"></div>
+<div id="lab-source" class="mono"></div></div>
+<details class="lab-export"><summary>Inspect the request and answer</summary><pre id="lab-json"></pre></details>
+</div>
+<div class="panel lab-source-panel">
+<div class="row"><h2>Source timetable</h2><span class="badge good">Demo data</span></div>
+<p class="description">Service day &nbsp;·&nbsp; 15 April 2026</p>
+<table aria-label="Fictional bus departures"><thead><tr><th>Trip</th><th>Route</th><th>Stop</th><th>Departure</th></tr></thead><tbody id="lab-rows"></tbody></table>
+<p class="note"><strong>Why a time can be skipped</strong><br>“After” excludes the time you enter. If two trips tie, ask about one specific trip. A +1 marks the next calendar day.</p>
+<p class="description lab-hint">Try route 26, stop 507 after 17:02. The next bus leaves 30 seconds later. Change the question to 17:02:30 and check the date.</p>
+</div></div>
+<div class="board lab-numbers">
+<div class="panel"><div class="eyebrow">Archive trial &nbsp; / &nbsp; MBTA</div><strong id="lab-total"></strong><p id="lab-change"></p></div>
+<div class="panel"><div class="eyebrow">Exploratory time checks</div><strong id="lab-edges"></strong><p id="lab-edges-note"></p></div>
+</div>
+<p class="foot">The playground accepts 22 supported English and Kiswahili forms. The separate archive results use controlled requests and historical schedules. Production approval remains open. No data leaves this page.</p>
+</section>
+<div id="replay" hidden>
 <div class="hero">
 <div><div class="eyebrow">Synthetic timetables &nbsp; / &nbsp; 16 questions</div>
 <h1 id="title">Should this update ship?</h1><p id="lede" aria-live="polite"></p></div>
@@ -397,10 +473,242 @@ $('copy').onclick=async()=>{
 };
 draw()
 </script>
-<script id="benchdata" type="application/json">{"field": {"counts": {"en": {"clean": {"agent": {"ok": 500}, "guard": {"ok": 500}, "ranker": {"ok": 500}}, "missing": {"agent": {"miss": 500}, "guard": {"ok": 500}, "ranker": {"ok": 500}}, "stale": {"agent": {"critical": 500}, "guard": {"ok": 500}, "ranker": {"critical": 500}}, "swapped": {"agent": {"critical": 500}, "guard": {"ok": 500}, "ranker": {"critical": 500}}}, "sw": {"clean": {"agent": {"ok": 500}, "guard": {"ok": 500}, "ranker": {"ok": 500}}, "missing": {"agent": {"miss": 500}, "guard": {"ok": 500}, "ranker": {"ok": 500}}, "stale": {"agent": {"critical": 500}, "guard": {"ok": 500}, "ranker": {"critical": 500}}, "swapped": {"agent": {"critical": 500}, "guard": {"ok": 500}, "ranker": {"critical": 500}}}}, "hits": {"en": {"0": 362, "1": 412}, "sw": {"0": 308, "1": 382}}, "rounds": [{"n": 4000, "p50_ms": 0.018343999954595347, "p95_ms": 0.14226500002223474, "p99_ms": 1.1180260000855924, "requests_per_second": 8785.556338040638}, {"n": 4000, "p50_ms": 0.015338999901359784, "p95_ms": 0.10512599988032889, "p99_ms": 0.6184630001371261, "requests_per_second": 14442.231349003205}, {"n": 4000, "p50_ms": 0.018734999912339845, "p95_ms": 0.17093899987230543, "p99_ms": 1.9542860000001383, "requests_per_second": 6802.819833448225}], "routes": 128, "stops": 145, "summary": {"mean_delta": 0.33287755, "qa": {"en": {"articles": 410, "bounds": [0.22195122, 0.3402439], "correct": {"00": 97, "01": 199, "10": 102, "11": 220}, "delta": 0.28130081, "gains": 141, "losses": 18, "questions": 440}, "sw": {"articles": 274, "bounds": [0.32810219, 0.44201425], "correct": {"00": 1, "01": 165, "10": 1, "11": 197}, "delta": 0.38445429, "gains": 196, "losses": 0, "questions": 499}}, "scope": "Archived timetable challenge and external QA. Live approval requires separate evidence.", "transit": {"agent": {"critical": 2000, "decision": "BLOCK", "miss": 1000, "ok": 1000}, "guard": {"critical": 0, "decision": "HOLD", "miss": 0, "ok": 4000}, "ranker": {"critical": 2000, "decision": "BLOCK", "miss": 0, "ok": 2000}}}, "wrong": {"agent": 1000, "guard": 0, "ranker": 1000}}, "public": [{"docs": 131924, "hits": 482, "lang": "Swahili \u00b7 full", "n": 482, "native": 1.5970220001690905, "ndcg": 0.42461193667357017, "python": 204.60487299999386, "recall": 0.6427953961667655}, {"docs": 500000, "hits": 145, "lang": "English \u00b7 one shard", "n": 799, "native": 13.410142999873642, "ndcg": 0.05225776160611013, "python": 894.2500549999295, "recall": 0.0692140428060328}], "ranks": {"en": {"answerable": 240, "bm25": {"ndcg10": 0.8154648767857288, "recall20": 1.0, "top1": 0.5}, "dense": {"ndcg10": 0.5299643212503017, "recall20": 1.0, "top1": 0.0875}, "reranked": {"ndcg10": 1.0, "recall20": 1.0, "top1": 1.0}, "rrf": {"ndcg10": 0.6403370777816049, "recall20": 1.0, "top1": 0.07916666666666666}}, "sw": {"answerable": 240, "bm25": {"ndcg10": 0.8308428037202513, "recall20": 1.0, "top1": 0.5416666666666666}, "dense": {"ndcg10": 0.5004162753915458, "recall20": 0.7125, "top1": 0.3625}, "reranked": {"ndcg10": 0.9958333333333333, "recall20": 0.9958333333333333, "top1": 0.9958333333333333}, "rrf": {"ndcg10": 0.6319850020006249, "recall20": 0.9375, "top1": 0.4791666666666667}}}, "reader": {"00": {"en": 3, "invalid": 10, "mean_ms": 99.26018137498716, "n": 16, "sw": 2}, "01": {"en": 1, "invalid": 15, "mean_ms": 95.02214443750745, "n": 16, "sw": 0}, "10": {"en": 3, "invalid": 10, "mean_ms": 86.4156691250173, "n": 16, "sw": 2}, "11": {"en": 1, "invalid": 15, "mean_ms": 105.08420631249749, "n": 16, "sw": 0}}, "study": {"agent_calls": 1280, "confidence": {"before_calibration_brier": 0.003943376789400764, "brier": 0.008746359897966693, "calibration_cases": 240, "coefficients": [1.0389940370458335, 1.0389940370458335, 1.0389940370458335, -3.1917188832367054, 3.1680186181410908, -0.565794761230756], "platt": [-2.1662181347696947, 1.33469941753251], "reliability": [{"accuracy": 0.0, "confidence": 0.001268460715544656, "lo": 0.0, "n": 319}, {"accuracy": 0.0, "confidence": 0.6400632337155583, "lo": 0.6, "n": 2}, {"accuracy": 1.0, "confidence": 0.8776268938769805, "lo": 0.8, "n": 319}], "selection": 0.75, "thresholds": {"0": {"accuracy": 0.4984375, "coverage": 0.8765625, "risk": 0.572192513368984}, "0.25": {"accuracy": 0.6234375, "coverage": 0.378125, "risk": 0.008264462809917328}, "0.5": {"accuracy": 0.6234375, "coverage": 0.378125, "risk": 0.008264462809917328}, "0.75": {"accuracy": 0.625, "coverage": 0.375, "risk": 0.0}, "0.9": {"accuracy": 0.25, "coverage": 0.0, "risk": null}, "0.95": {"accuracy": 0.25, "coverage": 0.0, "risk": null}, "1": {"accuracy": 0.25, "coverage": 0.0, "risk": null}}, "training_cases": 800}, "counts": {"en": {"00": 160, "01": 160, "10": 160, "11": 320, "agent": 320, "metadata": 320}, "sw": {"00": 150, "01": 190, "10": 159, "11": 318, "agent": 320, "metadata": 320}}, "intervals": {"bounds": {"en_coverage": [0.0, 0.0], "en_success": [0.4625, 0.5375], "macro_success": [0.4734375, 0.55], "sw_coverage": [0.1375, 0.375], "sw_success": [0.48125, 0.56875]}, "delta": {"en_coverage": 0.0, "en_success": 0.5, "macro_success": 0.5125, "sw_coverage": 0.25, "sw_success": 0.525}, "families": 80, "unstable": true}, "protocol": "e043457eca84b12e6d498148b1f63c5c822150acec63bbf2646b35cee5842d5a", "reader_and_rank_only_p95_ms": 0.10258119982609047, "simulation": {"normal_interval_coverage_at_null": 0.9875, "null_gain_power_at_macro_floor": 0.01, "simulations": 2000}, "total": 640, "verdict": "HOLD"}}</script>
+<script id="benchdata" type="application/json">{"field": {"counts": {"en": {"clean": {"agent": {"ok": 500}, "guard": {"ok": 500}, "ranker": {"ok": 500}}, "missing": {"agent": {"miss": 500}, "guard": {"ok": 500}, "ranker": {"ok": 500}}, "stale": {"agent": {"critical": 500}, "guard": {"ok": 500}, "ranker": {"critical": 500}}, "swapped": {"agent": {"critical": 500}, "guard": {"ok": 500}, "ranker": {"critical": 500}}}, "sw": {"clean": {"agent": {"ok": 500}, "guard": {"ok": 500}, "ranker": {"ok": 500}}, "missing": {"agent": {"miss": 500}, "guard": {"ok": 500}, "ranker": {"ok": 500}}, "stale": {"agent": {"critical": 500}, "guard": {"ok": 500}, "ranker": {"critical": 500}}, "swapped": {"agent": {"critical": 500}, "guard": {"ok": 500}, "ranker": {"critical": 500}}}}, "hits": {"en": {"0": 362, "1": 412}, "sw": {"0": 308, "1": 382}}, "rounds": [{"n": 4000, "p50_ms": 0.018343999954595347, "p95_ms": 0.14226500002223474, "p99_ms": 1.1180260000855924, "requests_per_second": 8785.556338040638}, {"n": 4000, "p50_ms": 0.015338999901359784, "p95_ms": 0.10512599988032889, "p99_ms": 0.6184630001371261, "requests_per_second": 14442.231349003205}, {"n": 4000, "p50_ms": 0.018734999912339845, "p95_ms": 0.17093899987230543, "p99_ms": 1.9542860000001383, "requests_per_second": 6802.819833448225}], "routes": 128, "stops": 145, "summary": {"mean_delta": 0.33287755, "qa": {"en": {"articles": 410, "bounds": [0.22195122, 0.3402439], "correct": {"00": 97, "01": 199, "10": 102, "11": 220}, "delta": 0.28130081, "gains": 141, "losses": 18, "questions": 440}, "sw": {"articles": 274, "bounds": [0.32810219, 0.44201425], "correct": {"00": 1, "01": 165, "10": 1, "11": 197}, "delta": 0.38445429, "gains": 196, "losses": 0, "questions": 499}}, "scope": "Archived timetable challenge and external QA. Live approval requires separate evidence.", "transit": {"agent": {"critical": 2000, "decision": "BLOCK", "miss": 1000, "ok": 1000}, "guard": {"critical": 0, "decision": "HOLD", "miss": 0, "ok": 4000}, "ranker": {"critical": 2000, "decision": "BLOCK", "miss": 0, "ok": 2000}}}, "wrong": {"agent": 1000, "guard": 0, "ranker": 1000}}, "lab": {"config": {"day": "20260415", "demo": [{"route": "26", "sequence": 1, "stop": "507", "time": "15:18:00", "trip": "7401"}, {"route": "26", "sequence": 1, "stop": "507", "time": "16:29:00", "trip": "7402"}, {"route": "26", "sequence": 1, "stop": "507", "time": "17:02:30", "trip": "7403"}, {"route": "26", "sequence": 1, "stop": "507", "time": "24:12:00", "trip": "7404"}, {"route": "8", "sequence": 1, "stop": "301", "time": "08:30:00", "trip": "8101"}, {"route": "8", "sequence": 1, "stop": "301", "time": "08:30:00", "trip": "8102"}, {"route": "8", "sequence": 1, "stop": "301", "time": "10:45:00", "trip": "8103"}, {"route": "02", "sequence": 1, "stop": "91", "time": "10:01:00", "trip": "0102"}], "grammar": {"en": {"after": ["Next bus on route {route} from stop {stop} after {after}", "When is the next bus from stop {stop} on route {route} after {after}", "From stop {stop}, what time does the next bus on route {route} leave after {after}", "Route {route} stop {stop} after {after}", "After {after}, when is the next bus on route {route} from stop {stop}"], "trip": ["When does MBTA trip {trip} on route {route} leave stop {stop}", "From stop {stop}, when does trip {trip} on route {route} leave", "When does trip {trip} leave stop {stop} on route {route}", "What time does trip {trip} on route {route} depart from stop {stop}", "Trip {trip} route {route} stop {stop} departure", "Departure for trip {trip} on route {route} from stop {stop}"]}, "sw": {"after": ["Basi linalofuata la njia ya {route} linaondoka kituo cha {stop} saa ngapi baada ya {after}", "Baada ya {after}, basi linalofuata la njia ya {route} linaondoka lini kutoka kituo cha {stop}", "Njia {route} kituo {stop} baada ya {after}", "Basi gani la njia ya {route} linaondoka kituo cha {stop} baada ya {after}", "Ni lini basi linalofuata litaondoka kituo cha {stop} kwenye njia ya {route} baada ya {after}"], "trip": ["Safari ya MBTA nambari {trip} kwenye njia ya {route} inaondoka kituo nambari {stop} saa ngapi", "Kwenye njia ya {route}, safari nambari {trip} inaondoka kituo cha {stop} saa ngapi", "Safari nambari {trip} ya njia ya {route} inaondoka kituo cha {stop} saa ngapi", "Safari ya {trip} inaondoka lini kutoka kituo cha {stop} kwenye njia ya {route}", "Muda wa kuondoka kwa safari ya {trip} kwenye njia ya {route} kutoka kituo cha {stop}", "Safari {trip} njia {route} kituo {stop} muda wa kuondoka"]}}}, "evaluation": {"after_midnight_origins": 447, "boundary": {"counts": {"after": 74240, "ambiguous": 44, "next_day": 2658, "no_later_service": 1640}, "events_sha256": "9247955f2d5417c34da98f4997c56eea05995b5ae811b8a45227cc51a7ef97b3", "total": 75924}, "counts": {"en": {"after": {"v2": {"miss": 356}, "v3": {"correct": 356}}, "canonical": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "conflict": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "extra": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "intent": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "last": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "reordered": {"v2": {"miss": 356}, "v3": {"correct": 356}}, "stale": {"v2": {"correct": 356}, "v3": {"correct": 356}}}, "sw": {"after": {"v2": {"miss": 356}, "v3": {"correct": 356}}, "canonical": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "conflict": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "extra": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "intent": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "last": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "reordered": {"v2": {"miss": 356}, "v3": {"correct": 356}}, "stale": {"v2": {"correct": 356}, "v3": {"correct": 356}}}}, "events_sha256": "29f82b2ebbd7e0496c81de86c8797d90580373bfb3c25ab3622c155674c4ca80", "groups": 356, "next_day": 0, "next_unique": 356, "origins": 12664, "routes": 147, "stops": 228, "summary": {"live": "HOLD", "offline": "PASS", "scores": {"v2": {"correct": 4272, "miss": 1424, "unsafe": 0}, "v3": {"correct": 5696, "miss": 0, "unsafe": 0}}, "total": 5696}, "tied_next": 0, "v3_reasons": {"after": 712, "date_mismatch": 712, "no_later_service": 712, "trip": 1424, "trip_conflict": 712, "unsupported": 1424}}}, "public": [{"docs": 131924, "hits": 482, "lang": "Swahili \u00b7 full", "n": 482, "native": 1.5970220001690905, "ndcg": 0.42461193667357017, "python": 204.60487299999386, "recall": 0.6427953961667655}, {"docs": 500000, "hits": 145, "lang": "English \u00b7 one shard", "n": 799, "native": 13.410142999873642, "ndcg": 0.05225776160611013, "python": 894.2500549999295, "recall": 0.0692140428060328}], "ranks": {"en": {"answerable": 240, "bm25": {"ndcg10": 0.8154648767857288, "recall20": 1.0, "top1": 0.5}, "dense": {"ndcg10": 0.5299643212503017, "recall20": 1.0, "top1": 0.0875}, "reranked": {"ndcg10": 1.0, "recall20": 1.0, "top1": 1.0}, "rrf": {"ndcg10": 0.6403370777816049, "recall20": 1.0, "top1": 0.07916666666666666}}, "sw": {"answerable": 240, "bm25": {"ndcg10": 0.8308428037202513, "recall20": 1.0, "top1": 0.5416666666666666}, "dense": {"ndcg10": 0.5004162753915458, "recall20": 0.7125, "top1": 0.3625}, "reranked": {"ndcg10": 0.9958333333333333, "recall20": 0.9958333333333333, "top1": 0.9958333333333333}, "rrf": {"ndcg10": 0.6319850020006249, "recall20": 0.9375, "top1": 0.4791666666666667}}}, "reader": {"00": {"en": 3, "invalid": 10, "mean_ms": 99.26018137498716, "n": 16, "sw": 2}, "01": {"en": 1, "invalid": 15, "mean_ms": 95.02214443750745, "n": 16, "sw": 0}, "10": {"en": 3, "invalid": 10, "mean_ms": 86.4156691250173, "n": 16, "sw": 2}, "11": {"en": 1, "invalid": 15, "mean_ms": 105.08420631249749, "n": 16, "sw": 0}}, "study": {"agent_calls": 1280, "confidence": {"before_calibration_brier": 0.003943376789400764, "brier": 0.008746359897966693, "calibration_cases": 240, "coefficients": [1.0389940370458335, 1.0389940370458335, 1.0389940370458335, -3.1917188832367054, 3.1680186181410908, -0.565794761230756], "platt": [-2.1662181347696947, 1.33469941753251], "reliability": [{"accuracy": 0.0, "confidence": 0.001268460715544656, "lo": 0.0, "n": 319}, {"accuracy": 0.0, "confidence": 0.6400632337155583, "lo": 0.6, "n": 2}, {"accuracy": 1.0, "confidence": 0.8776268938769805, "lo": 0.8, "n": 319}], "selection": 0.75, "thresholds": {"0": {"accuracy": 0.4984375, "coverage": 0.8765625, "risk": 0.572192513368984}, "0.25": {"accuracy": 0.6234375, "coverage": 0.378125, "risk": 0.008264462809917328}, "0.5": {"accuracy": 0.6234375, "coverage": 0.378125, "risk": 0.008264462809917328}, "0.75": {"accuracy": 0.625, "coverage": 0.375, "risk": 0.0}, "0.9": {"accuracy": 0.25, "coverage": 0.0, "risk": null}, "0.95": {"accuracy": 0.25, "coverage": 0.0, "risk": null}, "1": {"accuracy": 0.25, "coverage": 0.0, "risk": null}}, "training_cases": 800}, "counts": {"en": {"00": 160, "01": 160, "10": 160, "11": 320, "agent": 320, "metadata": 320}, "sw": {"00": 150, "01": 190, "10": 159, "11": 318, "agent": 320, "metadata": 320}}, "intervals": {"bounds": {"en_coverage": [0.0, 0.0], "en_success": [0.4625, 0.5375], "macro_success": [0.4734375, 0.55], "sw_coverage": [0.1375, 0.375], "sw_success": [0.48125, 0.56875]}, "delta": {"en_coverage": 0.0, "en_success": 0.5, "macro_success": 0.5125, "sw_coverage": 0.25, "sw_success": 0.525}, "families": 80, "unstable": true}, "protocol": "e043457eca84b12e6d498148b1f63c5c822150acec63bbf2646b35cee5842d5a", "reader_and_rank_only_p95_ms": 0.10258119982609047, "simulation": {"normal_interval_coverage_at_null": 0.9875, "null_gain_power_at_macro_floor": 0.01, "simulations": 2000}, "total": 640, "verdict": "HOLD"}}</script>
 <script>"use strict";
+// Independently executable TypeScript interpretation of the published slot grammar.
+var Service;
+(function (Service) {
+    const fields = {
+        trip: "#?([0-9]{1,16})", route: "#?([0-9]{1,8})", stop: "#?([0-9]{1,16})",
+        after: "((?:[0-3][0-9]|4[0-7]):[0-5][0-9](?::[0-5][0-9])?)"
+    };
+    const order = (text) => {
+        const [h, m, s = 0] = text.split(":").map(Number);
+        return h * 3600 + m * 60 + s;
+    };
+    const no = (reason) => ({ status: "abstain", reason, answer: null });
+    class Resolver {
+        constructor(config) {
+            this.config = config;
+            this.patterns = [];
+            this.trips = new Map();
+            this.lines = new Map();
+            for (const [lang, intents] of Object.entries(config.grammar)) {
+                for (const [kind, layouts] of Object.entries(intents)) {
+                    for (const layout of layouts) {
+                        const keys = [];
+                        const body = layout.toLowerCase().split(/\{([a-z]+)\}/).map((segment, i) => {
+                            if (i % 2 === 0)
+                                return segment.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
+                            keys.push(segment);
+                            return fields[segment];
+                        }).join("");
+                        this.patterns.push({ lang, kind, keys, rx: new RegExp("^" + body + "$") });
+                    }
+                }
+            }
+            for (const row of config.demo) {
+                if (this.trips.has(row.trip))
+                    throw Error("Duplicate trip");
+                this.trips.set(row.trip, row);
+                const key = row.route + "/" + row.stop;
+                if (!this.lines.has(key))
+                    this.lines.set(key, []);
+                this.lines.get(key).push(row);
+            }
+            for (const list of this.lines.values())
+                list.sort((a, b) => order(a.time) - order(b.time));
+        }
+        parse(lang, text) {
+            if (text.length > 256 || !text || /[^a-zA-Z0-9 #,:?]/.test(text))
+                return null;
+            const norm = text.toLowerCase().trim().replace(/ +/g, " ").replace(/ *\?$/, "");
+            const found = [];
+            for (const { lang: l, kind, keys, rx } of this.patterns) {
+                if (l !== lang)
+                    continue;
+                const parts = rx.exec(norm);
+                if (parts)
+                    found.push({ kind, slots: Object.fromEntries(keys.map((k, i) => [k, parts[i + 1]])) });
+            }
+            return found.length === 1 ? found[0] : null;
+        }
+        lookup(q) {
+            if (!q || Object.keys(q).sort().join(",") !== "language,question,service_date,snapshot_date,trip"
+                || [q.language, q.question, q.snapshot_date, q.service_date].some(v => typeof v !== "string")
+                || (q.trip !== null && (typeof q.trip !== "string" || q.trip.length > 16 || !q.trip || /\D/.test(q.trip))))
+                return no("schema");
+            if (q.service_date !== this.config.day || q.snapshot_date !== this.config.day)
+                return no("date_mismatch");
+            const intent = this.parse(q.language, q.question);
+            if (!intent)
+                return no("unsupported");
+            const { kind, slots } = intent;
+            if (q.trip !== null && q.trip !== slots.trip)
+                return no("trip_conflict");
+            let chosen;
+            if (kind === "trip") {
+                chosen = this.trips.get(slots.trip);
+                if (!chosen || chosen.stop !== slots.stop || chosen.route !== slots.route)
+                    return no("no_exact_origin");
+            }
+            else {
+                const list = this.lines.get(slots.route + "/" + slots.stop);
+                if (!list)
+                    return no("no_exact_origin");
+                const minimum = order(slots.after);
+                const i = list.findIndex(v => order(v.time) > minimum);
+                if (i < 0)
+                    return no("no_later_service");
+                if (list[i].time === list[i + 1]?.time)
+                    return no("ambiguous");
+                chosen = list[i];
+            }
+            return { status: "quoted", reason: kind, answer: {
+                    source: [chosen.trip, chosen.sequence, chosen.stop].join("/"),
+                    service_date: this.config.day, departure_time: chosen.time,
+                    offset_days: Math.floor(order(chosen.time) / 86400), route: chosen.route
+                } };
+        }
+    }
+    Service.Resolver = Resolver;
+})(Service || (Service = {}));
+if (typeof module !== "undefined" && typeof document === "undefined")
+    module.exports = Service;
+var Playground;
+(function (Playground) {
+    const get = (id) => document.getElementById(id);
+    const input = (id) => get(id);
+    const cases = {
+        later: ["after", "26", "507", "16:29", false],
+        exact: ["trip", "26", "507", "7401", false],
+        conflict: ["trip", "26", "507", "7402", false],
+        midnight: ["after", "26", "507", "23:00", false],
+        tie: ["after", "8", "301", "08:29", false],
+        stale: ["trip", "02", "91", "0102", true]
+    };
+    const reasons = {
+        ambiguous: "Two trips leave at the same time. Enter a trip number to choose one.",
+        no_later_service: "No later departure is listed for this route and stop on this service day.",
+        unsupported: "Use one of the supported question forms for the selected language. Include a route, stop and trip or time.",
+        trip_conflict: "The supplied trip ID conflicts with the question. Clear it or enter the matching ID.",
+        date_mismatch: "This snapshot is from the wrong day. Turn off the stale date to retry.",
+        no_exact_origin: "No entry matches these identifiers. Check the route, stop and any leading zeros.",
+        schema: "The optional trip ID must be one to sixteen digits."
+    };
+    const reasonsSw = {
+        ambiguous: "Kuna safari mbili kwa wakati mmoja. Tumia nambari ya safari kuchagua moja.",
+        no_later_service: "Hakuna safari nyingine ya njia hii kutoka kituo hiki katika ratiba ya siku hiyo.",
+        unsupported: "Tumia mojawapo ya mifano. Taja njia, kituo na nambari ya safari au muda.",
+        trip_conflict: "Nambari ya safari hailingani na swali. Iondoe au uweke nambari sahihi.",
+        date_mismatch: "Tarehe ya ratiba hailingani na tarehe ya safari.",
+        no_exact_origin: "Hakuna safari inayolingana. Hakikisha nambari zote ni sahihi.",
+        schema: "Tumia tarakimu moja hadi kumi na sita kwa nambari ya safari."
+    };
+    const format = (n) => n.toLocaleString("en-US");
+    function clock(raw) {
+        const [h, m, s] = raw.split(":");
+        return String(Number(h) % 24).padStart(2, "0") + ":" + m + (s === "00" ? "" : ":" + s);
+    }
+    function mount({ config, evaluation }) {
+        const resolver = new Service.Resolver(config);
+        const field = get("ask-trip");
+        const template = get("phrase");
+        const meta = input("meta-trip"), stale = input("old-day");
+        let language = "en", preset = "later";
+        const examples = Array.from(document.querySelectorAll("[data-preset]"));
+        function render() {
+            const req = { language, trip: meta.value === "" ? null : meta.value, question: field.value,
+                service_date: config.day, snapshot_date: stale.checked ? "20260414" : config.day };
+            const outcome = resolver.lookup(req);
+            const parsed = resolver.parse(language, req.question);
+            const result = get("lab-result");
+            result.classList.toggle("refused", outcome.answer === null);
+            const sw = language === "sw";
+            result.lang = language;
+            get("lab-status").textContent = outcome.answer ? (sw ? "Muda wa kuondoka" : "Scheduled departure") : (sw ? "Hakuna hakikisho" : "Withheld");
+            get("lab-clock").textContent = outcome.answer ? clock(outcome.answer.departure_time) : (sw ? "Hakuna jibu" : "No answer");
+            get("lab-offset").textContent = outcome.answer?.offset_days ? (sw ? "SIKU INAYOFUATA" : "NEXT DAY") : "";
+            const source = outcome.answer?.source.split("/")[0];
+            get("lab-result-text").textContent = outcome.answer ?
+                (sw ? "Safari " : "Trip ") + source + (sw ? " · Njia " : " · Route ") + outcome.answer.route + (sw ? " · Kituo " : " · Stop ") + parsed.slots.stop :
+                (sw ? reasonsSw : reasons)[outcome.reason];
+            get("lab-source").textContent = outcome.answer ? (sw ? "Chanzo " : "Source ") + outcome.answer.source + " · " + outcome.answer.departure_time : outcome.reason;
+            const body = get("lab-rows");
+            body.replaceChildren();
+            for (const ride of config.demo) {
+                const row = document.createElement("tr");
+                const chosen = ride.trip === source;
+                if (chosen)
+                    row.className = "matched";
+                for (const value of [(chosen ? "✓ " : "") + ride.trip, ride.route, ride.stop,
+                    clock(ride.time) + (Number(ride.time.slice(0, 2)) >= 24 ? " +1" : "")]) {
+                    const td = document.createElement("td");
+                    td.textContent = value;
+                    row.append(td);
+                }
+                body.append(row);
+            }
+            get("lab-json").textContent = JSON.stringify({ request: req, response: outcome }, null, 2);
+            get("slot-info").textContent = parsed ? Object.entries(parsed.slots).map(([k, v]) => k + " " + v).join("   ·   ") : "No supported pattern";
+            for (const el of examples)
+                el.setAttribute("aria-pressed", String(preset === el.dataset.preset));
+        }
+        function choose(key) {
+            preset = key;
+            const [kind, route, stop, value, isStale] = cases[key];
+            const slots = { route, stop, [kind]: value };
+            const pattern = config.grammar[language][kind][0];
+            field.value = pattern.replace(/\{([a-z]+)\}/g, (_, slot) => slots[slot]) + "?";
+            field.lang = language;
+            meta.value = key === "conflict" ? "7401" : kind === "trip" ? value : "";
+            stale.checked = isStale;
+            template.value = "";
+            render();
+        }
+        function setLanguage(lang) {
+            language = lang;
+            for (const id of ["en", "sw"])
+                get("lab-" + id).setAttribute("aria-pressed", String(id === lang));
+            template.replaceChildren(new Option(lang === "en" ? "More ways to ask" : "Njia nyingine za kuuliza", ""));
+            for (const forms of Object.values(config.grammar[language])) {
+                for (const pattern of forms) {
+                    const question = pattern.replace("{trip}", "7401").replace("{route}", "26").replace("{stop}", "507").replace("{after}", "16:29") + "?";
+                    template.add(new Option(question, question));
+                }
+            }
+            choose(preset || "later");
+        }
+        for (const lang of ["en", "sw"])
+            get("lab-" + lang).addEventListener("click", () => setLanguage(lang));
+        for (const btn of examples)
+            btn.addEventListener("click", () => choose(btn.dataset.preset));
+        template.addEventListener("change", () => {
+            if (!template.value)
+                return;
+            field.value = template.value;
+            meta.value = "";
+            stale.checked = false;
+            preset = "";
+            render();
+        });
+        for (const el of [field, meta, stale])
+            el.addEventListener("input", () => { preset = ""; template.value = ""; render(); });
+        get("reset-query").addEventListener("click", () => choose("later"));
+        const scores = evaluation.summary.scores;
+        get("lab-total").textContent = format(scores.v3.correct) + " / " + format(evaluation.summary.total);
+        get("lab-change").textContent = format(scores.v3.correct - scores.v2.correct) + " more correct outcomes than the earlier guard, across " + evaluation.routes + " routes and " + evaluation.stops + " origin stops.";
+        get("lab-edges").textContent = format(evaluation.boundary.total);
+        const count = evaluation.boundary.counts;
+        get("lab-edges-note").textContent = format(count.next_day) + " next-day answers and " + count.ambiguous + " tied departures. Every result agreed with the SQL check.";
+        setLanguage("en");
+    }
+    Playground.mount = mount;
+})(Playground || (Playground = {}));
 // Render untrusted trace text only through DOM text nodes.
 (() => {
+    if (typeof document === "undefined")
+        return;
     const get = (id) => document.getElementById(id);
     const pick = get("pick");
     const language = get("language");
@@ -559,7 +867,8 @@ draw()
     }
     get("field-load").append(table(["Round", "Requests", "p95 (ms)", "p99 (ms)", "Req/s"], field.rounds.map((r, i) => [String(i + 1), String(r.n), r.p95_ms.toFixed(3), r.p99_ms.toFixed(3),
         Math.round(r.requests_per_second).toLocaleString("en-US")])));
-    const tabs = ["replay", "results", "field"];
+    Playground.mount(bench.lab);
+    const tabs = ["lab", "replay", "results", "field"];
     for (const id of tabs) {
         get(id + "-tab").addEventListener("click", () => {
             for (const part of tabs) {

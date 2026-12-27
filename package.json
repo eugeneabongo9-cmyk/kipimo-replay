@@ -2,6 +2,6 @@
   "name":"kipimo-replay",
   "version":"1.0.0",
   "private":true,
-  "scripts":{"build":"tsc --project explorer/tsconfig.json"},
+  "scripts":{"build":"tsc --project explorer/tsconfig.json && python3 -m tools.parity"},
   "devDependencies":{"typescript":"5.9.3"}
 }

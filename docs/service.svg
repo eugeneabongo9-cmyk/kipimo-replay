@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="320" viewBox="0 0 1100 320" role="img" aria-labelledby="title desc">
+<title id="title">A 30-second change shifts the result to the next day</title>
+<desc id="desc">In the fictional timetable the next bus after 17:02 departs at 17:02:30. At exactly 17:02:30 that bus is excluded. The next departure is 00:12 the following day.</desc>
+<rect width="1100" height="320" rx="22" fill="#122d30"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="white">
+<text x="44" y="51" font-family="monospace" font-weight="bold" font-size="17" letter-spacing="2" fill="#b4ecd2">KIPIMO REPLAY   /   FICTIONAL TIMETABLE</text>
+<text x="1050" y="51" text-anchor="end" fill="#c7e4df" font-size="19">Route 26   ·   Stop 507</text>
+<path d="M44 76H1056M550 104V282" stroke="#406062" stroke-width="2"/>
+<g fill="#c7e4df" font-size="24">
+<text x="44" y="133">Next bus after 17:02</text>
+<text x="595" y="133">Next bus after 17:02:30</text>
+</g>
+<g font-size="68" font-weight="bold" letter-spacing="-2">
+<text x="41" y="215">17:02:30</text>
+<text x="592" y="215">00:12</text>
+</g>
+<rect x="786" y="174" width="142" height="36" rx="8" fill="#b4ecd2"/>
+<text x="857" y="198" text-anchor="middle" fill="#122d30" font-size="16" font-weight="bold" letter-spacing="1">NEXT DAY</text>
+<g font-size="20" fill="#b4ecd2">
+<text x="44" y="268">Trip 7403   ·   30 seconds later</text>
+<text x="595" y="268">Trip 7404   ·   24:12 in the source</text>
+</g>
+</g>
+</svg>

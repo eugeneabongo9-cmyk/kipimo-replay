@@ -2,7 +2,7 @@
 
 ## Offline path
 
-From the repository root on Python 3.10+ with SQLite, run `python3 tools/verify.py`. This executes two passes in separate directories on the same interpreter. Open `build/replay.html` locally. Trace replay uses newly executed control traces. Model studies and Field trials display verified snapshots. [Rebuild the external QA and transit studies](field-trials.md#reproduction).
+From the repository root on Python 3.10+ with SQLite, run `python3 tools/verify.py`. This executes two passes in separate directories on the same interpreter. Open `build/replay.html` locally. Try a trip runs locally in the browser. [Rebuild the service-day and training results](service-day.md). Trace replay uses newly executed control traces. Model studies and Field trials display verified snapshots. [Rebuild the external QA and transit studies](field-trials.md#reproduction).
 
 **Try your own case.** Choose **Export case JSON** on the trace tab. The command below also works with the [included example](../examples/candidate.json).
 

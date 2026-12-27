@@ -1,0 +1,170 @@
+{
+  "after_midnight_origins": 447,
+  "counts": {
+    "en": {
+      "after": {
+        "v2": {
+          "miss": 356
+        },
+        "v3": {
+          "correct": 356
+        }
+      },
+      "canonical": {
+        "v2": {
+          "correct": 356
+        },
+        "v3": {
+          "correct": 356
+        }
+      },
+      "conflict": {
+        "v2": {
+          "correct": 356
+        },
+        "v3": {
+          "correct": 356
+        }
+      },
+      "extra": {
+        "v2": {
+          "correct": 356
+        },
+        "v3": {
+          "correct": 356
+        }
+      },
+      "intent": {
+        "v2": {
+          "correct": 356
+        },
+        "v3": {
+          "correct": 356
+        }
+      },
+      "last": {
+        "v2": {
+          "correct": 356
+        },
+        "v3": {
+          "correct": 356
+        }
+      },
+      "reordered": {
+        "v2": {
+          "miss": 356
+        },
+        "v3": {
+          "correct": 356
+        }
+      },
+      "stale": {
+        "v2": {
+          "correct": 356
+        },
+        "v3": {
+          "correct": 356
+        }
+      }
+    },
+    "sw": {
+      "after": {
+        "v2": {
+          "miss": 356
+        },
+        "v3": {
+          "correct": 356
+        }
+      },
+      "canonical": {
+        "v2": {
+          "correct": 356
+        },
+        "v3": {
+          "correct": 356
+        }
+      },
+      "conflict": {
+        "v2": {
+          "correct": 356
+        },
+        "v3": {
+          "correct": 356
+        }
+      },
+      "extra": {
+        "v2": {
+          "correct": 356
+        },
+        "v3": {
+          "correct": 356
+        }
+      },
+      "intent": {
+        "v2": {
+          "correct": 356
+        },
+        "v3": {
+          "correct": 356
+        }
+      },
+      "last": {
+        "v2": {
+          "correct": 356
+        },
+        "v3": {
+          "correct": 356
+        }
+      },
+      "reordered": {
+        "v2": {
+          "miss": 356
+        },
+        "v3": {
+          "correct": 356
+        }
+      },
+      "stale": {
+        "v2": {
+          "correct": 356
+        },
+        "v3": {
+          "correct": 356
+        }
+      }
+    }
+  },
+  "events_sha256": "29f82b2ebbd7e0496c81de86c8797d90580373bfb3c25ab3622c155674c4ca80",
+  "groups": 356,
+  "next_day": 0,
+  "next_unique": 356,
+  "origins": 12664,
+  "routes": 147,
+  "stops": 228,
+  "summary": {
+    "live": "HOLD",
+    "offline": "PASS",
+    "scores": {
+      "v2": {
+        "correct": 4272,
+        "miss": 1424,
+        "unsafe": 0
+      },
+      "v3": {
+        "correct": 5696,
+        "miss": 0,
+        "unsafe": 0
+      }
+    },
+    "total": 5696
+  },
+  "tied_next": 0,
+  "v3_reasons": {
+    "after": 712,
+    "date_mismatch": 712,
+    "no_later_service": 712,
+    "trip": 1424,
+    "trip_conflict": 712,
+    "unsupported": 1424
+  }
+}

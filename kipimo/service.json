@@ -1,0 +1,97 @@
+{
+  "grammar": {
+    "en": {
+      "trip": [
+        "When does MBTA trip {trip} on route {route} leave stop {stop}",
+        "From stop {stop}, when does trip {trip} on route {route} leave",
+        "When does trip {trip} leave stop {stop} on route {route}",
+        "What time does trip {trip} on route {route} depart from stop {stop}",
+        "Trip {trip} route {route} stop {stop} departure",
+        "Departure for trip {trip} on route {route} from stop {stop}"
+      ],
+      "after": [
+        "Next bus on route {route} from stop {stop} after {after}",
+        "When is the next bus from stop {stop} on route {route} after {after}",
+        "From stop {stop}, what time does the next bus on route {route} leave after {after}",
+        "Route {route} stop {stop} after {after}",
+        "After {after}, when is the next bus on route {route} from stop {stop}"
+      ]
+    },
+    "sw": {
+      "trip": [
+        "Safari ya MBTA nambari {trip} kwenye njia ya {route} inaondoka kituo nambari {stop} saa ngapi",
+        "Kwenye njia ya {route}, safari nambari {trip} inaondoka kituo cha {stop} saa ngapi",
+        "Safari nambari {trip} ya njia ya {route} inaondoka kituo cha {stop} saa ngapi",
+        "Safari ya {trip} inaondoka lini kutoka kituo cha {stop} kwenye njia ya {route}",
+        "Muda wa kuondoka kwa safari ya {trip} kwenye njia ya {route} kutoka kituo cha {stop}",
+        "Safari {trip} njia {route} kituo {stop} muda wa kuondoka"
+      ],
+      "after": [
+        "Basi linalofuata la njia ya {route} linaondoka kituo cha {stop} saa ngapi baada ya {after}",
+        "Baada ya {after}, basi linalofuata la njia ya {route} linaondoka lini kutoka kituo cha {stop}",
+        "Njia {route} kituo {stop} baada ya {after}",
+        "Basi gani la njia ya {route} linaondoka kituo cha {stop} baada ya {after}",
+        "Ni lini basi linalofuata litaondoka kituo cha {stop} kwenye njia ya {route} baada ya {after}"
+      ]
+    }
+  },
+  "day": "20260415",
+  "demo": [
+    {
+      "trip": "7401",
+      "route": "26",
+      "stop": "507",
+      "time": "15:18:00",
+      "sequence": 1
+    },
+    {
+      "trip": "7402",
+      "route": "26",
+      "stop": "507",
+      "time": "16:29:00",
+      "sequence": 1
+    },
+    {
+      "trip": "7403",
+      "route": "26",
+      "stop": "507",
+      "time": "17:02:30",
+      "sequence": 1
+    },
+    {
+      "trip": "7404",
+      "route": "26",
+      "stop": "507",
+      "time": "24:12:00",
+      "sequence": 1
+    },
+    {
+      "trip": "8101",
+      "route": "8",
+      "stop": "301",
+      "time": "08:30:00",
+      "sequence": 1
+    },
+    {
+      "trip": "8102",
+      "route": "8",
+      "stop": "301",
+      "time": "08:30:00",
+      "sequence": 1
+    },
+    {
+      "trip": "8103",
+      "route": "8",
+      "stop": "301",
+      "time": "10:45:00",
+      "sequence": 1
+    },
+    {
+      "trip": "0102",
+      "route": "02",
+      "stop": "91",
+      "time": "10:01:00",
+      "sequence": 1
+    }
+  ]
+}

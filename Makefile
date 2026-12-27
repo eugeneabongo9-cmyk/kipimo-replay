@@ -30,3 +30,12 @@ field:
 	$(PYTHON) -m research.field_transit
 	$(PYTHON) -m research.field_qa
 	$(PYTHON) -m research.field_audit
+
+.PHONY: service
+service:
+	$(PYTHON) -m research.service_day
+	$(PYTHON) -m research.service_audit
+	$(PYTHON) -m research.boundaries
+	cmp build/service-day.json evidence/service-day.json
+	cmp build/boundaries.json evidence/boundaries.json
+	$(PYTHON) -m tools.parity --archive

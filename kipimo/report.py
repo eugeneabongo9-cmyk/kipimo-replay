@@ -33,6 +33,9 @@ def render(bad, fix, path):
 def study_data():
     from research.assets import sha
     from research.field_report import verified
+    from research.service_report import verified as service_snapshot
+
+    from .service import CONFIG
 
     field = verified()
 
@@ -67,6 +70,7 @@ def study_data():
             }
         )
     return {
+        "lab": {"config": CONFIG, "evaluation": service_snapshot()},
         "field": {
             "summary": field["summary"],
             "counts": field["transit"]["counts"],

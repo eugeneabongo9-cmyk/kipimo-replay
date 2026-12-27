@@ -1,0 +1,39 @@
+{
+  "pairs": 2384,
+  "reg": 0.1,
+  "runtime": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "numpy": "2.3.5",
+    "onnxruntime": "1.23.2",
+    "python": "3.12.16"
+  },
+  "stages": {
+    "corpus": {
+      "en/passage": "50236c1ae9798a03aa1ec3282c826541b1f40a5d1ccc58774240cb74af817d03",
+      "en/query": "f789285759b8ef32ac386ba682e9a296a404d603257ca1838ce71d2bfdb9fd36",
+      "sw/passage": "b8b5d50560dd8042704dfb1a1fb0fa6ee8ea1553d4872e785a3f58ab3dc6e72c",
+      "sw/query": "3f771be75f1bdc67da59a9bdf0ff8551a7666124f4d8cf0054dfeb70dfb440a8"
+    },
+    "embeddings": {
+      "en/passage": "8df736bd833f00e3408cd6b8371d2e20cea935447994ce757f19265dcbda3d43",
+      "en/query": "37d5f8917441b8444a17fa1f70e319018c2f7ce5574f595c85ace05f2db6195d",
+      "sw/passage": "53edff08bedb154b0cb6e05c2ce18eb25e93483205b7f34793b7bca66dd600b0",
+      "sw/query": "87143773010d8e0778af5e49fd8235623fcba575e4a14f0c6f8154018fc9dccb"
+    },
+    "features": {
+      "en": "5a462ee9a88721d0abccf638fd68625bbd46dd03f0fe4d9fe30469318e6c576d",
+      "sw": "4ef04fdc0b1683e200aca2370fa4f4b8f542a1386144756854bdfc78bfddf826"
+    },
+    "pairs": "627c723adabae9876ed4b60e81d1bb7f6196b66a104ca3022c6e97f462756ad7",
+    "weights": "37464acf6fa8b5ee2160ffc8466000ec24b856b1df977cabca85cb59f276926d"
+  },
+  "weights": [
+    0.18643261214312876,
+    -0.00022885719003562258,
+    0.0773014346164909,
+    0.31897270644595277,
+    0.566913991290922,
+    1.042990011180625,
+    0.8858866977368751
+  ]
+}

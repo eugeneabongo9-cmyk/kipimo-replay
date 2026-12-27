@@ -1,0 +1,10 @@
+{
+  "counts": {
+    "after": 74240,
+    "ambiguous": 44,
+    "next_day": 2658,
+    "no_later_service": 1640
+  },
+  "events_sha256": "9247955f2d5417c34da98f4997c56eea05995b5ae811b8a45227cc51a7ef97b3",
+  "total": 75924
+}

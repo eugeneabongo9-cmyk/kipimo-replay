@@ -22,13 +22,16 @@ INCLUDE = [
     "requirements-field.txt",
     "requirements-research.txt",
     "tools/verify.py",
+    "tools/parity.py",
+    "package.json",
+    "package-lock.json",
 ]
 for directory, extensions in (
     ("evidence", {".json"}),
     ("explorer", {".js", ".ts", ".json"}),
     ("fixtures", {".json"}),
     ("research", {".json", ".py"}),
-    ("kipimo", {".py", ".sql", ".html"}),
+    ("kipimo", {".py", ".sql", ".html", ".json"}),
     ("tests", {".py"}),
 ):
     INCLUDE.extend(
@@ -69,7 +72,7 @@ def execute(base, name, args, expected, marker, checks, seed):
     if name == "tests":
         match = re.search(r"Ran (\d+) tests?", output)
         check(
-            match and int(match.group(1)) >= 91 and "skipped=" not in output,
+            match and int(match.group(1)) >= 113 and "skipped=" not in output,
             "baseline tests missing or skipped",
         )
     checks.append(
@@ -136,6 +139,24 @@ def exercise(base, seed):
             checks,
             seed,
         )
+    execute(
+        base,
+        "service evidence",
+        ["-m", "research.service_report"],
+        0,
+        '"offline": "PASS"',
+        checks,
+        seed,
+    )
+    execute(
+        base,
+        "independent training",
+        ["-m", "research.training_replay"],
+        0,
+        "PASS · optimizer replay",
+        checks,
+        seed,
+    )
     # A corrupt input must fail differently from a valid, rejected release.
     missing = json.loads((build / "candidate.json").read_text(encoding="utf8"))
     missing["events"].pop()

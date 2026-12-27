@@ -1,5 +1,6 @@
 // Render untrusted trace text only through DOM text nodes.
 (() => {
+  if(typeof document==="undefined")return;
   type Term = "candidate" | "repair";
   interface Trace { id:string; lang:string; cell:string; hits:string[]; answer:string|null; citation:string|null }
   interface Data {
@@ -21,6 +22,7 @@
     rounds:{n:number;p95_ms:number;p99_ms:number;requests_per_second:number}[];
   }
   interface Bench {
+    lab:Playground.Lab;
     field:Field;
     study:{verdict:string; total:number; counts:Record<string,Record<string,number>>; intervals:{families:number}};
     public:{lang:string; n:number; docs:number; hits:number; ndcg:number; recall:number; native:number; python:number}[];
@@ -162,7 +164,8 @@
   get("field-load").append(table(["Round","Requests","p95 (ms)","p99 (ms)","Req/s"],
     field.rounds.map((r,i)=>[String(i+1),String(r.n),r.p95_ms.toFixed(3),r.p99_ms.toFixed(3),
       Math.round(r.requests_per_second).toLocaleString("en-US")])));
-  const tabs=["replay","results","field"];
+  Playground.mount(bench.lab);
+  const tabs=["lab","replay","results","field"];
   for(const id of tabs){
     get(id+"-tab").addEventListener("click",()=>{
       for(const part of tabs){
