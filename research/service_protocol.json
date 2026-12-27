@@ -1,0 +1,31 @@
+{
+  "version": "3.0.0",
+  "parent": "227f75d02635441ff2a492d01155fe1fef823af7",
+  "source": {
+    "agency": "MBTA",
+    "url": "https://cdn.mbta.com/archive/20260410.zip",
+    "bytes": 24681342,
+    "sha256": "ee8ba59ded29b258618481a31e0f6fd3832b85d63f56c60936950efd5e39401c"
+  },
+  "day": "20260415",
+  "scope": "Historical scheduled bus origins on Wednesday. Include service exceptions, numeric route, trip and origin stop IDs, ordinary pickup, departure times 00:00:00 through 47:59:59. Preserve seconds and service-day hours. Refuse tied earliest departures.",
+  "sample": "Use every route-origin pair with at least two distinct scheduled departure times, including one minute-aligned departure before 24:00. Choose the earliest such departure (lexical trip ID breaks ties). A rival is the first departure with a different time in chronological and trip order. Retain all eligible origins in the search index.",
+  "languages": [
+    "en",
+    "sw"
+  ],
+  "scenarios": {
+    "canonical": "Original trip question with matching metadata",
+    "reordered": "Explicit trip question with identifiers in a different order and no metadata trip ID",
+    "conflict": "Reordered question with the rival trip ID in metadata",
+    "stale": "Canonical question supplied with a previous-day snapshot date",
+    "after": "First scheduled trip strictly after the chosen time. No trip metadata",
+    "last": "Ask after 47:59:59. Require no answer",
+    "intent": "Ask for arrival, outside the departure contract",
+    "extra": "Second trip reference attached to the canonical request"
+  },
+  "endpoints": "Report v2 and v3 correct, unsafe quotes and missed answers separately for each language and scenario. Use the same raw messages. Explicit abstention required on unsupported, conflicting, stale, ambiguous and empty cases. Validate quotes against the unique source. Critical failures are wrong or forbidden quotes.",
+  "checks": "Independent SQLite calendar join and order statistics, exact scores including source ID. Repeat in reversed order. Fail on missing rows or disagreement. Require 100% canonical retention and zero unsafe quotes for offline acceptance. Report every other miss. No production inference from a controlled grammar test.",
+  "stopping": "One pass and one reversed replay on all eligible groups. Publish failures. Retire the archive for further confirmation.",
+  "training": "Replay the published regularized logistic model from frozen hard-negative feature differences. Accept componentwise absolute error <=1e-10 relative to the seven original weights. Report original pair and candidate drift separately. Do not update the deployed weights."
+}
