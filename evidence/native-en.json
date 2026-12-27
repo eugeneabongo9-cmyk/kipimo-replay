@@ -1,0 +1,8 @@
+{
+  "k": 20,
+  "parity_queries": 799,
+  "queries_per_s": 164.2399869089339,
+  "search_p50_ms": 5.67729599993072,
+  "search_p95_ms": 13.410142999873642,
+  "source_sha256": "34ac58b5cccb3819a6a2bd03f2e545b3b7bb4a7274de40f0dec0e3d46fc7e21d"
+}

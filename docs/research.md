@@ -2,7 +2,7 @@
 
 **Research brief · 27 December 2026**
 
-The distinguishing work is explaining why a proposed AI release should be stopped, finding the smallest useful fix and making that conclusion independently reproducible. A hiring reviewer can challenge the data, change the experiment or rerun the audit. No representative ranking of GitHub portfolios establishes a top 0.01% placement.
+The distinguishing work is explaining why a proposed AI release should be stopped, finding the smallest useful fix and making that conclusion independently reproducible. A hiring reviewer can challenge the data, change the experiment or rerun the audit.
 
 ## What the market evidence supports
 

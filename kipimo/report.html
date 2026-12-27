@@ -74,11 +74,35 @@ dialog .body{padding:18px 24px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:57vh;overflow:auto;font:14px/1.6 var(--mono);padding:17px;border:1px solid var(--line);background:white;border-radius:8px}
 @media(max-width:860px){.board,.sources{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column;gap:15px}.head{min-height:65px}.sources{gap:17px}.wrap{padding:0 20px}}
 @media(max-width:530px){.wrap{padding:0 14px}.panel{padding:18px 15px}.hero{padding:24px 0 18px}.row,.drow{flex-wrap:wrap;gap:10px}.brand{font-size:19px;gap:5px}.primary{font-size:13px;padding:9px 10px}.mark{width:26px;height:26px}.cell{padding:10px;grid-template-columns:1fr}.cell b{font-size:13px}.cell strong{font-size:21px}.summary{font-size:34px;gap:12px}.labels,.stat{grid-template-columns:1.2fr 1.4fr 1fr;gap:9px}.eyebrow,.caption{font-size:10px;letter-spacing:.6px}.q{font-size:19px}.select{width:100%}dialog .body{padding:12px}.stat b{font-size:13px}}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line)}
+.tabs button{border-radius:0;padding:16px 1px 12px;border-bottom:3px solid transparent;color:var(--sub)}
+.tabs button[aria-pressed=true]{color:var(--green);border-color:var(--green)}
+.multi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.combo{padding:16px;background:var(--paper);border-radius:9px}
+.combo p,.combo h3,#results h2,#results p{margin:8px 0}
+.combo summary{font-size:13px;color:var(--green);cursor:pointer}
+.combo details p{font-size:13px}
+mark{background:#ffedb2;color:var(--ink);padding:1px 3px}
+#export{background:#183b3e;color:white}
+#results .board{grid-template-columns:1fr 1fr}
+table{border-collapse:collapse;width:100%;margin:17px 0;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:10px 2px;border-bottom:1px solid var(--line);font-size:14px}
+th{color:var(--sub);font-size:12px}
+td:first-child,th:first-child{text-align:left}
+#results .panel:last-child{margin-bottom:0}
+#study-score{font-size:34px;letter-spacing:-1.2px}
+#language{min-width:115px}
+.selectors{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:860px){#results .board{grid-template-columns:1fr}}
+@media(max-width:560px){.multi{grid-template-columns:1fr}td,th{font-size:12px}.combo{padding:13px}.selectors{width:100%}.tabs{gap:13px}.tabs button{font-size:13px}.tabs button:first-child{flex-shrink:0}}
 </style>
 </head>
 <body>
-<header><div class="wrap head"><div class="brand"><svg viewBox="0 0 32 32" class="mark" aria-hidden="true"><path d="M4 3h6v26H4zm9 11L23 3h8L20 14zm0 4h7l11 11h-8z" fill="#b4ecd2"/></svg>Kipimo <span>Replay</span></div><button class="primary" id="open">View build prompt</button></div></header>
+<header><div class="wrap head"><div class="brand"><svg viewBox="0 0 32 32" class="mark" aria-hidden="true"><path d="M4 3h6v26H4zm9 11L23 3h8L20 14zm0 4h7l11 11h-8z" fill="#b4ecd2"/></svg>Kipimo <span>Replay</span></div><button class="primary" id="open">Build specification</button></div></header>
 <main class="wrap">
+<nav class="tabs" aria-label="Analysis view"><button id="replay-tab" aria-pressed="true">Trace replay</button><button id="results-tab" aria-pressed="false">Model &amp; benchmark results</button></nav>
+<div id="replay">
 <div class="hero">
 <div><div class="eyebrow">Synthetic timetables &nbsp; / &nbsp; 16 questions</div>
 <h1 id="title">Should this update ship?</h1><p id="lede" aria-live="polite"></p></div>
@@ -100,13 +124,28 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:57vh;overflow:auto;fo
 </article>
 </section>
 <section class="panel" aria-labelledby="inspect">
-<div class="row"><h2 id="inspect">Inspect the evidence</h2><select class="select" aria-label="Select question" id="pick"></select></div>
+<div class="row"><h2 id="inspect">Inspect the evidence</h2><div class="selectors"><select class="select" id="language" aria-label="Language"><option value="">All languages</option><option value="EN">English</option><option value="SW">Kiswahili</option></select><select class="select" aria-label="Select question" id="pick"></select></div></div>
 <div aria-live="polite"><p class="q" id="question"></p><p class="description" id="gold"></p>
 <div class="sources" id="sources"></div>
 <p class="note" id="note"></p></div>
+<div class="row" style="margin-top:20px"><h3>Compare all four runs</h3><button id="export">Export case JSON</button></div>
+<div class="multi" id="trace-grid" aria-live="polite"></div>
 </section>
 <div class="foot">This local demo uses lexical search and a rule-based time reader. A fixture pass means neither language lost correct answers. These 16 authored examples cannot establish model quality on real traffic. One error remains on EN-08.</div>
-</main>
+</div>
+<div id="results" hidden>
+<div class="hero"><div><div class="eyebrow">Controlled study / 80 families / 2 languages</div>
+<h1>Would a simpler lookup win?</h1>
+<p id="study-text"></p></div>
+<div><div id="study-score" class="num"></div><span class="badge bad" id="study-hold"></span> <span class="caption">Release decision</span></div></div>
+<div class="board">
+<article class="panel"><h2>Grounded answers</h2><p class="description">Correct time and source, or a justified abstention.</p><div id="qa-results"></div></article>
+<article class="panel"><h2>Retrieval ablation</h2><p class="description">240 answerable cases in each language.</p><div id="rank-results"></div><p class="note">The ranker sees line, route and revision metadata. These examples reuse language patterns across splits.</p></article></div>
+<div class="row"><h2>Public retrieval benchmark</h2></div><p class="description">The two corpora have different coverage. Compare implementations within each corpus.</p>
+<div class="board" id="ir-results"></div>
+<article class="panel"><h2>Did stricter prompting help?</h2><p class="description">Greedy generation on the original search results from the 16-question control.</p><div id="generated"></div><p class="note">A quoted time can still come from the wrong route. The scorer checks the expected source and time together.</p></article>
+<p class="foot">These numbers come from a saved experiment. Opening this local report does not run the models or send any data.</p>
+</div></main>
 <dialog id="dialog" aria-labelledby="p-title">
 <div class="drow"><h2 id="p-title">GitHub build prompt</h2><div class="controls"><button class="primary" id="copy">Copy prompt</button><button id="close">Close ×</button></div></div>
 <div class="body"><p>Open your target repository in a coding agent, then paste the entire prompt. It works with an empty checkout or the starter kit.</p><pre id="prompt" tabindex="0">%%PROMPT%%</pre><div role="status" id="status" class="description"></div></div>
@@ -186,4 +225,5 @@ $('copy').onclick=async()=>{
 };
 draw()
 </script>
-</body></html>
+<script id="benchdata" type="application/json">%%STUDY%%</script>
+<script>%%EXPLORER%%</script></body></html>

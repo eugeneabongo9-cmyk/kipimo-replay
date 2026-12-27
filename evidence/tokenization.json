@@ -1,0 +1,62 @@
+{
+  "en": {
+    "letter": {
+      "base": {
+        "correct": 150,
+        "n": 160
+      },
+      "numbers": {
+        "correct": 50,
+        "n": 160
+      },
+      "strip": {
+        "correct": 20,
+        "n": 160
+      }
+    },
+    "numeric": {
+      "base": {
+        "correct": 150,
+        "n": 160
+      },
+      "numbers": {
+        "correct": 110,
+        "n": 160
+      },
+      "strip": {
+        "correct": 60,
+        "n": 160
+      }
+    }
+  },
+  "sw": {
+    "letter": {
+      "base": {
+        "correct": 130,
+        "n": 160
+      },
+      "numbers": {
+        "correct": 60,
+        "n": 160
+      },
+      "strip": {
+        "correct": 20,
+        "n": 160
+      }
+    },
+    "numeric": {
+      "base": {
+        "correct": 130,
+        "n": 160
+      },
+      "numbers": {
+        "correct": 110,
+        "n": 160
+      },
+      "strip": {
+        "correct": 60,
+        "n": 160
+      }
+    }
+  }
+}

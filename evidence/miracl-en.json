@@ -1,0 +1,22 @@
+{
+  "asset_manifest": "f14cb467071ed56767abcdab0e9509e552c3cb2b3faedc7f28b2aa6057b81152",
+  "corpus": "official shard 0 only",
+  "documents": 500000,
+  "index_s": 31.990969475000043,
+  "language": "en",
+  "machine": "x86_64",
+  "metrics": {
+    "ndcg10": 0.05225776160611013,
+    "recall20": 0.0692140428060328,
+    "top1": 0.05506883604505632
+  },
+  "process_peak_mib_linux": 229.0546875,
+  "profile": "MIRACL dev, binary relevance",
+  "python": "3.12.16",
+  "queries_per_s": 2.057633642993462,
+  "rankings_sha256": "b70808b3445cbb3a8cdc76eaec8908229d3724e7f91f9d10f90c5b637dc4ebf9",
+  "search_p50_ms": 495.2547919999688,
+  "search_p95_ms": 894.2500549999295,
+  "topics": 799,
+  "topics_with_indexed_positive": 145
+}

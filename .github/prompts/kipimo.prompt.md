@@ -2,7 +2,7 @@
 
 <mission>
 
-Act as the principal engineer accountable for a release decision. Work in the selected GitHub checkout. Implement, execute, measure and document the work. Use the judgment expected of a senior engineer with decades of experience. Demonstrate it through decisions a reviewer can reproduce. Never assign the author an employment history, percentile, credential or result.
+Act as the principal engineer accountable for a release decision. Work in the selected GitHub checkout. Implement, execute, measure and document the work. Show decisions a reviewer can reproduce. Attribute measured results to their actual experiments.
 
 Build **Kipimo Replay**, a regression investigation tool for multilingual retrieval-augmented generation (RAG). When a pull request changes search and answer generation together, answer three questions.
 

@@ -21,3 +21,13 @@ jobs:
         run: |
           make native
           python3 -m tools.native_check
+      - name: Rebuild TypeScript and compare the published report
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          git diff --exit-code -- explorer/index.js
+          cmp docs/replay.html build/replay.html
+      - name: Reproduce the token ablation
+        run: |
+          python3 -m research.token_ablation
+          cmp build/tokenization.json evidence/tokenization.json

@@ -1,0 +1,119 @@
+"use strict";
+// Render untrusted trace text only through DOM text nodes.
+(() => {
+    const get = (id) => document.getElementById(id);
+    const pick = get("pick");
+    const language = get("language");
+    const node = (tag, text = "", cls = "") => {
+        const n = document.createElement(tag);
+        n.className = cls;
+        n.textContent = text;
+        return n;
+    };
+    const data = JSON.parse(get("payload").textContent);
+    const bench = JSON.parse(get("benchdata").textContent);
+    const options = Array.from(pick.options);
+    const mode = () => get("repair").getAttribute("aria-pressed") === "true" ? "repair" : "candidate";
+    const trace = () => data[mode()].events.filter(e => e.id === pick.value);
+    const state = get("trace-grid");
+    const cellTitle = { "00": "Baseline", "10": "Search only", "01": "Reader only", "11": "Both changes" };
+    function render() {
+        const rows = trace();
+        state.replaceChildren();
+        const valid = rows.length === 4 && new Set(rows.map(e => e.cell)).size === 4 && rows.every(e => Object.hasOwnProperty.call(cellTitle, e.cell) && e.hits.length === 2 && e.hits.every(h => typeof data.docs[h] === "string")
+            && (e.answer === null ? e.citation === null : e.citation === e.hits[0] && data.docs[e.hits[0]].includes(e.answer)));
+        get("export").disabled = !valid;
+        if (!valid) {
+            state.append(node("p", "This case is incomplete. Export disabled.", "bad"));
+            return;
+        }
+        for (const cell of ["00", "10", "01", "11"]) {
+            const row = rows.find(r => r.cell === cell);
+            const [value, source] = data.gold[row.id];
+            const correct = value === row.answer && source === row.citation;
+            const item = node("article", "", "combo");
+            item.append(node("div", cell + "  ·  " + cellTitle[cell], "caption"));
+            item.append(node("h3", (row.answer ?? "Abstain") + " · " + (correct ? "Correct" : "Incorrect"), correct ? "good" : "bad"));
+            const excerpt = node("p");
+            excerpt.lang = row.lang;
+            const top = data.docs[row.hits[0]];
+            const offset = row.answer ? top.indexOf(row.answer) : -1;
+            if (row.answer && offset >= 0)
+                excerpt.append(top.slice(0, offset), node("mark", row.answer), top.slice(offset + row.answer.length));
+            else
+                excerpt.textContent = top;
+            item.append(excerpt);
+            const detail = node("details");
+            detail.append(node("summary", row.hits.join(" → ") + " · Ranked passages"));
+            for (const hit of row.hits)
+                detail.append(node("p", hit + " · " + data.docs[hit]));
+            item.append(detail);
+            state.append(item);
+        }
+    }
+    language.addEventListener("change", () => {
+        const matches = options.filter(o => !language.value || o.value.startsWith(language.value + "-"));
+        const previous = pick.value;
+        pick.replaceChildren(...matches);
+        if (matches.some(o => o.value === previous))
+            pick.value = previous;
+        if (matches.length)
+            pick.dispatchEvent(new Event("change"));
+        else
+            render();
+    });
+    for (const id of ["candidate", "repair"])
+        get(id).addEventListener("click", render);
+    pick.addEventListener("change", render);
+    get("export").addEventListener("click", () => {
+        const id = pick.value;
+        const rows = trace();
+        const passages = Object.fromEntries(rows.flatMap(row => row.hits.map(k => [k, data.docs[k]])));
+        const doc = { schema: "kipimo.case.v1", variant: mode(), question: data.questions.find(q => q[0] === id), gold: data.gold[id], passages, events: rows };
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" }));
+        a.download = "kipimo-" + id + "-" + mode() + ".json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    const pct = (n) => (n * 100).toFixed(1) + "%";
+    function table(headers, rows) {
+        const t = node("table");
+        const head = node("tr");
+        for (const h of headers)
+            head.append(node("th", h));
+        t.append(head);
+        for (const cells of rows) {
+            const tr = node("tr");
+            for (const text of cells)
+                tr.append(node("td", text));
+            t.append(tr);
+        }
+        return t;
+    }
+    const counts = bench.study.counts;
+    const totals = (key) => counts.en[key] + counts.sw[key];
+    get("study-score").textContent = totals("11") + " / " + bench.study.total;
+    get("study-hold").textContent = bench.study.verdict;
+    get("study-text").textContent = "The combined ranker and reader got " + totals("11") + " cases right. Direct route lookup got " + totals("metadata") + ". The evaluation has " + bench.study.intervals.families + " synthetic families, below the predeclared minimum of 200.";
+    get("qa-results").append(table(["System", "English", "Kiswahili"], [["00", "Baseline"], ["10", "Rerank only"], ["01", "Reader only"], ["11", "Combined"], ["agent", "Two-tool agent"], ["metadata", "Route lookup"]].map(([key, name]) => [name, counts.en[key] + "/320", counts.sw[key] + "/320"])));
+    get("rank-results").append(table(["First source correct", "English", "Kiswahili"], [["bm25", "BM25"], ["dense", "Multilingual E5"], ["rrf", "Rank fusion"], ["reranked", "Learned reranker"]].map(([k, name]) => [name, pct(bench.ranks.en[k].top1), pct(bench.ranks.sw[k].top1)])));
+    for (const p of bench.public) {
+        const panel = node("article", "", "panel");
+        panel.append(node("div", "MIRACL  /  " + p.lang, "eyebrow"), node("h2", p.docs.toLocaleString("en-US") + " passages"));
+        panel.append(node("p", p.hits + " of " + p.n + " questions had a known relevant passage in the index.", "description"));
+        panel.append(table(["nDCG@10", "Recall@20"], [[p.ndcg.toFixed(4), pct(p.recall)]]));
+        panel.append(node("p", "Search p95 · Python " + p.python.toFixed(1) + " ms · C++ " + p.native.toFixed(1) + " ms", "note"));
+        get("ir-results").append(panel);
+    }
+    get("generated").append(table(["FLAN-T5 prompt", "Correct", "Invalid format or support"], [["00", "Minimal"], ["01", "Constrained"]].map(([k, n]) => [n, (bench.reader[k].en + bench.reader[k].sw) + "/16", bench.reader[k].invalid + "/16"])));
+    for (const id of ["replay", "results"]) {
+        get(id + "-tab").addEventListener("click", () => {
+            for (const part of ["replay", "results"]) {
+                get(part).hidden = part !== id;
+                get(part + "-tab").setAttribute("aria-pressed", String(part === id));
+            }
+        });
+    }
+    render();
+})();

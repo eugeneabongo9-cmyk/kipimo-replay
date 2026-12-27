@@ -14,6 +14,7 @@ native:
 	mkdir -p build
 	$(CXX) -std=c++17 -O3 -ffp-contract=off -Wall -Wextra -Werror -fPIC -shared native/topk.cpp -o build/libkipimo.so
 study: native
+	$(PYTHON) -m research.token_ablation
 	$(PYTHON) -m research.ranking
 	$(PYTHON) -m research.study
 	$(PYTHON) -m research.models

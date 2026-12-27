@@ -1,4 +1,4 @@
-"""Execute the starter checks twice, once from a fresh source copy."""
+"""Execute the offline checks twice, once from a fresh source copy."""
 
 import hashlib
 import json
@@ -22,6 +22,8 @@ INCLUDE = [
     "tools/verify.py",
 ]
 for directory, extensions in (
+    ("evidence", {".json"}),
+    ("explorer", {".js", ".ts", ".json"}),
     ("fixtures", {".json"}),
     ("research", {".json", ".py"}),
     ("kipimo", {".py", ".sql", ".html"}),
@@ -65,7 +67,7 @@ def execute(base, name, args, expected, marker, checks, seed):
     if name == "tests":
         match = re.search(r"Ran (\d+) tests?", output)
         check(
-            match and int(match.group(1)) >= 20 and "skipped=" not in output,
+            match and int(match.group(1)) >= 51 and "skipped=" not in output,
             "baseline tests missing or skipped",
         )
     checks.append(
@@ -164,7 +166,7 @@ def main():
             direct["artifacts"] == isolated["artifacts"], "outputs are not reproducible"
         )
     evidence = {
-        "scope": "timetable fixture only",
+        "scope": "offline controls, research contracts and frozen evidence integrity",
         "implementation_sha256": frozen,
         "python": platform.python_version(),
         "sqlite": sqlite3.sqlite_version,

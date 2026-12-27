@@ -1,0 +1,24 @@
+{
+  "assets": "f14cb467071ed56767abcdab0e9509e552c3cb2b3faedc7f28b2aa6057b81152",
+  "protocol": "e043457eca84b12e6d498148b1f63c5c822150acec63bbf2646b35cee5842d5a",
+  "published": {
+    "ablation.json": "f24280b689bff349c1f200666ec5afa453bce604d79f835abc5dc04b5bb584ef",
+    "audit.json": "3a222abff4d8f8f2552e6d22496ce9e1cbda5291ec26866aaeac7a15f90a2262",
+    "miracl-en.json": "f7cc84ce7d537720a5177c750132daf580ab480c4429ef831280267aeaa07bd4",
+    "miracl-sw.json": "ab3a172d0fff6ac3c3e7ea1f5ef7f37452e0873b3456e2871d79dd2507744f87",
+    "native-en.json": "c0579fb1c64cefcf35cc0ef43fe4d75dfbfb15fd51827878dc4e361a05593c83",
+    "native-sw.json": "5924119d531c5963a0b1788aa7ba17a68a6d7951f050a4d6ce228120f0892c36",
+    "ranker.json": "a33dd17e158ed7c2d0b872770bb07e452ce28648255acc1cdfc82d2bc028d379",
+    "reader.json": "e38c26d546cacfb41549adba4f98438c7f539899c4914303ef291cfb29db74bb",
+    "study.json": "168b17b5d7211e9c7480f9257e231c1e1844fac05b76835fa2fc225063cd83ce",
+    "tokenization.json": "cea84214de888ff113ca589200c10614540cb1ee8b8e049e8da8533cd0a9e067"
+  },
+  "raw_local_artifacts": {
+    "ablation-events.json": "b65aef0652ce099aa8a8958d6c62cd80816478db933c9efab958d75d14cd2e2c",
+    "agent-events.json": "95ce3c707c3b814954ff04f14f6f3307619ed9db081988291d3576b05cf2fb37",
+    "miracl-en-rankings.json": "b70808b3445cbb3a8cdc76eaec8908229d3724e7f91f9d10f90c5b637dc4ebf9",
+    "miracl-sw-rankings.json": "bedf66b35742c2235cc77f94afc9e8f400019953202faaf49d48eea781b0106a",
+    "pairs.json": "627c723adabae9876ed4b60e81d1bb7f6196b66a104ca3022c6e97f462756ad7",
+    "study-events.json": "27cf4a0b46a622adae9ecccad597c8e62a6ad513aef4d6aa4315f10a28d1d67d"
+  }
+}
