@@ -31,3 +31,10 @@ jobs:
         run: |
           python3 -m research.token_ablation
           cmp build/tokenization.json evidence/tokenization.json
+      - name: Exercise exported cases
+        run: |
+          rc=0
+          python3 -m kipimo.compare examples/candidate.json > build/rejected.json || rc=$?
+          test "$rc" = 2
+          grep -q '"REGRESSION"' build/rejected.json
+          python3 -m kipimo.compare examples/repair.json

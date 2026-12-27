@@ -67,7 +67,7 @@ def execute(base, name, args, expected, marker, checks, seed):
     if name == "tests":
         match = re.search(r"Ran (\d+) tests?", output)
         check(
-            match and int(match.group(1)) >= 51 and "skipped=" not in output,
+            match and int(match.group(1)) >= 57 and "skipped=" not in output,
             "baseline tests missing or skipped",
         )
     checks.append(

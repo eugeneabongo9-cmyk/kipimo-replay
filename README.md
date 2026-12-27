@@ -1,73 +1,89 @@
 # Kipimo Replay
 
-**Would you ship an update that gets two more questions right overall but breaks two Kiswahili routes?**
+[![Kipimo controls](https://github.com/eugeneabongo9-cmyk/kipimo-replay/actions/workflows/controls.yml/badge.svg)](https://github.com/eugeneabongo9-cmyk/kipimo-replay/actions/workflows/controls.yml)
 
-This repository contains a working, offline demonstration and a build prompt for a larger multilingual AI evaluation project. The starter crosses two search settings with two answer readers on the same fictional rail schedules. It isolates a regression, tests a repair and keeps an unresolved failure visible.
+**Which change broke the answer?** Replay a multilingual search and answer pipeline with each component swapped independently. Inspect the evidence, reproduce the regression and check whether a simpler fix works just as well.
 
-## Run it
+[Download the interactive report](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/refs/heads/main/docs/replay.html) · [Experiment results](docs/results.md) · [Data and model card](docs/data.md) · [Reproduction guide](docs/reproduce.md)
 
-Use Python 3.10 or newer with SQLite support. The starter uses the standard library. No keys, downloads or GPU are needed.
+![The candidate passes more questions overall and loses two Kiswahili answers. The reader-only change ties the full repair.](docs/review.svg)
+
+## Try it in under three minutes
+
+Open the downloaded HTML file locally, or generate it from source. The offline path needs Python 3.10+ with SQLite. It runs without model downloads or keys.
 
 ```sh
+git clone https://github.com/eugeneabongo9-cmyk/kipimo-replay.git
+cd kipimo-replay
 python3 -m kipimo demo
 ```
 
-Open `build/replay.html` in a browser. Start with **SW-02**, switch to **Repair**, then choose **EN-08**. The report includes the full build prompt. On Windows, use `py -3` in place of `python3` if appropriate.
+Open `build/replay.html`. Inspect **SW-02**. Both routes share a name. The changed tokenizer drops single digits, so route 2 loses its distinguishing term. The reader returns 06:10 from the wrong timetable. Choose **Repair** to restore the correct 06:40 citation. Then inspect **EN-08**, where both readers confuse boarding with departure.
 
-### What the checks establish
+**Decision** · Retain the existing tokenizer and change only the reader. It matches the repaired pair on the original 16 questions. A separate [640-case ablation](evidence/tokenization.json) also shows why single-letter identifiers matter.
 
-| Configuration | English | Kiswahili | Total |
-| --- | ---: | ---: | ---: |
-| Original search and reader | 3/8 | 8/8 | 11/16 |
-| Changed search only | 3/8 | 6/8 | 9/16 |
-| Changed reader only | 7/8 | 8/8 | 15/16 |
-| Both changes | 7/8 | 6/8 | 13/16 |
-| Repaired search with the changed reader | 7/8 | 8/8 | 15/16 |
+## What the experiments found
 
-The updated reader prefers a clock value marked “Now.” It recovers four English answers. A new tokenizer removes all one-character terms, so route 1 and route 2 become indistinguishable on two Kiswahili questions. Document ID breaks the tie. Preserving single digits restores both answers. EN-08 still reports boarding time as departure time.
+| Experiment | Observed result | Interpretation |
+| --- | --- | --- |
+| Controlled bilingual QA | Learned ranker and reader 638/640, direct route lookup 640/640 | Prefer lookup when line, route and revision fields are available |
+| Retrieval on answerable synthetic questions | The supervised reranker selected the correct passage first on 479/480 cases | Structured features are highly informative. Templates repeat across splits |
+| FLAN-T5 small on the original search results | Minimal prompt 5/16, constrained prompt 1/16 | Strict output instructions did not improve this small model under the exact scoring rule |
+| MIRACL Swahili | 482 dev queries over 131,924 passages, nDCG@10 of 0.4246 | Public retrieval benchmark, independent of the synthetic QA study |
+| MIRACL English | 799 dev queries over the first 500,000 passages | Only 145 questions have a known relevant passage in that shard. This is a coverage stress test |
+| C++ and Python | Identical ranked top-20 IDs for all 1,281 public queries | Native accumulation reduces query time on this CPU. [See timings and limits](docs/results.md) |
 
-The simple fixture policy blocks any decrease in the number of correct responses per language. A correct response is an exact time with its supporting document, or abstention with no citation when the timetable gives no time. The eight examples per language are authored controls. They confound language with route format and cannot estimate real-world language disparities.
+**Production verdict · HOLD.** The 640 controlled cases represent 80 independent synthetic families. The predeclared minimum is 200. Human language review, a fresh confirmation set and end-to-end production budgets remain open. The [machine-readable study](evidence/study.json) records the bounds and decision.
 
-**Engineering decision.** On this fixture, the reader-only change ties the repaired combination and requires fewer changes. Prefer the reader-only patch until separate evidence shows that filtering other single-character tokens helps. The full research decision remains unassessed.
+## Architecture
 
-## Verify from the repository root
+```mermaid
+flowchart TD
+    Q["Paired questions and corpus versions"] --> B["BM25 inverted index"]
+    Q --> D["Multilingual E5 encoder"]
+    B --> R["Fusion and learned reranking"]
+    D --> R
+    B --> F["Baseline retrieval"]
+    F --> X["Four-way replay"]
+    R --> X
+    X --> G["Evidence and answer checks"]
+    X --> T["Bounded revision agent"]
+    T --> G
+    G --> A["Independent SQL audit"]
+    G --> U["Paired family intervals"]
+    A --> V["Decision and trace explorer"]
+    U --> V
+```
+
+The systems use **Python** for evaluation and training, **C++17** for native ranking, **SQL** for independent score reconstruction, and **TypeScript** for the offline trace explorer. The model experiments use pinned CPU ONNX artifacts. The browser makes no network requests.
+
+## Compare your own cases
+
+Export a trace from the report or follow the [case format](examples/candidate.json). Run `python3 -m kipimo.compare examples/candidate.json` to isolate the loss. The example deliberately returns exit code 2. The [repaired example](examples/repair.json) returns 0. Supply several JSON files for the same candidate to get counts and interaction effects by language.
+
+## Verify the claims
 
 ```sh
 python3 tools/verify.py
+make native
+python3 -m tools.native_check
 ```
 
-The verifier runs 20 tests, both controls, independent SQL audits, and an intentionally corrupted trace. It repeats them with a different hash seed from an isolated source copy. It compares the JSON and HTML bytes, then writes `build/verification.json`. A clean copy shares the host interpreter and SQLite. Hosted CI is a separate check.
+The first command runs 57 tests plus positive, negative and malformed controls. It repeats the checks from an isolated source copy with a different hash seed, compares output bytes and writes `build/verification.json`. The native check runs 200 randomized comparisons. CI also rebuilds the TypeScript and checks the published HTML against the generated output.
 
-| Command | Expected exit | Meaning |
+| Gate command | Exit | Expected behavior |
 | --- | ---: | --- |
-| `python3 -m kipimo demo` | 0 | Generate the two reports and evidence browser |
-| `python3 -m kipimo gate candidate` | 2 | Required rejection of the seeded regression |
-| `python3 -m kipimo gate repair` | 0 | No language loses fixture successes |
-| `python3 -m kipimo.audit candidate build/candidate.json` | 0 | SQL and the hand-counted control agree with the rejection |
-| `python3 -m kipimo.audit repair build/repair.json` | 0 | The repair evidence is consistent |
-| Audit a trace with one event removed | 3 | Invalid evidence blocks the comparison |
+| `python3 -m kipimo gate candidate` | 2 | Refuse the seeded regression |
+| `python3 -m kipimo gate repair` | 0 | Accept the repaired control |
+| `python3 -m kipimo.audit candidate build/candidate.json` | 0 | Independently confirm the rejection |
+| Audit with a missing trial | 3 | Reject incomplete evidence |
 
-The CI workflow runs the fixture checks on pushes and pull requests in a repository with Actions enabled. It does not automatically evaluate an arbitrary model changed by a PR. The next milestones add model adapters and a separate research policy.
+The tests can pass while the candidate is correctly rejected. [Run the full research track](docs/reproduce.md) for model training, calibration, a paired bootstrap, public datasets and independent audit.
 
-## How to build the full project
+## Source map
 
-In a new repository, put the contents of this folder at the project root, including `.github`. In a populated repository, use a feature branch and preserve existing instructions and CI. The [full prompt](.github/prompts/kipimo.prompt.md) also works alone. A repository-aware coding agent must be given the prompt and access to the intended checkout. A Markdown file alone does not launch an agent.
-
-Paste the prompt directly or use this short instruction when the files are present.
-
-> Read .github/prompts/kipimo.prompt.md. Run the starter verification first. Preserve the bad candidate as a negative control. Implement the next unverified milestone in this checkout, apply both verification loops and continue through feasible work. Cite the actual commands and artifacts behind each result.
-
-## Evidence map
-
-| Path | Purpose |
-| --- | --- |
-| [Research and design notes](docs/research.md) | Role requirements, prior work, language choices and sources |
-| [Experiment protocol](docs/protocol.md) | Scoring, limitations and the next falsifiable experiment |
-| [Questions](fixtures/questions.json), [corpus](fixtures/timetables.json), [gold](fixtures/gold.json) | Inputs, source texts and independent labels |
-| [Replay engine](kipimo/replay.py) | Tokenization, ranking, reading and paired scoring |
-| [Audit](kipimo/audit.py) and [SQL](kipimo/audit.sql) | Independent recount, consistency checks and control values |
-| [Tests](tests/test_controls.py) and [verifier](tools/verify.py) | Positive controls, deliberate errors and reproducibility |
-| [Actions workflow](.github/workflows/controls.yml) | Read-only CI checks for this fixture |
-| [Progress](docs/progress.md) | Scope boundary and next command |
-
-The starter uses lexical ranking and deterministic rules. Real-data evaluation, model training, a tool-using agent, a typed explorer and accelerated inference benchmarks remain research milestones. No performance, deployment or hiring claims follow from the starter.
+- [Offline replay](kipimo/replay.py) and [SQL audit](kipimo/audit.sql)
+- [Retrieval](research/retrieval.py), [C++ ranking](native/topk.cpp), [ONNX inference](research/models.py) and [pairwise training](research/ranking.py)
+- [Tool-use policy](research/agent.py), [bounded execution](research/batch.py) and [study decision rules](research/decision.py)
+- [Typed explorer](explorer/index.ts), [evidence manifest](evidence/manifest.json) and [CI checks](.github/workflows/controls.yml)
+- [Design and references](docs/research.md), [evaluation protocol](docs/protocol.md) and [limitations](docs/progress.md)

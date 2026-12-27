@@ -1,0 +1,63 @@
+{
+  "events": [
+    {
+      "answer": "06:40",
+      "cell": "00",
+      "citation": "s02",
+      "hits": [
+        "s02",
+        "s01"
+      ],
+      "id": "SW-02",
+      "lang": "sw"
+    },
+    {
+      "answer": "06:40",
+      "cell": "01",
+      "citation": "s02",
+      "hits": [
+        "s02",
+        "s01"
+      ],
+      "id": "SW-02",
+      "lang": "sw"
+    },
+    {
+      "answer": "06:40",
+      "cell": "10",
+      "citation": "s02",
+      "hits": [
+        "s02",
+        "s01"
+      ],
+      "id": "SW-02",
+      "lang": "sw"
+    },
+    {
+      "answer": "06:40",
+      "cell": "11",
+      "citation": "s02",
+      "hits": [
+        "s02",
+        "s01"
+      ],
+      "id": "SW-02",
+      "lang": "sw"
+    }
+  ],
+  "gold": [
+    "06:40",
+    "s02"
+  ],
+  "passages": {
+    "s01": "Treni ya Miale, njia ya 1, inaondoka saa 06:10.",
+    "s02": "Treni ya Miale, njia ya 2, inaondoka saa 06:40."
+  },
+  "question": [
+    "SW-02",
+    "sw",
+    "Treni ya Miale ya njia ya 2 inaondoka saa ngapi?"
+  ],
+  "schema": "kipimo.case.v1",
+  "variant": "repair"
+}

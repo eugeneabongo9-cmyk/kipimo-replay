@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1088" height="310" viewBox="0 0 1088 310" role="img" aria-label="Candidate improves total from 11 to 13 but loses two Kiswahili answers. Reader alone and the repaired pair both achieve 15 of 16.">
+ <rect width="1088" height="310" rx="18" fill="#132d30"/>
+ <g font-family="system-ui, sans-serif">
+ <path d="M44 32h7v29h-7zm10 12 11-12h9L61 45zm0 5h8l12 12h-9z" fill="#b6f4d4"/>
+ <text x="88" y="54" font-size="20" font-weight="600" fill="#f6fbf7">Kipimo Replay</text>
+ <text x="1040" y="52" fill="#a9cac1" text-anchor="end" font-size="13" letter-spacing="2">01 / TIMETABLE CONTROL</text>
+ <path d="M44 78H1044" stroke="#406164"/>
+ <text x="44" y="124" font-size="29" font-weight="600" fill="#ffffff">A higher total hides two losses.</text>
+ <text x="44" y="158" font-size="17" fill="#d9e6df">English improves from 3 to 7 correct.</text>
+ <text x="44" y="186" font-size="17" fill="#d9e6df">Kiswahili falls from 8 to 6 correct.</text>
+ <rect x="44" y="221" width="265" height="40" rx="7" fill="#ffdfc9"/>
+ <text x="60" y="247" font-size="15" font-weight="650" fill="#7f341d">BLOCK  /  Candidate update</text>
+ <g fill="#eaf7f0" font-size="16">
+ <text x="535" y="119">Baseline</text><text x="535" y="156">Search only</text>
+ <text x="535" y="193">Reader only</text><text x="535" y="230">Both changes</text><text x="535" y="267">After repair</text>
+ </g>
+ <g stroke-width="12" stroke-linecap="round">
+ <path d="M690 114h256M690 151h256M690 188h256M690 225h256M690 262h256" stroke="#315255"/>
+ <path d="M690 114h176M690 151h144" stroke="#87a6a5"/>
+ <path d="M690 188h240M690 262h240" stroke="#99eec5"/>
+ <path d="M690 225h208" stroke="#f6ae83"/>
+ </g>
+ <g font-size="16" text-anchor="end" fill="#f5faf7" font-family="monospace">
+ <text x="1040" y="119">11/16</text><text x="1040" y="156">9/16</text><text x="1040" y="193">15/16</text>
+ <text x="1040" y="230">13/16</text><text x="1040" y="267">15/16</text>
+ </g></g>
+</svg>
