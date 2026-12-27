@@ -45,7 +45,7 @@ def main():
 
         render(bad, fix, ROOT / "build" / "replay.html")
         print(
-            "Open build/replay.html. Synthetic fixture only. No model release decision."
+            "Open build/replay.html. Controls rerun locally. Field trials use audited snapshots."
         )
         return 0
     except (KeyError, TypeError, ValueError, IndexError, sqlite3.Error, OSError) as exc:

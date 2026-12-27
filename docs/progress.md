@@ -12,8 +12,18 @@ The repository contains a working offline fixture, an external case comparison C
 | Reliability | C++ parity for public rankings and 200 generated comparisons | Timeout, retry, conflicting updates, malformed arguments and cancellation |
 | Delivery | TypeScript compilation and report regeneration | Clean source copy, phone-width layouts, keyboard navigation and case export |
 
-## Release boundary
+| External answer quality | 939 human-annotated TyDi QA questions in four cells | Independent SQLite span checks, article recount and modified scores |
+| Archived schedule | 4,000 requests replayed twice plus 12,000 warm lookups | SQL calendar and stop-order reconstruction, missing keys and duplicate records |
+| Fresh collection | Reserved 240 unused trip IDs locally | Unit tests cover altered ballots, duplicate reviewer codes, disagreement and adjudication |
 
-The software is usable for controlled comparisons. The **model release is on hold**. The deterministic fixtures are public controls. The synthetic evaluation has been inspected and should not be reused as fresh confirmation for a new candidate. A separately adjudicated bilingual set, validation of interval coverage, production load measurements and an adequate number of independent cases remain open. The English public study covers one predetermined shard. No GPU, live-service or production deployment was performed.
+## Current decision
 
-The next question is whether noisy or missing route metadata changes the preference for a direct lookup. Establish that comparison on new, reviewed cases before adapting the reranker.
+The [v2 protocol](../research/field_protocol.json) was published in [2724ee2](https://github.com/eugeneabongo9-cmyk/kipimo-replay/commit/2724ee2350aa709fb415a05658570d17c5d84ab6) before scoring. The [field investigation](field-trials.md) blocks the frozen reranker and two-tool agent on critical metadata failures. The guarded lookup passed the archive challenge and stays offline. No GPU or live deployment was used.
+
+The last local verification covered 91 offline tests, 7 numerical study checks, 200 randomized C++ comparisons, three viewport widths and the full field audit. A second source copy with an empty vector cache and a different hash seed reproduced both prediction files byte for byte using the same pinned model files on this host. Fresh training of the original synthetic model produced different weights and 636/640 correct answers. The earlier 638/640 result remains a historical observation.
+
+## Resume
+
+Run `python3 tools/verify.py` for the offline checks. With the [field dependencies and assets](field-trials.md#reproduction), run `make field && python3 -m tools.check_field` for the complete inference and corruption checks. Results and fresh authoring packets go in ignored local directories.
+
+The next live-release decision requires a newly locked, representative in-domain comparison, independent human authors and reviewers, validated uncertainty and power, and an authorized end-to-end shadow workload. Start a new collection with `python3 -m research.review reserve` in a clean checkout. Existing author files are protected against overwrite. No human submission has been recorded.

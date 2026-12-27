@@ -1,0 +1,20 @@
+{
+  "evidence/field.json": "12739d8f822279364f7c8a8e827d263300a9cf233bc899c51a6f0feba9f0afd2",
+  "evidence/ranker.json": "a33dd17e158ed7c2d0b872770bb07e452ce28648255acc1cdfc82d2bc028d379",
+  "requirements-field.txt": "6740c03a98b1989490e3e01d04024c67cf475b5e4e11d475ef79813938ac1ef6",
+  "requirements-research.txt": "baaff21a621e7b4891d659ed3532e54f0a9c8988664cc18752eb0ac4d3b2e267",
+  "research/agent.py": "2a89b759de938be30d7dffd575d4a22ee946217c7ddd1aa84ef30f28e6f5dee6",
+  "research/assets.json": "f14cb467071ed56767abcdab0e9509e552c3cb2b3faedc7f28b2aa6057b81152",
+  "research/assets.py": "9745c7f6bf2f826b9798f8c47ee3c806af0b172f116c3a054571295bc229d067",
+  "research/departure.py": "5aab118c38ee2cf3f9b0a940a12fd0c38ee7b9a7041fb1ebb6ddf4624469a265",
+  "research/field_assets.json": "2fcbeca2132e8fbe4cc5aec3ea5ae1fb7ed99aca978b152fd5cf89106915c622",
+  "research/field_audit.py": "7922e84328aac4672dd5efd4c92ea95418f4bc0164b9a8135bd818f26cd4bc3a",
+  "research/field_protocol.json": "99ac651005bdecf2fe0b9ec2e8472502a30212aaf6d0e57bbeaeab73e16fb923",
+  "research/field_qa.py": "857cf54b8351a553b6a50348fd0cdaf0ff0c26821a90581daa92c535f03ad58f",
+  "research/field_report.py": "b30420f514f3a81a8755529b556653cd62e9ed7d04e5d6d907ac2498cdd66d9e",
+  "research/field_transit.py": "d73588d9c6fe483635d75f79c15c106ca2c17b2fcbd109edf6c1764880b47848",
+  "research/models.py": "3453993b151b40a9209dc1b654f69dd413c23bd8dd01d30f15c43345015ec6ce",
+  "research/protocol.json": "e043457eca84b12e6d498148b1f63c5c822150acec63bbf2646b35cee5842d5a",
+  "research/ranking.py": "9edaa863408ad6570eab0bbdd1c75fb41d821ab0e35c79a9907e140cd8b982a2",
+  "research/retrieval.py": "8a4a651b09d24e4bfcdb4c580287127c99620fbc55330ff27e27ed80f1409df5"
+}

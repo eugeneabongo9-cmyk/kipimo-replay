@@ -96,12 +96,21 @@ td:first-child,th:first-child{text-align:left}
 .selectors{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:860px){#results .board{grid-template-columns:1fr}}
 @media(max-width:560px){.multi{grid-template-columns:1fr}td,th{font-size:12px}.combo{padding:13px}.selectors{width:100%}.tabs{gap:13px}.tabs button{font-size:13px}.tabs button:first-child{flex-shrink:0}}
+#field .panel h2{margin:6px 0 10px}#field .panel p{margin:8px 0}
+#field .eyebrow{letter-spacing:.75px}
+#field .board{grid-template-columns:repeat(2,minmax(0,1fr))}
+#field .select{min-width:120px}
+.risk-track{height:8px;display:flex;background:var(--paper);border-radius:10px;overflow:hidden;margin:9px 0}
+.risk-win{background:var(--green)}.risk-loss{background:#cf5a41}
+.outcome{margin:18px 0}
+@media(max-width:860px){#field .board{grid-template-columns:1fr}}
+@media(max-width:560px){.tabs{gap:11px}.tabs button{font-size:12px}.outcome .row{gap:4px}#field .caption{letter-spacing:0}}
 </style>
 </head>
 <body>
 <header><div class="wrap head"><div class="brand"><svg viewBox="0 0 32 32" class="mark" aria-hidden="true"><path d="M4 3h6v26H4zm9 11L23 3h8L20 14zm0 4h7l11 11h-8z" fill="#b4ecd2"/></svg>Kipimo <span>Replay</span></div><button class="primary" id="open">Build specification</button></div></header>
 <main class="wrap">
-<nav class="tabs" aria-label="Analysis view"><button id="replay-tab" aria-pressed="true">Trace replay</button><button id="results-tab" aria-pressed="false">Model &amp; benchmark results</button></nav>
+<nav class="tabs" aria-label="Analysis view"><button id="replay-tab" aria-pressed="true">Trace replay</button><button id="results-tab" aria-pressed="false">Model studies</button><button id="field-tab" aria-pressed="false">Field trials</button></nav>
 <div id="replay">
 <div class="hero">
 <div><div class="eyebrow">Synthetic timetables &nbsp; / &nbsp; 16 questions</div>
@@ -137,7 +146,7 @@ td:first-child,th:first-child{text-align:left}
 <div class="hero"><div><div class="eyebrow">Controlled study / 80 families / 2 languages</div>
 <h1>Would a simpler lookup win?</h1>
 <p id="study-text"></p></div>
-<div><div id="study-score" class="num"></div><span class="badge bad" id="study-hold"></span> <span class="caption">Release decision</span></div></div>
+<div><div id="study-score" class="num"></div><span class="badge bad" id="study-hold"></span> <span class="caption">Original study only</span></div></div>
 <div class="board">
 <article class="panel"><h2>Grounded answers</h2><p class="description">Correct time and source, or a justified abstention.</p><div id="qa-results"></div></article>
 <article class="panel"><h2>Retrieval ablation</h2><p class="description">240 answerable cases in each language.</p><div id="rank-results"></div><p class="note">The ranker sees line, route and revision metadata. These examples reuse language patterns across splits.</p></article></div>
@@ -145,6 +154,37 @@ td:first-child,th:first-child{text-align:left}
 <div class="board" id="ir-results"></div>
 <article class="panel"><h2>Did stricter prompting help?</h2><p class="description">Greedy generation on the original search results from the 16-question control.</p><div id="generated"></div><p class="note">A quoted time can still come from the wrong route. The scorer checks the expected source and time together.</p></article>
 <p class="foot">These numbers come from a saved experiment. Opening this local report does not run the models or send any data.</p>
+</div>
+<div id="field" hidden>
+<div class="hero"><div><div class="eyebrow">Release review &nbsp; / &nbsp; Archived schedules</div>
+<h1>Right route, wrong trip.</h1>
+<p id="field-lede"></p></div>
+<div class="caption"><span class="badge bad" id="field-verdict"></span> &nbsp;Reranker</div></div>
+<section class="panel">
+<div class="row"><h2>Change one input</h2>
+<div class="selectors">
+<select class="select" id="trial-lang" aria-label="Challenge language">
+<option value="sw">Kiswahili</option><option value="en">English</option></select>
+<select class="select" id="trial-mode" aria-label="Metadata challenge">
+<option value="swapped">Conflicting trip ID</option><option value="clean">Correct metadata</option>
+<option value="missing">No trip ID</option><option value="stale">Stale snapshot</option></select>
+</div></div>
+<div aria-live="polite"><p class="description" id="scenario"></p>
+<div id="trial-table"></div><p class="note" id="trial-note"></p></div>
+</section>
+<div class="board" style="margin-top:18px">
+<section class="panel"><div class="eyebrow">External QA &nbsp; / &nbsp; TyDi QA</div>
+<h2>Which component helped?</h2><p class="description">Exact answer in the right passage. Every question counts.</p>
+<div id="field-scores"></div><p class="note" id="hit-note"></p></section>
+<section class="panel"><div class="eyebrow">Paired results &nbsp; / &nbsp; 11 versus 00</div>
+<h2>Where did the gains come at a cost?</h2>
+<div id="field-deltas"></div>
+<p class="note">Bounds resample whole articles 10,000 times and adjust for two languages. Question counts give each question one vote. Intervals give each article one vote.</p></section>
+</div>
+<section class="panel"><div class="eyebrow">Local load &nbsp; / &nbsp; Four workers</div>
+<h2>Guarded lookup under load</h2><div id="field-load"></div>
+<p class="description">Elapsed time inside each worker includes JSON decoding, lookup and response encoding. Queueing, network and live traffic are outside this measurement.</p></section>
+<p class="foot">The archive contains scheduled service for 29 September 2025. Requests follow two templates. The QA questions have human reference answers in a different domain. Neither study establishes live rider safety.</p>
 </div></main>
 <dialog id="dialog" aria-labelledby="p-title">
 <div class="drow"><h2 id="p-title">GitHub build prompt</h2><div class="controls"><button class="primary" id="copy">Copy prompt</button><button id="close">Close ×</button></div></div>

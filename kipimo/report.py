@@ -32,6 +32,9 @@ def render(bad, fix, path):
 
 def study_data():
     from research.assets import sha
+    from research.field_report import verified
+
+    field = verified()
 
     folder = ROOT / "evidence"
 
@@ -64,6 +67,15 @@ def study_data():
             }
         )
     return {
+        "field": {
+            "summary": field["summary"],
+            "counts": field["transit"]["counts"],
+            "wrong": field["transit"]["swapped_wrong_source"],
+            "routes": field["transit"]["routes"],
+            "stops": field["transit"]["stops"],
+            "rounds": field["load"]["rounds"],
+            "hits": {k: v["top1"] for k, v in field["qa"].items()},
+        },
         "study": read("study"),
         "ranks": read("ablation"),
         "public": public,

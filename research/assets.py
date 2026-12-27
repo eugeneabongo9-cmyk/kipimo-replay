@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache"
 OUT = ROOT / "build"
 FILES = json.loads((ROOT / "research/assets.json").read_text())
+FILES.update(json.loads((ROOT / "research/field_assets.json").read_text()))
 PROTOCOL = json.loads((ROOT / "research/protocol.json").read_text())
 
 

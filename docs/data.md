@@ -2,7 +2,7 @@
 
 ## Asset boundary
 
-The repository contains original timetable examples, model and corpus revision locks, metrics and scripts. Public weights and datasets stay outside Git, in the ignored local cache. The fetch command verifies size and SHA-256. Inspect [the asset manifest](../research/assets.json) before fetching. Never supply account secrets. The full pinned selection takes approximately 342 MB of downloads, excluding Python packages. Allow additional local space for evidence, index memory and caches.
+The repository contains original timetable examples, model and corpus revision locks, metrics and scripts. Public weights and datasets stay outside Git, in the ignored local cache. The fetch command verifies size and SHA-256. Inspect [the asset manifest](../research/assets.json) before fetching. Never supply account secrets. The original pinned selection takes approximately 342 MB of downloads, excluding Python packages. Allow additional local space for evidence, index memory and caches.
 
 | Source | Use | Scope and terms |
 | --- | --- | --- |
@@ -20,3 +20,16 @@ The controls use invented timetables. The larger controlled study groups transla
 The public retrieval comparison is separate. All dev queries enter the denominator. Binary relevance treats unjudged documents as non-hits during evaluation only. A query-aware inverted index keeps postings for terms appearing in the batch without using relevance judgments to choose documents. Query sets across languages are independent. The English shard has very limited coverage. Scores are exploratory and have no leaderboard standing.
 
 No fluent reviewer has adjudicated the bilingual examples. There is no passenger data, external traffic or production monitoring. Production use requires independent labeling, a fresh holdout, term review and an explicit latency and reliability budget.
+
+
+## External QA and schedule extension
+
+The [second manifest](../research/field_assets.json) adds approximately 318 MB. The [study record](field-trials.md) documents corpus construction, observed label issues and the operational limits of the schedule experiment.
+
+| Source | Local use |
+| --- | --- |
+| [TyDi QA](https://github.com/google-research-datasets/tydiqa) and [validation data](https://huggingface.co/datasets/google-research-datasets/tydiqa) | Gold Passage English and Swahili validation questions, contexts and human reference answers. Follow the upstream terms and underlying Wikipedia attribution requirements. The repository publishes aggregate metrics and compact outcomes without passages or questions |
+| [deepset distilled XLM-R](https://huggingface.co/deepset/xlm-roberta-base-squad2-distilled) and [ONNX conversion](https://huggingface.co/onnx-community/xlm-roberta-base-squad2-distilled-ONNX) | Quantized CPU model trained for extractive QA. The English SQuAD2 fine-tuning task differs from this evaluation. The reader always selects a passage span when available |
+| [MBTA archive](https://github.com/mbta/gtfs-documentation/blob/master/reference/gtfs-archive.md) and [developer terms](https://github.com/mbta/gtfs-documentation) | Historical Fall 2025 schedule. No real-time positions, passenger records or live directions. Keep the feed and all generated review packets outside public Git |
+
+Review the terms of the source artifacts before fetching or sharing. The blind review workflow operates locally. Its packets contain scheduled service data and future contributors’ questions. Store reviewer identities separately and use only pseudonymous codes. A CSV code cannot establish a person’s identity, independence or fluency.

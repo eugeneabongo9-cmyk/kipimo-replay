@@ -1,6 +1,6 @@
 # Experiment results
 
-**Recommendation** · If verified line, route and revision fields exist, use a direct lookup. If search is required, preserve one-character route tokens. Keep the proposed model release on hold until independently reviewed examples and adequate sample size are available.
+**Recommendation** · If verified line, route and revision fields exist, use a direct lookup. If search is required, preserve one-character route tokens. The [subsequent archive study](field-trials.md) blocked the frozen reranker and revision agent after both followed conflicting metadata.
 
 ## What caused the original regression?
 
@@ -55,7 +55,7 @@ The interaction is **279 cases** (638 − 319 − 350 + 310). The constrained re
 
 - **Prompting.** On identical original contexts, greedy FLAN-T5 small yielded 5/16 correct answers with the shorter prompt and 1/16 with stricter wording. Respectively 10 and 15 outputs failed format or passage support. The reader can also quote a supported time for the wrong route. [Prompts, outputs and source spans](../evidence/reader.json)
 - **Calibration.** A separate confidence experiment used five-fold family-level out-of-fold predictions for a first-clock reader, 240 disjoint calibration cases and threshold selection on the tuning split. Platt scaling increased the evaluation Brier score from 0.00394 to 0.00875. Lower is better. At the selected 0.75 threshold, observed risk on answered cases was zero, with only 37.5% overall coverage. Always abstaining yields 25% task success. Keep calibration experimental. [Scores and reliability bins](../evidence/study.json)
-- **Release evidence.** The 10,000 paired bootstrap draws resample entire families. Five Bonferroni-adjusted intervals are exploratory. Macro success rose by 51.25 percentage points, but English coverage differences had zero variance. The 80 families fall below the 200-family minimum. A separate normal-approximation power diagnostic simulates 20% discordance and cannot validate the bootstrap. The synthetic data lacks independent language review. No production end-to-end budget was measured. The verdict is **HOLD**.
+- **Release evidence.** The 10,000 paired bootstrap draws resample entire families. Five Bonferroni-adjusted intervals are exploratory. Macro success rose by 51.25 percentage points, but English coverage differences had zero variance. The 80 families fall below the 200-family minimum. A separate normal-approximation power diagnostic simulates 20% discordance and cannot validate the bootstrap. The synthetic data lacks independent language review. No production end-to-end budget was measured. The synthetic study alone returned **HOLD**.
 
 ## Public benchmark and native search
 

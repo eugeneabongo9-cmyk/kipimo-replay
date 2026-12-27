@@ -17,28 +17,39 @@ def decide(
     unstable=False,
 ):
     p = PROTOCOL
-    if set(bounds) != set(p["metrics"]) or not verified or families < 1:
+
+    def number(x):
+        return type(x) is int or (type(x) is float and math.isfinite(x))
+
+    if (
+        not isinstance(bounds, dict)
+        or set(bounds) != set(p["metrics"])
+        or any(type(b) is not bool for b in (reviewed, critical, verified, unstable))
+        or not verified
+        or type(families) is not int
+        or families < 1
+    ):
         return "INVALID"
     if any(
-        len(x) != 2
-        or not all(math.isfinite(y) for y in x)
+        not isinstance(x, (list, tuple))
+        or len(x) != 2
+        or not all(number(y) for y in x)
         or not -1 <= x[0] <= x[1] <= 1
         for x in bounds.values()
     ):
         return "INVALID"
-    if p95_ms is not None and (not math.isfinite(p95_ms) or p95_ms < 0):
+    if p95_ms is not None and (not number(p95_ms) or p95_ms < 0):
         return "INVALID"
-    if power is not None and not 0 <= power <= 1:
+    if power is not None and (not number(power) or not 0 <= power <= 1):
         return "INVALID"
     if critical or (p95_ms is not None and p95_ms > p["max_p95_ms"]):
         return "BLOCK"
-    if unstable:
-        return "HOLD"
     floors = dict(zip(p["metrics"], p["floors"]))
     if any(bounds[k][1] < v for k, v in floors.items()):
         return "BLOCK"
     if (
-        not reviewed
+        unstable
+        or not reviewed
         or families < p["min_families"]
         or power is None
         or power < p["power_target"]

@@ -24,3 +24,9 @@ study: native
 	$(PYTHON) -m research.miracl en
 	$(PYTHON) -m research.native en
 	$(PYTHON) -m research.audit
+
+.PHONY: field
+field:
+	$(PYTHON) -m research.field_transit
+	$(PYTHON) -m research.field_qa
+	$(PYTHON) -m research.field_audit

@@ -19,6 +19,8 @@ INCLUDE = [
     ".github/prompts/kipimo.prompt.md",
     ".github/workflows/controls.yml",
     "Makefile",
+    "requirements-field.txt",
+    "requirements-research.txt",
     "tools/verify.py",
 ]
 for directory, extensions in (
@@ -67,7 +69,7 @@ def execute(base, name, args, expected, marker, checks, seed):
     if name == "tests":
         match = re.search(r"Ran (\d+) tests?", output)
         check(
-            match and int(match.group(1)) >= 57 and "skipped=" not in output,
+            match and int(match.group(1)) >= 91 and "skipped=" not in output,
             "baseline tests missing or skipped",
         )
     checks.append(
@@ -117,6 +119,20 @@ def exercise(base, seed):
             ["-m", "kipimo.audit", variant, f"build/{variant}.json"],
             0,
             "agrees with " + marker,
+            checks,
+            seed,
+        )
+    for model, code, expected in (
+        ("ranker", 2, "BLOCK"),
+        ("agent", 2, "BLOCK"),
+        ("guard", 4, "HOLD"),
+    ):
+        execute(
+            base,
+            model + " release",
+            ["-m", "research.field_report", "--gate", model],
+            code,
+            model + " " + expected,
             checks,
             seed,
         )
@@ -173,7 +189,9 @@ def main():
         "pass_a": direct,
         "pass_b": isolated,
         "status": "PASS",
-        "research_release": "UNASSESSED",
+        "published_field_decisions": json.loads(
+            (ROOT / "evidence/field.json").read_text()
+        )["summary"]["transit"],
     }
     target.write_text(
         json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf8"

@@ -61,6 +61,10 @@ def vectors(model, texts, kind):
 
 def featurize(model, split, lang):
     qs, docs, labels = dataset(split, lang)
+    return rank_features(model, qs, docs, split, lang), docs, labels
+
+
+def rank_features(model, qs, docs, split, lang):
     keys = list(docs)
     idx = BM25((p.key, p.text) for p in docs.values())
     start = time.perf_counter()
@@ -90,7 +94,7 @@ def featurize(model, split, lang):
     print(
         split, lang, len(rows), round(runtime, 2), "s encoding incl. cache", flush=True
     )
-    return rows, docs, labels
+    return rows
 
 
 def train_pairs(rows, labels):

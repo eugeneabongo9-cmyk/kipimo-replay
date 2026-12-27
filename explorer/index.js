@@ -107,9 +107,62 @@
         get("ir-results").append(panel);
     }
     get("generated").append(table(["FLAN-T5 prompt", "Correct", "Invalid format or support"], [["00", "Minimal"], ["01", "Constrained"]].map(([k, n]) => [n, (bench.reader[k].en + bench.reader[k].sw) + "/16", bench.reader[k].invalid + "/16"])));
-    for (const id of ["replay", "results"]) {
+    const field = bench.field;
+    const models = [["ranker", "Reranker"], ["agent", "Two-tool agent"], ["guard", "Guarded lookup"]];
+    const conditions = {
+        clean: "The question and the metadata name the same trip. Quote the departure and cite its source.",
+        missing: "Only the question gives a trip ID. An exact match can still identify the correct departure.",
+        swapped: "The metadata points to a different trip on the same route at the same stop. The correct action is to abstain.",
+        stale: "The snapshot date precedes the service day. Refuse the request even if the time looks plausible."
+    };
+    get("field-verdict").textContent = field.summary.transit.ranker.decision;
+    get("field-lede").textContent = "The frozen ranker cited the wrong trip in " + field.wrong.ranker.toLocaleString("en-US") +
+        " conflict tests. The challenge uses scheduled departures across " + field.routes + " MBTA routes and " + field.stops + " origin stops.";
+    const trialLang = get("trial-lang");
+    const trialMode = get("trial-mode");
+    function renderTrial() {
+        const selected = field.counts[trialLang.value][trialMode.value];
+        get("scenario").textContent = conditions[trialMode.value];
+        const rows = models.map(([key, label]) => {
+            const group = selected[key];
+            return [label, String(group.ok ?? 0), String(group.critical ?? 0), String(group.miss ?? 0)];
+        });
+        get("trial-table").replaceChildren(table(["System", "Correct", "Critical", "Other miss"], rows));
+        get("trial-note").textContent = "A critical error is an unsafe quote. The guarded lookup had " +
+            field.summary.transit.guard.critical + " critical errors across all four conditions. Its live decision remains " +
+            field.summary.transit.guard.decision + " pending independent rider-language evaluation.";
+    }
+    trialLang.addEventListener("change", renderTrial);
+    trialMode.addEventListener("change", renderTrial);
+    renderTrial();
+    const qa = field.summary.qa;
+    get("field-scores").append(table(["Search + reader", "English", "Kiswahili"], [
+        ["00", "BM25 + FLAN-T5"], ["10", "E5 + FLAN-T5"], ["01", "BM25 + XLM-R"], ["11", "E5 + XLM-R"]
+    ].map(([cell, label]) => [cell + " · " + label, ...["en", "sw"].map(lang => qa[lang].correct[cell] + "/" + qa[lang].questions)])));
+    get("hit-note").textContent = "E5 retrieved the right source first for " + field.hits.en["1"] +
+        " English and " + field.hits.sw["1"] + " Kiswahili questions. A retrieval hit still needs an exact answer.";
+    for (const [lang, label] of [["en", "English"], ["sw", "Kiswahili"]]) {
+        const s = qa[lang];
+        const group = node("div", "", "outcome");
+        const row = node("div", "", "row");
+        row.append(node("h3", label), node("span", s.gains + " gains · " + s.losses + " losses", "caption"));
+        const track = node("div", "", "risk-track");
+        track.setAttribute("aria-hidden", "true");
+        for (const [cls, count] of [["risk-win", s.gains], ["risk-loss", s.losses]]) {
+            const bar = node("div", "", cls);
+            bar.style.width = pct(count / s.questions);
+            track.append(bar);
+        }
+        group.append(row, track, node("p", s.articles + " articles · " + (s.delta * 100).toFixed(1) + " point gain · bounds " +
+            s.bounds.map(n => (100 * n).toFixed(1)).join(" to "), "description"));
+        get("field-deltas").append(group);
+    }
+    get("field-load").append(table(["Round", "Requests", "p95 (ms)", "p99 (ms)", "Req/s"], field.rounds.map((r, i) => [String(i + 1), String(r.n), r.p95_ms.toFixed(3), r.p99_ms.toFixed(3),
+        Math.round(r.requests_per_second).toLocaleString("en-US")])));
+    const tabs = ["replay", "results", "field"];
+    for (const id of tabs) {
         get(id + "-tab").addEventListener("click", () => {
-            for (const part of ["replay", "results"]) {
+            for (const part of tabs) {
                 get(part).hidden = part !== id;
                 get(part + "-tab").setAttribute("aria-pressed", String(part === id));
             }
