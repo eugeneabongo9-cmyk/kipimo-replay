@@ -23,6 +23,7 @@
   }
   interface Bench {
     lab:Playground.Lab;
+    confidence:Confidence.Study;
     field:Field;
     study:{verdict:string; total:number; counts:Record<string,Record<string,number>>; intervals:{families:number}};
     public:{lang:string; n:number; docs:number; hits:number; ndcg:number; recall:number; native:number; python:number}[];
@@ -165,7 +166,8 @@
     field.rounds.map((r,i)=>[String(i+1),String(r.n),r.p95_ms.toFixed(3),r.p99_ms.toFixed(3),
       Math.round(r.requests_per_second).toLocaleString("en-US")])));
   Playground.mount(bench.lab);
-  const tabs=["lab","replay","results","field"];
+  Confidence.mount(bench.confidence);
+  const tabs=["confidence-lab","lab","replay","results","field"];
   for(const id of tabs){
     get(id+"-tab").addEventListener("click",()=>{
       for(const part of tabs){

@@ -4,6 +4,10 @@
 
 The distinguishing work is explaining why a proposed AI release should be stopped, finding the smallest useful fix and making that conclusion independently reproducible. A hiring reviewer can challenge the data, change the experiment or rerun the audit.
 
+## Follow-up · 29 December 2026
+
+The [source-removal study](confidence.md) applies research on regressions and selective answering to two failure modes. A stronger overall model can lose individual correct answers, and a model may keep quoting after its source disappears. The report compares a keyword baseline with semantic retrieval, measures retained correct answers, and exposes the assumed share of missing sources. Both public-data experiments remain on hold for release.
+
 ## What the market evidence supports
 
 The [Stanford 2026 AI Index, economy chapter](https://hai.stanford.edu/assets/files/ai_index_report_2026_chapter_4_economy.pdf#page=36) reports Lightcast counts for US AI job postings in **2025**. Python appears in 258,674 postings, scalability in 197,744, automation in 190,758, data analysis in 170,396 and SQL in 151,191. A posting may mention several skills. These figures measure demand in that dataset. They do not measure talent scarcity or the chances of getting hired.

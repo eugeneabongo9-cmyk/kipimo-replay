@@ -37,3 +37,11 @@ Review the terms of the source artifacts before fetching or sharing. The blind r
 ## April 2026 service-day extension
 
 [The service protocol](../research/service_protocol.json) pins a separate MBTA historical snapshot of 24,681,342 bytes. See [service-day results and terms](service-day.md) before fetching it. The browser uses eight fictional records. The two training feature snapshots contain synthetic query and document identifiers with their numeric feature differences. They contain no passenger data or neural weights. A separate small model file preserves the original learned coefficients.
+
+## Source removal and confidence studies
+
+The [v4 protocol](../research/selective_protocol.json) pins the additional 26,918,058-byte [TyDi QA Gold Passage training file](https://huggingface.co/datasets/google-research-datasets/tydiqa/tree/da78f23f9119363459acbaf46bf89426ff26c259/secondary_task). Follow the same attribution and redistribution terms as the validation data. The study reuses the E5 and XLM-R models above. Only compact outcomes, anonymous numeric predictions, model coefficients and checksums are included.
+
+The 1,800 primary questions and the [150 follow-up questions](../research/pilot_protocol.json) come from public training data. We excluded normalized title, question and context repeats against the English and Kiswahili validation rows and earlier selections. Question word-set similarity of at least 0.8 also excludes a row. Semantic paraphrases and cross-language equivalents can escape these filters. Pretraining exposure is unknown.
+
+The [model and results](confidence.md) document the logistic support predictor, its separate scaling step, eligibility rules and failures. Its output estimates exact span and source agreement in the sampled pools. It cannot certify truth or safety on other traffic. Keep all raw contexts, embeddings and review packets out of Git.

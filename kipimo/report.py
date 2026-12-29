@@ -71,6 +71,7 @@ def study_data():
         )
     return {
         "lab": {"config": CONFIG, "evaluation": service_snapshot()},
+        "confidence": confidence_data(field),
         "field": {
             "summary": field["summary"],
             "counts": field["transit"]["counts"],
@@ -84,4 +85,42 @@ def study_data():
         "ranks": read("ablation"),
         "public": public,
         "reader": read("reader")["summary"],
+    }
+
+
+def confidence_data(field):
+    from research.flips import recount
+    from research.pilot import check_snapshot
+    from research.selective import GRID, metrics, verified
+
+    primary = verified()
+    pilot = check_snapshot(primary)
+
+    def projection(bundle):
+        summary = bundle["summary"]
+        grid = sorted(set(GRID + [summary["threshold_ppm"]]))
+
+        def point(block, retrieval, cut):
+            measured = metrics(block, retrieval, cut)
+            return [
+                measured[k]
+                for k in ("intact_answers", "intact_correct", "removed_quotes")
+            ]
+
+        return {
+            "diagnostic": summary["diagnostic"],
+            "locked": summary["threshold_ppm"] / 10000,
+            "grid": [t / 10000 for t in grid],
+            "n": len(bundle["challenge"]["en"]),
+            "bounds": summary["bounds"],
+            "curves": {
+                lang: [[point(block, r, t) for t in grid] for r in (0, 1)]
+                for lang, block in bundle["challenge"].items()
+            },
+        }
+
+    return {
+        "pilot": projection(pilot),
+        "primary": projection(primary),
+        "paths": {lang: recount(group) for lang, group in field["qa"].items()},
     }

@@ -144,13 +144,93 @@ td:first-child,th:first-child{text-align:left}
 @media(max-width:860px){.lab-numbers{grid-template-columns:1fr}}
 @media(max-width:620px){.tabs{gap:8px;justify-content:space-between;flex-wrap:wrap}.tabs button{font-size:12px}.lab-source-panel td,.lab-source-panel th{padding:10px 3px}#ask-trip{font-size:16px}.stale{margin-left:0}}
 @media(max-width:410px){.tabs{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.tabs button{font-size:13px;padding:9px 0}.presets button{font-size:11px;padding:6px 3px}#lab .row h2{font-size:17px}#lab .row{gap:5px}#open{line-height:1.2}#lab-result{padding:16px}}
+.conf-board{grid-template-columns:1fr 1.22fr}
+#confidence-lab .panel{overflow-wrap:anywhere}
+#conf-reset{font-size:14px;color:var(--green);padding:4px 0 4px 10px}
+.conf-rule{padding:11px 0 6px}.conf-rule+.conf-rule{padding:0 0 14px}
+.conf-rule .select{font-size:14px;min-width:154px;padding:8px 12px}
+#confidence-lab label{font-size:14px;font-weight:550}
+#confidence-lab output{font:600 19px var(--mono);color:var(--green)}
+#confidence-lab input[type=range]{accent-color:var(--green);width:100%;cursor:pointer;display:block;min-height:28px;margin:5px 0}
+#confidence-lab input:focus-visible,.conf-method summary:focus-visible{outline:3px solid #448bed;outline-offset:3px}
+.conf-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:21px;padding-top:16px;border-top:1px solid var(--line)}
+.conf-metrics div{display:flex;flex-direction:column;justify-content:space-between;gap:5px}
+.conf-metrics span{font-size:12px;line-height:1.3;color:var(--sub)}
+.conf-metrics strong{font-size:clamp(18px,1.9vw,24px);letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+#experiment-mode{background:var(--greenbg);color:var(--green)}
+#cohort{margin:5px 0 17px}
+.conf-board h3{font-size:15px}
+.stack{height:17px;display:flex;overflow:hidden;border-radius:5px;margin:7px 0}
+.stack span+span{box-shadow:inset 1px 0 white}
+.ok-band{background:#0a8063}.error-band{background:#c95131}.skip-band{background:#aabbbb}
+.stack-legend,.stack-legend span{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.stack-legend{gap:4px 17px;font-size:13px;color:var(--sub);margin-bottom:18px}
+.stack-legend b{color:var(--ink)}.stack-legend i{width:9px;height:9px;border-radius:2px}
+.conf-mix{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-bottom:18px}
+.conf-mix h2{margin:6px 0 15px}
+#benefit-box{background:#12383a;color:white;border-radius:12px;padding:23px 27px;display:flex;gap:22px;align-items:center}
+#benefit-box strong{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:clamp(36px,3.7vw,48px);line-height:1.2;color:var(--mint);letter-spacing:-1.4px}
+#benefit-box.below{background:#512c23}#benefit-box.below strong{color:#ffd6c6}
+#benefit-box p{font-size:14px}#search-difference{color:#364d53;border-top:1px solid var(--line);padding-top:12px;margin-top:13px;font-size:14px}#search-difference b{color:var(--ink)}#switch-point{min-height:42px}
+.conf-method{font-size:14px;padding-top:16px;padding-bottom:16px}.conf-method summary{font-weight:650;cursor:pointer}
+.conf-method p{margin-top:8px}
+#upgrade-path{min-width:0;max-width:100%}
+@media(max-width:930px){.conf-board,.conf-mix{grid-template-columns:1fr}.conf-mix{gap:16px}.conf-metrics strong{font-size:23px}}
+@media(max-width:560px){.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px}.tabs button{font-size:12px;padding:8px 0;line-height:1.3}.conf-metrics{gap:7px}.conf-metrics strong{font-size:18px}.conf-metrics div:last-child{grid-column:1/-1;flex-direction:row;align-items:center}.conf-metrics{grid-template-columns:1fr 1fr}.conf-rule .select{width:auto}.stack-legend{gap:4px 9px}#benefit-box{padding:18px;flex-direction:column;align-items:start;gap:7px}#confidence-lab .caption{font-size:9px}}
 </style>
 </head>
 <body>
 <header><div class="wrap head"><div class="brand"><svg viewBox="0 0 32 32" class="mark" aria-hidden="true"><path d="M4 3h6v26H4zm9 11L23 3h8L20 14zm0 4h7l11 11h-8z" fill="#b4ecd2"/></svg>Kipimo <span>Replay</span></div><button class="primary" id="open">Build specification</button></div></header>
 <main class="wrap">
-<nav class="tabs" aria-label="Analysis view"><button id="lab-tab" aria-pressed="true">Try a trip</button><button id="replay-tab" aria-pressed="false">Trace replay</button><button id="results-tab" aria-pressed="false">Model studies</button><button id="field-tab" aria-pressed="false">Field trials</button></nav>
-<section id="lab" aria-labelledby="lab-title">
+<nav class="tabs" aria-label="Analysis view"><button id="confidence-lab-tab" aria-pressed="true">Answer or abstain</button><button id="lab-tab" aria-pressed="false">Try a trip</button><button id="replay-tab" aria-pressed="false">Trace replay</button><button id="results-tab" aria-pressed="false">Model studies</button><button id="field-tab" aria-pressed="false">Field trials</button></nav>
+<section id="confidence-lab" aria-labelledby="conf-title">
+<div class="hero">
+<div><div class="eyebrow">TyDi QA &nbsp; / &nbsp; Two source removal studies</div>
+<h1 id="conf-title">When should AI stay silent?</h1>
+<p>Remove the passage that supports an answer. See how often the model still quotes another source and how many good answers a stricter rule costs.</p></div>
+<div class="switch" role="group" aria-label="Study language"><button id="conf-en" aria-pressed="true">English</button><button id="conf-sw" aria-pressed="false">Kiswahili</button></div>
+</div>
+<div class="board conf-board">
+<article class="panel">
+<div class="row"><h2>Set the answering rule</h2><button id="conf-reset">Reset</button></div>
+<div class="row conf-rule"><label for="cohort-select">Study</label><select id="cohort-select" class="select">
+<option value="pilot">Pilot · 150 questions</option><option value="primary">Original · 450 questions</option></select></div>
+<div class="row conf-rule"><label for="retriever">Search method</label><select id="retriever" class="select">
+<option value="1">E5 · Semantic</option><option value="0">BM25 · Keyword</option></select></div>
+<div class="row"><label for="confidence">Minimum confidence</label><output for="confidence" id="confidence-value"></output></div>
+<input id="confidence" type="range" min="0" max="21" step="1" value="0" aria-describedby="cut-help">
+<div class="row caption"><span>Answer more</span><span>Withhold more</span></div>
+<p class="help" id="cut-help">Move between tested thresholds. The reader quotes an answer if its estimated chance of an exact, supported match meets the minimum.</p>
+<div class="conf-metrics" role="status" aria-live="polite" aria-atomic="true">
+<div><span>Coverage with source</span><strong id="coverage"></strong></div>
+<div><span>Errors among quotes</span><strong id="quote-risk"></strong></div>
+<div><span>Correct decisions</span><strong id="correct-actions"></strong></div>
+</div>
+</article>
+<article class="panel" aria-label="Matched outcomes">
+<div class="row"><h2>Same questions, two conditions</h2><span class="badge" id="experiment-mode"></span></div>
+<p class="description" id="cohort"></p>
+<h3>Source present</h3><div id="intact-bar" class="stack" aria-hidden="true"></div><div class="stack-legend" id="intact-bar-legend"></div>
+<h3>Source removed</h3><div id="removed-bar" class="stack" aria-hidden="true"></div><div class="stack-legend" id="removed-bar-legend"></div>
+<p class="note" id="tradeoff">Compared with always extracting, the rule prevents <strong id="prevented"></strong> unsupported quotes when the source is missing and withholds <strong id="foregone"></strong> correct answers when it is present.</p>
+</article>
+</div>
+<article class="panel conf-mix">
+<div>
+<div class="eyebrow">Scenario &nbsp; / &nbsp; Hypothetical traffic</div>
+<h2>How often is the source missing?</h2>
+<div class="row"><label for="absence">Missing share</label><output id="absence-value" for="absence"></output></div>
+<input type="range" min="0" max="100" step="1" value="50" id="absence" aria-describedby="switch-point">
+<p class="description" id="switch-point"></p>
+</div>
+<div aria-live="polite" aria-atomic="true"><div id="benefit-box"><strong id="benefit"></strong><p id="mix-caption"></p></div>
+<p id="search-difference">At the same threshold and mix, E5 makes <b id="method-delta"></b> correct decisions per 100 questions compared with BM25.</p></div>
+</article>
+<details class="panel conf-method" open><summary>Study decision &nbsp;·&nbsp; <span id="test-status"></span> &nbsp;·&nbsp; Offline evidence only</summary>
+<p id="frozen-note"></p><p class="description">The original study selected 0% to protect coverage. The pilot tested a finer cutoff on 150 different questions and smaller passage pools. Compare settings within each study. The study uses 10,000 paired resamples and five adjusted intervals. Estimates near 100% can be too narrow in small samples. Treat these intervals as descriptive. Source removal is artificial. A quote from another passage fails the source rule even if its words are true.</p></details>
+<p class="foot">The chart replays measured predictions locally. Each side of the paired test has equal weight in the top panels. Only the hypothetical traffic calculation uses the missing share. No private questions or live requests are involved.</p>
+</section>
+<section id="lab" aria-labelledby="lab-title" hidden>
 <div class="hero"><div><div class="eyebrow">Offline playground &nbsp; / &nbsp; Fictional timetable</div>
 <h1 id="lab-title">When’s the next bus?</h1>
 <p>Change a question or try a tricky case. Each answer points to a timetable row.</p></div>
@@ -257,6 +337,18 @@ td:first-child,th:first-child{text-align:left}
 <div id="field-deltas"></div>
 <p class="note">Bounds resample whole articles 10,000 times and adjust for two languages. Question counts give each question one vote. Intervals give each article one vote.</p></section>
 </div>
+<section class="panel" style="margin-bottom:18px">
+<div class="row"><h2>Which answers changed?</h2>
+<select class="select" id="upgrade-path" aria-label="Change to compare">
+<option value="01-11">Change search with XLM-R</option>
+<option value="00-11">Upgrade both together</option>
+<option value="00-01">Change reader with BM25</option>
+<option value="00-10">Change search with FLAN-T5</option>
+<option value="10-11">Change reader with E5</option>
+</select></div>
+<p class="description">Track the same 939 validation questions across upgrades. A loss is a previously correct answer that now fails.</p>
+<table><thead><tr><th>Language</th><th>Before</th><th>After</th><th>Gains</th><th>Losses</th></tr></thead><tbody id="path-rows" aria-live="polite"></tbody></table>
+</section>
 <section class="panel"><div class="eyebrow">Local load &nbsp; / &nbsp; Four workers</div>
 <h2>Guarded lookup under load</h2><div id="field-load"></div>
 <p class="description">Elapsed time inside each worker includes JSON decoding, lookup and response encoding. Queueing, network and live traffic are outside this measurement.</p></section>

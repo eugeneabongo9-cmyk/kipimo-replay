@@ -4,13 +4,26 @@
 
 **Which change broke the answer?** Replay a multilingual search and answer pipeline with each component swapped independently. Inspect the evidence, reproduce the regression and check whether a simpler fix works just as well.
 
-[Download the interactive report](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/refs/heads/main/docs/replay.html) · [Release investigation](docs/field-trials.md) · [Experiment results](docs/results.md) · [Data and model card](docs/data.md) · [Reproduction guide](docs/reproduce.md)
+[Download the interactive report](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/refs/heads/main/docs/replay.html) · [New study](docs/confidence.md) · [Release investigation](docs/field-trials.md) · [Experiment results](docs/results.md) · [Data and model card](docs/data.md) · [Reproduction guide](docs/reproduce.md)
 
 [![A question about the next departure returns a different service day when the cutoff moves by 30 seconds.](docs/service.svg)](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/refs/heads/main/docs/replay.html)
 
+## When should AI stay silent?
+
+Open the **Answer or abstain** tab in the [offline report](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/refs/heads/main/docs/replay.html). Select **Kiswahili** and switch from E5 to BM25. Keep the pilot threshold fixed. With the supporting passage removed, unsupported answers fall from **48 to 21**. With it present, correct answers also fall from **28 to 21**. Move **Missing share** to explore which tradeoff matters in your scenario.
+
+| Pilot on 150 English and Kiswahili questions, tested twice | Correct with source / 150 | Unsupported without source / 150 | Correct decisions / 300 |
+| --- | ---: | ---: | ---: |
+| Keyword search (BM25) with the confidence rule | 52 | 33 | 169 |
+| Semantic search (E5) with the same rule | 60 | 85 | 125 |
+
+**Live decision · HOLD.** The source removals are controlled. The first rule changed no decisions. A separately locked pilot reduced unsupported answers but still made frequent errors. Read the [study, intervals and limitations](docs/confidence.md) or run `python3 -m research.pilot` to check both evidence files offline.
+
+**A higher score can hide a regression.** In a separate replay of 939 public questions with XLM-R fixed, E5 gained 61 correct answers and lost eight that BM25 got right. Choose **Field trials** to inspect the individual upgrade paths. The [command-line comparison](#compare-your-own-cases) can block even a single lost case.
+
 ## Try a trip
 
-Open the [self-contained playground](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/refs/heads/main/docs/replay.html) locally. Select **Kiswahili**, choose **After midnight**, or enter either of these questions with the matching language selected.
+Open the [self-contained playground](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/refs/heads/main/docs/replay.html) locally. Choose **Try a trip**, select **Kiswahili**, choose **After midnight**, or enter either of these questions with the matching language selected.
 
 - **English** · Next bus on route 26 from stop 507 after 17:02?
 - **Kiswahili** · Njia 26 kituo 507 baada ya 17:02?
@@ -97,7 +110,11 @@ The systems use **Python** for evaluation and training, **C++17** for native ran
 
 ## Compare your own cases
 
-Export a trace from the report or follow the [case format](examples/candidate.json). Run `python3 -m kipimo.compare examples/candidate.json` to isolate the loss. The example deliberately returns exit code 2. The [repaired example](examples/repair.json) returns 0. Supply several JSON files for the same candidate to get counts and interaction effects by language.
+Export a trace from the report or follow the [case format](examples/candidate.json). Run `python3 -m kipimo.compare examples/candidate.json` to isolate the loss. The example deliberately returns exit code 2. The [repaired example](examples/repair.json) returns 0. Supply several JSON files for the same candidate to get counts and interaction effects by language. The two cases below have equal gains and losses. The default reports `MASKED_LOSS` and exits 0. Strict mode exits 2.
+
+```sh
+python3 -m kipimo.compare --fail-on-loss examples/candidate.json examples/gain.json
+```
 
 ## Verify the claims
 
@@ -108,7 +125,7 @@ make native
 python3 -m tools.native_check
 ```
 
-The verifier runs 113 tests plus positive, negative and malformed controls. It repeats the checks from an isolated source copy with a different hash seed, compares output bytes and writes `build/verification.json`. The training command fits the scalar optimizer from frozen feature differences. The native check runs 200 randomized comparisons. CI also rebuilds the TypeScript and checks the published HTML against the generated output.
+The verifier runs 143 tests plus positive, negative and malformed controls. It repeats the checks from an isolated source copy with a different hash seed, compares output bytes and writes `build/verification.json`. The training command fits the scalar optimizer from frozen feature differences. The native check runs 200 randomized comparisons. CI also rebuilds the TypeScript and checks the published HTML against the generated output.
 
 | Gate command | Exit | Expected behavior |
 | --- | ---: | --- |
@@ -123,6 +140,7 @@ The tests can pass while the candidate is correctly rejected. [Run the full rese
 
 ## Source map
 
+- [Confidence model](research/selective_fit.py), [independent audit](research/selective_audit.py), [pilot](research/pilot.py) and [offline explorer](explorer/confidence.ts)
 - [Time-aware lookup](kipimo/service.py), [TypeScript resolver](explorer/service.ts), [archive audit](research/service_audit.py) and [boundary sweep](research/boundaries.py)
 - [External QA](research/field_qa.py), [GTFS replay](research/field_transit.py), [independent reconstruction](research/field_audit.py) and [blinded review](research/review.py)
 - [Offline replay](kipimo/replay.py) and [SQL audit](kipimo/audit.sql)

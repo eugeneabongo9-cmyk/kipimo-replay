@@ -11,12 +11,21 @@ The repository contains a working offline fixture, an external case comparison C
 | Decision | All four decision outcomes and equality at the margin | Masked language loss, insufficient power, missing evidence and all-abstain behavior |
 | Reliability | C++ parity for public rankings and 200 generated comparisons | Timeout, retry, conflicting updates, malformed arguments and cancellation |
 | Delivery | TypeScript compilation and report regeneration | Clean source copy, phone-width layouts, keyboard navigation and case export |
-
 | External answer quality | 939 human-annotated TyDi QA questions in four cells | Independent SQLite span checks, article recount and modified scores |
 | Archived schedule | 4,000 requests replayed twice plus 12,000 warm lookups | SQL calendar and stop-order reconstruction, missing keys and duplicate records |
 | Fresh collection | Reserved 240 unused trip IDs locally | Unit tests cover altered ballots, duplicate reviewer codes, disagreement and adjudication |
+| Selective QA | 1,800 public questions in four development and challenge groups, then 150 separate pilot questions | Source suppression, SQLite span checks, scalar probability replay and per-family bootstrap |
+| Interval reliability | Enumerated 12 hypothetical answer rates and sample-size combinations | Compared 60,000 simulated samples to the exact enumeration |
 
-## Current decision
+## Current decision · 29 December 2026
+
+**HOLD.** The [confidence study](confidence.md) preserved the [original protocol](https://github.com/eugeneabongo9-cmyk/kipimo-replay/commit/759c99abdbeaf16fb9106032751abccd9963ed3e) and a [separate pilot protocol](https://github.com/eugeneabongo9-cmyk/kipimo-replay/commit/5318189d5fa92d3c8c90e05401f4f1a48bb00390). The first policy changed no answers. The pilot avoided 65 unsupported E5 answers while leaving 85. It is too small to support release. Both cohorts are retired from confirmation. The public QA task does not represent rider requests.
+
+Verified source manifest SHA-256 `58dd8fb39342611a931566318e8abbe8ca0f70d9027b1cdac0af03e57462bb04`. Run `python3 tools/verify.py` to reconstruct the two offline passes and the G0–G6 records in `build/verification.json`. Each pass completed 18 checks, including 143 tests. The strict comparison exited 2 on the masked regression. Both damaged controls exited 3. No review response or deployment was recorded.
+
+A separate checkout with a different hash seed, the same CPU host and the same pinned assets matched all ten raw prediction files, the development lock and both compact summaries byte for byte. See the [original checksums](../evidence/selective-manifest.json) and [pilot checksums](../evidence/pilot-manifest.json). TypeScript and Python agreed on 440 service cases. All 200 C++ comparisons passed. Offline Chromium checked 172 settings at each of five widths from 320 to 1,280 pixels, including keyboard controls and case export.
+
+## Service-day investigation
 
 The [service-day study](service-day.md) uses the [v3 protocol frozen before scoring](https://github.com/eugeneabongo9-cmyk/kipimo-replay/commit/1b76e1aa1622132feb92a020523cd5658bc0561f). The guarded lookup now handles 22 controlled question forms. It passed 5,696 historical challenges. The separate 75,924 time-boundary checks agreed with an independent SQL calculation. Production approval remains on hold for natural rider language and live traffic.
 
@@ -30,6 +39,8 @@ The v2 local verification covered 91 offline tests, 7 numerical study checks, 20
 
 ## Resume
 
-Run `python3 tools/verify.py` for the offline checks. With the [service-day dependencies and archive](service-day.md#commands), run `make service` and `python3 -m research.training_replay --capture` to compare the schedule audit and fresh neural computation. With the [field dependencies and assets](field-trials.md#reproduction), run `make field && python3 -m tools.check_field` for the complete inference and corruption checks. Results and fresh authoring packets go in ignored local directories.
+Start with `python3 tools/verify.py`. Run `python3 -m research.pilot` for the paired audit and `python3 -m research.interval_check --verify` for the coverage stress test. With the [pinned CPU environment and assets](confidence.md#independent-checks-and-reproduction), run `make confidence PYTHON=python` to regenerate the two confidence studies.
+
+With the [service-day dependencies and archive](service-day.md#commands), run `make service` and `python3 -m research.training_replay --capture` to compare the schedule audit and fresh neural computation. With the [field dependencies and assets](field-trials.md#reproduction), run `make field && python3 -m tools.check_field` for the complete inference and corruption checks. Results and fresh authoring packets go in ignored local directories.
 
 The next live-release decision requires a newly locked, representative in-domain comparison, independent human authors and reviewers, validated uncertainty and power, and an authorized end-to-end shadow workload. Start a new collection with `python3 -m research.review reserve` in a clean checkout. Existing author files are protected against overwrite. No human submission has been recorded.

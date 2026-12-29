@@ -22,7 +22,11 @@ INCLUDE = [
     "requirements-field.txt",
     "requirements-research.txt",
     "tools/verify.py",
+    "tools/check_report.py",
     "tools/parity.py",
+    "examples/candidate.json",
+    "examples/gain.json",
+    "examples/repair.json",
     "package.json",
     "package-lock.json",
 ]
@@ -30,7 +34,7 @@ for directory, extensions in (
     ("evidence", {".json"}),
     ("explorer", {".js", ".ts", ".json"}),
     ("fixtures", {".json"}),
-    ("research", {".json", ".py"}),
+    ("research", {".json", ".py", ".sql"}),
     ("kipimo", {".py", ".sql", ".html", ".json"}),
     ("tests", {".py"}),
 ):
@@ -72,7 +76,7 @@ def execute(base, name, args, expected, marker, checks, seed):
     if name == "tests":
         match = re.search(r"Ran (\d+) tests?", output)
         check(
-            match and int(match.group(1)) >= 113 and "skipped=" not in output,
+            match and int(match.group(1)) >= 143 and "skipped=" not in output,
             "baseline tests missing or skipped",
         )
     checks.append(
@@ -157,6 +161,67 @@ def exercise(base, seed):
         checks,
         seed,
     )
+    execute(
+        base,
+        "confidence study",
+        ["-m", "research.pilot"],
+        0,
+        "PASS · paired audit and pilot snapshot",
+        checks,
+        seed,
+    )
+    execute(
+        base,
+        "interval stress test",
+        ["-m", "research.interval_check", "--verify"],
+        0,
+        "PASS · interval stress test",
+        checks,
+        seed,
+    )
+    paired = ["examples/candidate.json", "examples/gain.json"]
+    for flag, code in [([], 0), (["--fail-on-loss"], 2)]:
+        execute(
+            base,
+            "case loss" if flag else "net loss",
+            ["-m", "kipimo.compare", *flag, *paired],
+            code,
+            '"MASKED_LOSS"',
+            checks,
+            seed,
+        )
+    # Count actual work independently of the returned map, which collapses duplicate keys.
+    deliveries = """from collections import Counter, namedtuple
+from queue import SimpleQueue
+from research.batch import replay_batch
+Case = namedtuple('Case', 'key payload')
+inputs = [Case(i, i+1) for i in range(64)]
+observed = SimpleQueue()
+def run(case):
+    observed.put(case.key)
+    return case.payload
+out = replay_batch(inputs + inputs[::-1] + inputs, run)
+calls = Counter()
+while not observed.empty():
+    calls[observed.get_nowait()] += 1
+if calls != Counter(range(64)) or list(out.items()) != list(inputs):
+    raise RuntimeError("Repeated work, missing case or output order changed")
+try:
+    replay_batch(inputs + [Case(63, -1)], run)
+except ValueError as error:
+    if "Idempotency key" in str(error) and observed.empty():
+        print("192 deliveries, 64 executions, conflicting batch rejected before work")
+        raise SystemExit(0)
+raise RuntimeError("Conflicting key accepted or partially executed")"""
+    execute(
+        base,
+        "duplicate delivery",
+        ["-c", deliveries],
+        0,
+        "192 deliveries, 64 executions, conflicting batch rejected before work",
+        checks,
+        seed,
+    )
     # A corrupt input must fail differently from a valid, rejected release.
     missing = json.loads((build / "candidate.json").read_text(encoding="utf8"))
     missing["events"].pop()
@@ -173,11 +238,115 @@ def exercise(base, seed):
             seed,
         )
         checks[-1]["command"][-1] = "<temporary candidate.json minus final event>"
+    malformed = json.loads((base / "evidence/pilot.json").read_text())
+    malformed["challenge"]["sw"].pop()
+    with tempfile.TemporaryDirectory(dir=build) as tmp:
+        damaged = Path(tmp) / "pilot.json"
+        damaged.write_text(json.dumps(malformed))
+        probe = """import json,sys
+from research.pilot import evaluate
+try:
+    evaluate(json.load(open(sys.argv[1]))["challenge"],47228)
+except ValueError as error:
+    print(error)
+    raise SystemExit(3)"""
+        execute(
+            base,
+            "dropped family",
+            ["-c", probe, str(damaged.relative_to(base))],
+            3,
+            "Wrong family count",
+            checks,
+            seed,
+        )
+        checks[-1]["command"][-1] = "<temporary pilot minus one family>"
     return {
         "seed": seed,
         "checks": checks,
         "artifacts": {name: sha(build / name) for name in ARTIFACTS},
     }
+
+
+def gate_records(frozen, direct, isolated):
+    """Report only what the offline verifier actually checks."""
+    digest = hashlib.sha256(json.dumps(frozen, sort_keys=True).encode()).hexdigest()
+    by_run = [
+        {check["check"]: check for check in item["checks"]}
+        for item in (direct, isolated)
+    ]
+    gates = [
+        (
+            "G0",
+            "demo",
+            "demo",
+            "Compare source manifests and generated artifacts",
+            "Same host and interpreter",
+        ),
+        (
+            "G1",
+            "confidence study",
+            "dropped family",
+            "Check paired inputs and reject incomplete cohorts",
+            "Raw public data is checked by the opt-in run",
+        ),
+        (
+            "G2",
+            "candidate SQL",
+            "repair SQL",
+            "Recount both fixture outcomes in SQL",
+            "Frozen fixture only",
+        ),
+        (
+            "G3",
+            "confidence study",
+            "missing cell",
+            "Recompute paired bounds and reject broken pairing",
+            "Shared document pools limit inference",
+        ),
+        (
+            "G4",
+            "net loss",
+            "case loss",
+            "Distinguish net gains from individual regressions",
+            "Descriptive controls only",
+        ),
+        (
+            "G5",
+            "tests",
+            "duplicate delivery",
+            "Check cancellation and timeout controls, then count work under repeated delivery",
+            "Live traffic untested",
+        ),
+        (
+            "G6",
+            "demo",
+            "confidence study",
+            "Build and independently recount the embedded study",
+            "Browser and hosted CI are separate checks",
+        ),
+    ]
+    records = []
+    for gate, left, right, scope, limit in gates:
+        checks = [by_run[0][left], by_run[1][right]]
+        records.append(
+            {
+                "gate": gate,
+                "scope": scope,
+                "revision": digest,
+                "check_a": "pass_a / " + left,
+                "check_b": "pass_b / " + right,
+                "expected": [c["expected"] for c in checks],
+                "observed": [c["marker"] for c in checks],
+                "exit_codes": [c["actual"] for c in checks],
+                "artifact_paths": [
+                    "build/verification.json",
+                    *["build/" + p for p in ARTIFACTS],
+                ],
+                "status": "PASS",
+                "limitation": limit,
+            }
+        )
+    return records
 
 
 def main():
@@ -205,6 +374,7 @@ def main():
     evidence = {
         "scope": "offline controls, research contracts and frozen evidence integrity",
         "implementation_sha256": frozen,
+        "gates": gate_records(frozen, direct, isolated),
         "python": platform.python_version(),
         "sqlite": sqlite3.sqlite_version,
         "pass_a": direct,

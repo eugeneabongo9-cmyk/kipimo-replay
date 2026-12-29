@@ -1,0 +1,58 @@
+{
+  "events": [
+    {
+      "answer": "07:15",
+      "cell": "00",
+      "citation": "bahari",
+      "hits": [
+        "bahari"
+      ],
+      "id": "SW-GAIN",
+      "lang": "sw"
+    },
+    {
+      "answer": "08:25",
+      "cell": "01",
+      "citation": "bahari",
+      "hits": [
+        "bahari"
+      ],
+      "id": "SW-GAIN",
+      "lang": "sw"
+    },
+    {
+      "answer": "07:15",
+      "cell": "10",
+      "citation": "bahari",
+      "hits": [
+        "bahari"
+      ],
+      "id": "SW-GAIN",
+      "lang": "sw"
+    },
+    {
+      "answer": "08:25",
+      "cell": "11",
+      "citation": "bahari",
+      "hits": [
+        "bahari"
+      ],
+      "id": "SW-GAIN",
+      "lang": "sw"
+    }
+  ],
+  "gold": [
+    "08:25",
+    "bahari"
+  ],
+  "passages": {
+    "bahari": "Treni ya Bahari iliondoka saa 07:15 hapo awali. Sasa inaondoka saa 08:25."
+  },
+  "question": [
+    "SW-GAIN",
+    "sw",
+    "Treni ya Bahari inaondoka saa ngapi?"
+  ],
+  "schema": "kipimo.case.v1",
+  "variant": "candidate"
+}

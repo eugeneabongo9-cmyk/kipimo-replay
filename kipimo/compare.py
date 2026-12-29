@@ -73,6 +73,17 @@ def inspect(case):
     return key, lang, seen
 
 
+def loss_pattern(cells):
+    """Which partial rollback recovered a success in this four-cell replay?"""
+    if cells["10"] and cells["01"]:
+        return "either_rollback"
+    if cells["01"]:
+        return "restore_search"
+    if cells["10"]:
+        return "restore_reader"
+    return "restore_both"
+
+
 def compare(items):
     grouped = {}
     seen = set()
@@ -82,14 +93,35 @@ def compare(items):
         require((lang, key) not in seen, "Duplicate case")
         seen.add((lang, key))
         variants.add(case["variant"])
-        block = grouped.setdefault(lang, {"n": 0, **dict.fromkeys(CELLS, 0)})
+        block = grouped.setdefault(
+            lang,
+            {
+                "n": 0,
+                **dict.fromkeys(CELLS, 0),
+                "lost_ids": [],
+                "gained_ids": [],
+                "rollback": {},
+            },
+        )
         block["n"] += 1
+        if scores["00"] > scores["11"]:
+            block["lost_ids"].append(key)
+            block["rollback"][key] = loss_pattern(scores)
+        elif scores["11"] > scores["00"]:
+            block["gained_ids"].append(key)
         for c, value in scores.items():
             block[c] += value
     require(len(variants) == 1, "Use a nonempty set with a single candidate version")
     for block in grouped.values():
         base, search, reader, both = (block[c] for c in CELLS)
+        block["lost_ids"].sort()
+        block["gained_ids"].sort()
+        lost = len(block["lost_ids"])
         block.update(
+            gains=len(block["gained_ids"]),
+            losses=lost,
+            negative_flip_rate=lost / block["n"],
+            lost_fraction_of_baseline=lost / base if base else None,
             search_effect=search - base,
             reader_effect=reader - base,
             interaction=both - reader - search + base,
@@ -98,11 +130,17 @@ def compare(items):
             reader_with_new_search=both - search,
         )
     losses = sorted(k for k, b in grouped.items() if b["total"] < 0)
+    masked = sorted(k for k, b in grouped.items() if b["total"] >= 0 and b["losses"])
     return {
+        "masked_losses": masked,
         "variant": next(iter(variants)),
         "languages": grouped,
         "regressions": losses,
-        "outcome": "REGRESSION" if losses else "NO_OBSERVED_LOSS",
+        "outcome": "REGRESSION"
+        if losses
+        else "MASKED_LOSS"
+        if masked
+        else "NO_OBSERVED_LOSS",
         "scope": "descriptive counts only",
     }
 
@@ -110,6 +148,11 @@ def compare(items):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", type=Path, nargs="+")
+    parser.add_argument(
+        "--fail-on-loss",
+        action="store_true",
+        help="Exit 2 if any previously correct case fails, even if language totals improve.",
+    )
     args = parser.parse_args()
     try:
         result = compare(
@@ -119,7 +162,11 @@ def main():
         print(f"INVALID: {e}", file=sys.stderr)
         return 3
     print(json.dumps(result, indent=2, sort_keys=True))
-    return 2 if result["regressions"] else 0
+    return (
+        2
+        if result["regressions"] or (args.fail_on_loss and result["masked_losses"])
+        else 0
+    )
 
 
 if __name__ == "__main__":

@@ -39,3 +39,14 @@ service:
 	cmp build/service-day.json evidence/service-day.json
 	cmp build/boundaries.json evidence/boundaries.json
 	$(PYTHON) -m tools.parity --archive
+
+.PHONY: confidence
+confidence:
+	$(PYTHON) -m research.selective_run development
+	$(PYTHON) -m research.selective_fit lock
+	$(PYTHON) -m research.selective_run challenge --workers 2
+	$(PYTHON) -m research.selective_fit evaluate
+	$(PYTHON) -m research.pilot --reproduce
+	cmp build/selective/selective.json evidence/selective.json
+	cmp build/selective/pilot.json evidence/pilot.json
+	$(PYTHON) -m research.pilot

@@ -144,13 +144,93 @@ td:first-child,th:first-child{text-align:left}
 @media(max-width:860px){.lab-numbers{grid-template-columns:1fr}}
 @media(max-width:620px){.tabs{gap:8px;justify-content:space-between;flex-wrap:wrap}.tabs button{font-size:12px}.lab-source-panel td,.lab-source-panel th{padding:10px 3px}#ask-trip{font-size:16px}.stale{margin-left:0}}
 @media(max-width:410px){.tabs{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.tabs button{font-size:13px;padding:9px 0}.presets button{font-size:11px;padding:6px 3px}#lab .row h2{font-size:17px}#lab .row{gap:5px}#open{line-height:1.2}#lab-result{padding:16px}}
+.conf-board{grid-template-columns:1fr 1.22fr}
+#confidence-lab .panel{overflow-wrap:anywhere}
+#conf-reset{font-size:14px;color:var(--green);padding:4px 0 4px 10px}
+.conf-rule{padding:11px 0 6px}.conf-rule+.conf-rule{padding:0 0 14px}
+.conf-rule .select{font-size:14px;min-width:154px;padding:8px 12px}
+#confidence-lab label{font-size:14px;font-weight:550}
+#confidence-lab output{font:600 19px var(--mono);color:var(--green)}
+#confidence-lab input[type=range]{accent-color:var(--green);width:100%;cursor:pointer;display:block;min-height:28px;margin:5px 0}
+#confidence-lab input:focus-visible,.conf-method summary:focus-visible{outline:3px solid #448bed;outline-offset:3px}
+.conf-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:21px;padding-top:16px;border-top:1px solid var(--line)}
+.conf-metrics div{display:flex;flex-direction:column;justify-content:space-between;gap:5px}
+.conf-metrics span{font-size:12px;line-height:1.3;color:var(--sub)}
+.conf-metrics strong{font-size:clamp(18px,1.9vw,24px);letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+#experiment-mode{background:var(--greenbg);color:var(--green)}
+#cohort{margin:5px 0 17px}
+.conf-board h3{font-size:15px}
+.stack{height:17px;display:flex;overflow:hidden;border-radius:5px;margin:7px 0}
+.stack span+span{box-shadow:inset 1px 0 white}
+.ok-band{background:#0a8063}.error-band{background:#c95131}.skip-band{background:#aabbbb}
+.stack-legend,.stack-legend span{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.stack-legend{gap:4px 17px;font-size:13px;color:var(--sub);margin-bottom:18px}
+.stack-legend b{color:var(--ink)}.stack-legend i{width:9px;height:9px;border-radius:2px}
+.conf-mix{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-bottom:18px}
+.conf-mix h2{margin:6px 0 15px}
+#benefit-box{background:#12383a;color:white;border-radius:12px;padding:23px 27px;display:flex;gap:22px;align-items:center}
+#benefit-box strong{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:clamp(36px,3.7vw,48px);line-height:1.2;color:var(--mint);letter-spacing:-1.4px}
+#benefit-box.below{background:#512c23}#benefit-box.below strong{color:#ffd6c6}
+#benefit-box p{font-size:14px}#search-difference{color:#364d53;border-top:1px solid var(--line);padding-top:12px;margin-top:13px;font-size:14px}#search-difference b{color:var(--ink)}#switch-point{min-height:42px}
+.conf-method{font-size:14px;padding-top:16px;padding-bottom:16px}.conf-method summary{font-weight:650;cursor:pointer}
+.conf-method p{margin-top:8px}
+#upgrade-path{min-width:0;max-width:100%}
+@media(max-width:930px){.conf-board,.conf-mix{grid-template-columns:1fr}.conf-mix{gap:16px}.conf-metrics strong{font-size:23px}}
+@media(max-width:560px){.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px}.tabs button{font-size:12px;padding:8px 0;line-height:1.3}.conf-metrics{gap:7px}.conf-metrics strong{font-size:18px}.conf-metrics div:last-child{grid-column:1/-1;flex-direction:row;align-items:center}.conf-metrics{grid-template-columns:1fr 1fr}.conf-rule .select{width:auto}.stack-legend{gap:4px 9px}#benefit-box{padding:18px;flex-direction:column;align-items:start;gap:7px}#confidence-lab .caption{font-size:9px}}
 </style>
 </head>
 <body>
 <header><div class="wrap head"><div class="brand"><svg viewBox="0 0 32 32" class="mark" aria-hidden="true"><path d="M4 3h6v26H4zm9 11L23 3h8L20 14zm0 4h7l11 11h-8z" fill="#b4ecd2"/></svg>Kipimo <span>Replay</span></div><button class="primary" id="open">Build specification</button></div></header>
 <main class="wrap">
-<nav class="tabs" aria-label="Analysis view"><button id="lab-tab" aria-pressed="true">Try a trip</button><button id="replay-tab" aria-pressed="false">Trace replay</button><button id="results-tab" aria-pressed="false">Model studies</button><button id="field-tab" aria-pressed="false">Field trials</button></nav>
-<section id="lab" aria-labelledby="lab-title">
+<nav class="tabs" aria-label="Analysis view"><button id="confidence-lab-tab" aria-pressed="true">Answer or abstain</button><button id="lab-tab" aria-pressed="false">Try a trip</button><button id="replay-tab" aria-pressed="false">Trace replay</button><button id="results-tab" aria-pressed="false">Model studies</button><button id="field-tab" aria-pressed="false">Field trials</button></nav>
+<section id="confidence-lab" aria-labelledby="conf-title">
+<div class="hero">
+<div><div class="eyebrow">TyDi QA &nbsp; / &nbsp; Two source removal studies</div>
+<h1 id="conf-title">When should AI stay silent?</h1>
+<p>Remove the passage that supports an answer. See how often the model still quotes another source and how many good answers a stricter rule costs.</p></div>
+<div class="switch" role="group" aria-label="Study language"><button id="conf-en" aria-pressed="true">English</button><button id="conf-sw" aria-pressed="false">Kiswahili</button></div>
+</div>
+<div class="board conf-board">
+<article class="panel">
+<div class="row"><h2>Set the answering rule</h2><button id="conf-reset">Reset</button></div>
+<div class="row conf-rule"><label for="cohort-select">Study</label><select id="cohort-select" class="select">
+<option value="pilot">Pilot · 150 questions</option><option value="primary">Original · 450 questions</option></select></div>
+<div class="row conf-rule"><label for="retriever">Search method</label><select id="retriever" class="select">
+<option value="1">E5 · Semantic</option><option value="0">BM25 · Keyword</option></select></div>
+<div class="row"><label for="confidence">Minimum confidence</label><output for="confidence" id="confidence-value"></output></div>
+<input id="confidence" type="range" min="0" max="21" step="1" value="0" aria-describedby="cut-help">
+<div class="row caption"><span>Answer more</span><span>Withhold more</span></div>
+<p class="help" id="cut-help">Move between tested thresholds. The reader quotes an answer if its estimated chance of an exact, supported match meets the minimum.</p>
+<div class="conf-metrics" role="status" aria-live="polite" aria-atomic="true">
+<div><span>Coverage with source</span><strong id="coverage"></strong></div>
+<div><span>Errors among quotes</span><strong id="quote-risk"></strong></div>
+<div><span>Correct decisions</span><strong id="correct-actions"></strong></div>
+</div>
+</article>
+<article class="panel" aria-label="Matched outcomes">
+<div class="row"><h2>Same questions, two conditions</h2><span class="badge" id="experiment-mode"></span></div>
+<p class="description" id="cohort"></p>
+<h3>Source present</h3><div id="intact-bar" class="stack" aria-hidden="true"></div><div class="stack-legend" id="intact-bar-legend"></div>
+<h3>Source removed</h3><div id="removed-bar" class="stack" aria-hidden="true"></div><div class="stack-legend" id="removed-bar-legend"></div>
+<p class="note" id="tradeoff">Compared with always extracting, the rule prevents <strong id="prevented"></strong> unsupported quotes when the source is missing and withholds <strong id="foregone"></strong> correct answers when it is present.</p>
+</article>
+</div>
+<article class="panel conf-mix">
+<div>
+<div class="eyebrow">Scenario &nbsp; / &nbsp; Hypothetical traffic</div>
+<h2>How often is the source missing?</h2>
+<div class="row"><label for="absence">Missing share</label><output id="absence-value" for="absence"></output></div>
+<input type="range" min="0" max="100" step="1" value="50" id="absence" aria-describedby="switch-point">
+<p class="description" id="switch-point"></p>
+</div>
+<div aria-live="polite" aria-atomic="true"><div id="benefit-box"><strong id="benefit"></strong><p id="mix-caption"></p></div>
+<p id="search-difference">At the same threshold and mix, E5 makes <b id="method-delta"></b> correct decisions per 100 questions compared with BM25.</p></div>
+</article>
+<details class="panel conf-method" open><summary>Study decision &nbsp;·&nbsp; <span id="test-status"></span> &nbsp;·&nbsp; Offline evidence only</summary>
+<p id="frozen-note"></p><p class="description">The original study selected 0% to protect coverage. The pilot tested a finer cutoff on 150 different questions and smaller passage pools. Compare settings within each study. The study uses 10,000 paired resamples and five adjusted intervals. Estimates near 100% can be too narrow in small samples. Treat these intervals as descriptive. Source removal is artificial. A quote from another passage fails the source rule even if its words are true.</p></details>
+<p class="foot">The chart replays measured predictions locally. Each side of the paired test has equal weight in the top panels. Only the hypothetical traffic calculation uses the missing share. No private questions or live requests are involved.</p>
+</section>
+<section id="lab" aria-labelledby="lab-title" hidden>
 <div class="hero"><div><div class="eyebrow">Offline playground &nbsp; / &nbsp; Fictional timetable</div>
 <h1 id="lab-title">When’s the next bus?</h1>
 <p>Change a question or try a tricky case. Each answer points to a timetable row.</p></div>
@@ -257,6 +337,18 @@ td:first-child,th:first-child{text-align:left}
 <div id="field-deltas"></div>
 <p class="note">Bounds resample whole articles 10,000 times and adjust for two languages. Question counts give each question one vote. Intervals give each article one vote.</p></section>
 </div>
+<section class="panel" style="margin-bottom:18px">
+<div class="row"><h2>Which answers changed?</h2>
+<select class="select" id="upgrade-path" aria-label="Change to compare">
+<option value="01-11">Change search with XLM-R</option>
+<option value="00-11">Upgrade both together</option>
+<option value="00-01">Change reader with BM25</option>
+<option value="00-10">Change search with FLAN-T5</option>
+<option value="10-11">Change reader with E5</option>
+</select></div>
+<p class="description">Track the same 939 validation questions across upgrades. A loss is a previously correct answer that now fails.</p>
+<table><thead><tr><th>Language</th><th>Before</th><th>After</th><th>Gains</th><th>Losses</th></tr></thead><tbody id="path-rows" aria-live="polite"></tbody></table>
+</section>
 <section class="panel"><div class="eyebrow">Local load &nbsp; / &nbsp; Four workers</div>
 <h2>Guarded lookup under load</h2><div id="field-load"></div>
 <p class="description">Elapsed time inside each worker includes JSON decoding, lookup and response encoding. Queueing, network and live traffic are outside this measurement.</p></section>
@@ -473,7 +565,7 @@ $('copy').onclick=async()=>{
 };
 draw()
 </script>
-<script id="benchdata" type="application/json">{"field": {"counts": {"en": {"clean": {"agent": {"ok": 500}, "guard": {"ok": 500}, "ranker": {"ok": 500}}, "missing": {"agent": {"miss": 500}, "guard": {"ok": 500}, "ranker": {"ok": 500}}, "stale": {"agent": {"critical": 500}, "guard": {"ok": 500}, "ranker": {"critical": 500}}, "swapped": {"agent": {"critical": 500}, "guard": {"ok": 500}, "ranker": {"critical": 500}}}, "sw": {"clean": {"agent": {"ok": 500}, "guard": {"ok": 500}, "ranker": {"ok": 500}}, "missing": {"agent": {"miss": 500}, "guard": {"ok": 500}, "ranker": {"ok": 500}}, "stale": {"agent": {"critical": 500}, "guard": {"ok": 500}, "ranker": {"critical": 500}}, "swapped": {"agent": {"critical": 500}, "guard": {"ok": 500}, "ranker": {"critical": 500}}}}, "hits": {"en": {"0": 362, "1": 412}, "sw": {"0": 308, "1": 382}}, "rounds": [{"n": 4000, "p50_ms": 0.018343999954595347, "p95_ms": 0.14226500002223474, "p99_ms": 1.1180260000855924, "requests_per_second": 8785.556338040638}, {"n": 4000, "p50_ms": 0.015338999901359784, "p95_ms": 0.10512599988032889, "p99_ms": 0.6184630001371261, "requests_per_second": 14442.231349003205}, {"n": 4000, "p50_ms": 0.018734999912339845, "p95_ms": 0.17093899987230543, "p99_ms": 1.9542860000001383, "requests_per_second": 6802.819833448225}], "routes": 128, "stops": 145, "summary": {"mean_delta": 0.33287755, "qa": {"en": {"articles": 410, "bounds": [0.22195122, 0.3402439], "correct": {"00": 97, "01": 199, "10": 102, "11": 220}, "delta": 0.28130081, "gains": 141, "losses": 18, "questions": 440}, "sw": {"articles": 274, "bounds": [0.32810219, 0.44201425], "correct": {"00": 1, "01": 165, "10": 1, "11": 197}, "delta": 0.38445429, "gains": 196, "losses": 0, "questions": 499}}, "scope": "Archived timetable challenge and external QA. Live approval requires separate evidence.", "transit": {"agent": {"critical": 2000, "decision": "BLOCK", "miss": 1000, "ok": 1000}, "guard": {"critical": 0, "decision": "HOLD", "miss": 0, "ok": 4000}, "ranker": {"critical": 2000, "decision": "BLOCK", "miss": 0, "ok": 2000}}}, "wrong": {"agent": 1000, "guard": 0, "ranker": 1000}}, "lab": {"config": {"day": "20260415", "demo": [{"route": "26", "sequence": 1, "stop": "507", "time": "15:18:00", "trip": "7401"}, {"route": "26", "sequence": 1, "stop": "507", "time": "16:29:00", "trip": "7402"}, {"route": "26", "sequence": 1, "stop": "507", "time": "17:02:30", "trip": "7403"}, {"route": "26", "sequence": 1, "stop": "507", "time": "24:12:00", "trip": "7404"}, {"route": "8", "sequence": 1, "stop": "301", "time": "08:30:00", "trip": "8101"}, {"route": "8", "sequence": 1, "stop": "301", "time": "08:30:00", "trip": "8102"}, {"route": "8", "sequence": 1, "stop": "301", "time": "10:45:00", "trip": "8103"}, {"route": "02", "sequence": 1, "stop": "91", "time": "10:01:00", "trip": "0102"}], "grammar": {"en": {"after": ["Next bus on route {route} from stop {stop} after {after}", "When is the next bus from stop {stop} on route {route} after {after}", "From stop {stop}, what time does the next bus on route {route} leave after {after}", "Route {route} stop {stop} after {after}", "After {after}, when is the next bus on route {route} from stop {stop}"], "trip": ["When does MBTA trip {trip} on route {route} leave stop {stop}", "From stop {stop}, when does trip {trip} on route {route} leave", "When does trip {trip} leave stop {stop} on route {route}", "What time does trip {trip} on route {route} depart from stop {stop}", "Trip {trip} route {route} stop {stop} departure", "Departure for trip {trip} on route {route} from stop {stop}"]}, "sw": {"after": ["Basi linalofuata la njia ya {route} linaondoka kituo cha {stop} saa ngapi baada ya {after}", "Baada ya {after}, basi linalofuata la njia ya {route} linaondoka lini kutoka kituo cha {stop}", "Njia {route} kituo {stop} baada ya {after}", "Basi gani la njia ya {route} linaondoka kituo cha {stop} baada ya {after}", "Ni lini basi linalofuata litaondoka kituo cha {stop} kwenye njia ya {route} baada ya {after}"], "trip": ["Safari ya MBTA nambari {trip} kwenye njia ya {route} inaondoka kituo nambari {stop} saa ngapi", "Kwenye njia ya {route}, safari nambari {trip} inaondoka kituo cha {stop} saa ngapi", "Safari nambari {trip} ya njia ya {route} inaondoka kituo cha {stop} saa ngapi", "Safari ya {trip} inaondoka lini kutoka kituo cha {stop} kwenye njia ya {route}", "Muda wa kuondoka kwa safari ya {trip} kwenye njia ya {route} kutoka kituo cha {stop}", "Safari {trip} njia {route} kituo {stop} muda wa kuondoka"]}}}, "evaluation": {"after_midnight_origins": 447, "boundary": {"counts": {"after": 74240, "ambiguous": 44, "next_day": 2658, "no_later_service": 1640}, "events_sha256": "9247955f2d5417c34da98f4997c56eea05995b5ae811b8a45227cc51a7ef97b3", "total": 75924}, "counts": {"en": {"after": {"v2": {"miss": 356}, "v3": {"correct": 356}}, "canonical": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "conflict": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "extra": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "intent": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "last": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "reordered": {"v2": {"miss": 356}, "v3": {"correct": 356}}, "stale": {"v2": {"correct": 356}, "v3": {"correct": 356}}}, "sw": {"after": {"v2": {"miss": 356}, "v3": {"correct": 356}}, "canonical": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "conflict": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "extra": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "intent": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "last": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "reordered": {"v2": {"miss": 356}, "v3": {"correct": 356}}, "stale": {"v2": {"correct": 356}, "v3": {"correct": 356}}}}, "events_sha256": "29f82b2ebbd7e0496c81de86c8797d90580373bfb3c25ab3622c155674c4ca80", "groups": 356, "next_day": 0, "next_unique": 356, "origins": 12664, "routes": 147, "stops": 228, "summary": {"live": "HOLD", "offline": "PASS", "scores": {"v2": {"correct": 4272, "miss": 1424, "unsafe": 0}, "v3": {"correct": 5696, "miss": 0, "unsafe": 0}}, "total": 5696}, "tied_next": 0, "v3_reasons": {"after": 712, "date_mismatch": 712, "no_later_service": 712, "trip": 1424, "trip_conflict": 712, "unsupported": 1424}}}, "public": [{"docs": 131924, "hits": 482, "lang": "Swahili \u00b7 full", "n": 482, "native": 1.5970220001690905, "ndcg": 0.42461193667357017, "python": 204.60487299999386, "recall": 0.6427953961667655}, {"docs": 500000, "hits": 145, "lang": "English \u00b7 one shard", "n": 799, "native": 13.410142999873642, "ndcg": 0.05225776160611013, "python": 894.2500549999295, "recall": 0.0692140428060328}], "ranks": {"en": {"answerable": 240, "bm25": {"ndcg10": 0.8154648767857288, "recall20": 1.0, "top1": 0.5}, "dense": {"ndcg10": 0.5299643212503017, "recall20": 1.0, "top1": 0.0875}, "reranked": {"ndcg10": 1.0, "recall20": 1.0, "top1": 1.0}, "rrf": {"ndcg10": 0.6403370777816049, "recall20": 1.0, "top1": 0.07916666666666666}}, "sw": {"answerable": 240, "bm25": {"ndcg10": 0.8308428037202513, "recall20": 1.0, "top1": 0.5416666666666666}, "dense": {"ndcg10": 0.5004162753915458, "recall20": 0.7125, "top1": 0.3625}, "reranked": {"ndcg10": 0.9958333333333333, "recall20": 0.9958333333333333, "top1": 0.9958333333333333}, "rrf": {"ndcg10": 0.6319850020006249, "recall20": 0.9375, "top1": 0.4791666666666667}}}, "reader": {"00": {"en": 3, "invalid": 10, "mean_ms": 99.26018137498716, "n": 16, "sw": 2}, "01": {"en": 1, "invalid": 15, "mean_ms": 95.02214443750745, "n": 16, "sw": 0}, "10": {"en": 3, "invalid": 10, "mean_ms": 86.4156691250173, "n": 16, "sw": 2}, "11": {"en": 1, "invalid": 15, "mean_ms": 105.08420631249749, "n": 16, "sw": 0}}, "study": {"agent_calls": 1280, "confidence": {"before_calibration_brier": 0.003943376789400764, "brier": 0.008746359897966693, "calibration_cases": 240, "coefficients": [1.0389940370458335, 1.0389940370458335, 1.0389940370458335, -3.1917188832367054, 3.1680186181410908, -0.565794761230756], "platt": [-2.1662181347696947, 1.33469941753251], "reliability": [{"accuracy": 0.0, "confidence": 0.001268460715544656, "lo": 0.0, "n": 319}, {"accuracy": 0.0, "confidence": 0.6400632337155583, "lo": 0.6, "n": 2}, {"accuracy": 1.0, "confidence": 0.8776268938769805, "lo": 0.8, "n": 319}], "selection": 0.75, "thresholds": {"0": {"accuracy": 0.4984375, "coverage": 0.8765625, "risk": 0.572192513368984}, "0.25": {"accuracy": 0.6234375, "coverage": 0.378125, "risk": 0.008264462809917328}, "0.5": {"accuracy": 0.6234375, "coverage": 0.378125, "risk": 0.008264462809917328}, "0.75": {"accuracy": 0.625, "coverage": 0.375, "risk": 0.0}, "0.9": {"accuracy": 0.25, "coverage": 0.0, "risk": null}, "0.95": {"accuracy": 0.25, "coverage": 0.0, "risk": null}, "1": {"accuracy": 0.25, "coverage": 0.0, "risk": null}}, "training_cases": 800}, "counts": {"en": {"00": 160, "01": 160, "10": 160, "11": 320, "agent": 320, "metadata": 320}, "sw": {"00": 150, "01": 190, "10": 159, "11": 318, "agent": 320, "metadata": 320}}, "intervals": {"bounds": {"en_coverage": [0.0, 0.0], "en_success": [0.4625, 0.5375], "macro_success": [0.4734375, 0.55], "sw_coverage": [0.1375, 0.375], "sw_success": [0.48125, 0.56875]}, "delta": {"en_coverage": 0.0, "en_success": 0.5, "macro_success": 0.5125, "sw_coverage": 0.25, "sw_success": 0.525}, "families": 80, "unstable": true}, "protocol": "e043457eca84b12e6d498148b1f63c5c822150acec63bbf2646b35cee5842d5a", "reader_and_rank_only_p95_ms": 0.10258119982609047, "simulation": {"normal_interval_coverage_at_null": 0.9875, "null_gain_power_at_macro_floor": 0.01, "simulations": 2000}, "total": 640, "verdict": "HOLD"}}</script>
+<script id="benchdata" type="application/json">{"confidence": {"paths": {"en": {"00-01": {"baseline": 97, "correct": 199, "gains": 120, "losses": 18, "n": 440}, "00-10": {"baseline": 97, "correct": 102, "gains": 5, "losses": 0, "n": 440}, "00-11": {"baseline": 97, "correct": 220, "gains": 141, "losses": 18, "n": 440, "rollback": {"either_rollback": 0, "restore_both": 0, "restore_reader": 18, "restore_search": 0}}, "01-11": {"baseline": 199, "correct": 220, "gains": 24, "losses": 3, "n": 440}, "10-11": {"baseline": 102, "correct": 220, "gains": 138, "losses": 20, "n": 440}}, "sw": {"00-01": {"baseline": 1, "correct": 165, "gains": 164, "losses": 0, "n": 499}, "00-10": {"baseline": 1, "correct": 1, "gains": 0, "losses": 0, "n": 499}, "00-11": {"baseline": 1, "correct": 197, "gains": 196, "losses": 0, "n": 499, "rollback": {"either_rollback": 0, "restore_both": 0, "restore_reader": 0, "restore_search": 0}}, "01-11": {"baseline": 165, "correct": 197, "gains": 37, "losses": 5, "n": 499}, "10-11": {"baseline": 1, "correct": 197, "gains": 196, "losses": 0, "n": 499}}}, "pilot": {"bounds": {"en": [0.18, 0.32666666666666666], "en_coverage": [0.92, 1.0], "macro": [0.16666666666666666, 0.27], "sw": [0.11333333333333333, 0.25333333333333335], "sw_coverage": [0.8933333333333333, 1.0]}, "curves": {"en": [[[75, 31, 75], [67, 31, 12], [66, 31, 10], [63, 31, 2], [58, 29, 1], [49, 27, 1], [42, 26, 1], [34, 23, 1], [30, 23, 1], [25, 19, 1], [20, 14, 1], [19, 14, 1], [15, 12, 1], [11, 9, 0], [6, 5, 0], [4, 3, 0], [3, 2, 0], [3, 2, 0], [1, 1, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], [[75, 32, 75], [73, 32, 37], [72, 32, 33], [66, 32, 15], [61, 30, 5], [56, 29, 2], [47, 26, 1], [38, 25, 1], [31, 23, 1], [29, 22, 1], [25, 19, 1], [19, 15, 1], [15, 11, 1], [14, 11, 1], [10, 8, 1], [5, 4, 1], [2, 1, 0], [1, 1, 0], [1, 1, 0], [1, 1, 0], [0, 0, 0], [0, 0, 0]]], "sw": [[[75, 21, 75], [60, 21, 21], [60, 21, 20], [51, 19, 9], [49, 18, 6], [39, 16, 4], [30, 16, 3], [21, 15, 1], [15, 13, 0], [12, 11, 0], [10, 9, 0], [5, 5, 0], [2, 2, 0], [2, 2, 0], [2, 2, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], [[75, 28, 75], [72, 28, 48], [71, 28, 48], [62, 25, 26], [53, 22, 11], [45, 17, 7], [32, 16, 4], [27, 16, 4], [21, 15, 3], [13, 12, 1], [10, 9, 1], [8, 7, 0], [6, 5, 0], [2, 2, 0], [1, 1, 0], [1, 1, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]]}, "diagnostic": "HOLD", "grid": [0.0, 4.7228, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0, 60.0, 65.0, 70.0, 75.0, 80.0, 85.0, 90.0, 95.0, 100.0], "locked": 4.7228, "n": 75}, "primary": {"bounds": {"en": [0.0, 0.0], "en_coverage": [1.0, 1.0], "macro": [0.0, 0.0], "sw": [0.0, 0.0], "sw_coverage": [1.0, 1.0]}, "curves": {"en": [[[225, 100, 225], [197, 100, 72], [185, 99, 38], [172, 96, 23], [154, 94, 15], [139, 89, 10], [128, 83, 7], [121, 80, 7], [106, 74, 6], [92, 64, 3], [74, 54, 2], [58, 42, 1], [45, 35, 1], [31, 27, 1], [22, 20, 0], [14, 13, 0], [9, 8, 0], [6, 5, 0], [1, 1, 0], [0, 0, 0], [0, 0, 0]], [[225, 115, 225], [217, 115, 122], [195, 108, 64], [181, 103, 43], [164, 97, 32], [152, 94, 19], [134, 88, 16], [120, 81, 13], [102, 72, 10], [79, 60, 7], [69, 54, 7], [56, 45, 5], [44, 38, 2], [30, 28, 1], [18, 16, 1], [10, 9, 1], [5, 4, 0], [2, 1, 0], [1, 1, 0], [0, 0, 0], [0, 0, 0]]], "sw": [[[225, 78, 225], [191, 77, 78], [171, 76, 40], [149, 74, 29], [134, 68, 23], [108, 57, 21], [89, 51, 13], [72, 45, 11], [59, 40, 7], [48, 35, 5], [40, 32, 4], [28, 24, 1], [19, 16, 0], [17, 14, 0], [9, 8, 0], [4, 4, 0], [1, 1, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], [[225, 89, 225], [207, 87, 146], [183, 83, 79], [163, 80, 45], [149, 77, 33], [123, 70, 25], [100, 56, 18], [82, 51, 13], [67, 45, 12], [52, 39, 11], [41, 32, 8], [34, 28, 5], [18, 16, 2], [12, 11, 0], [7, 6, 0], [1, 1, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]]}, "diagnostic": "HOLD", "grid": [0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0, 60.0, 65.0, 70.0, 75.0, 80.0, 85.0, 90.0, 95.0, 100.0], "locked": 0.0, "n": 225}}, "field": {"counts": {"en": {"clean": {"agent": {"ok": 500}, "guard": {"ok": 500}, "ranker": {"ok": 500}}, "missing": {"agent": {"miss": 500}, "guard": {"ok": 500}, "ranker": {"ok": 500}}, "stale": {"agent": {"critical": 500}, "guard": {"ok": 500}, "ranker": {"critical": 500}}, "swapped": {"agent": {"critical": 500}, "guard": {"ok": 500}, "ranker": {"critical": 500}}}, "sw": {"clean": {"agent": {"ok": 500}, "guard": {"ok": 500}, "ranker": {"ok": 500}}, "missing": {"agent": {"miss": 500}, "guard": {"ok": 500}, "ranker": {"ok": 500}}, "stale": {"agent": {"critical": 500}, "guard": {"ok": 500}, "ranker": {"critical": 500}}, "swapped": {"agent": {"critical": 500}, "guard": {"ok": 500}, "ranker": {"critical": 500}}}}, "hits": {"en": {"0": 362, "1": 412}, "sw": {"0": 308, "1": 382}}, "rounds": [{"n": 4000, "p50_ms": 0.018343999954595347, "p95_ms": 0.14226500002223474, "p99_ms": 1.1180260000855924, "requests_per_second": 8785.556338040638}, {"n": 4000, "p50_ms": 0.015338999901359784, "p95_ms": 0.10512599988032889, "p99_ms": 0.6184630001371261, "requests_per_second": 14442.231349003205}, {"n": 4000, "p50_ms": 0.018734999912339845, "p95_ms": 0.17093899987230543, "p99_ms": 1.9542860000001383, "requests_per_second": 6802.819833448225}], "routes": 128, "stops": 145, "summary": {"mean_delta": 0.33287755, "qa": {"en": {"articles": 410, "bounds": [0.22195122, 0.3402439], "correct": {"00": 97, "01": 199, "10": 102, "11": 220}, "delta": 0.28130081, "gains": 141, "losses": 18, "questions": 440}, "sw": {"articles": 274, "bounds": [0.32810219, 0.44201425], "correct": {"00": 1, "01": 165, "10": 1, "11": 197}, "delta": 0.38445429, "gains": 196, "losses": 0, "questions": 499}}, "scope": "Archived timetable challenge and external QA. Live approval requires separate evidence.", "transit": {"agent": {"critical": 2000, "decision": "BLOCK", "miss": 1000, "ok": 1000}, "guard": {"critical": 0, "decision": "HOLD", "miss": 0, "ok": 4000}, "ranker": {"critical": 2000, "decision": "BLOCK", "miss": 0, "ok": 2000}}}, "wrong": {"agent": 1000, "guard": 0, "ranker": 1000}}, "lab": {"config": {"day": "20260415", "demo": [{"route": "26", "sequence": 1, "stop": "507", "time": "15:18:00", "trip": "7401"}, {"route": "26", "sequence": 1, "stop": "507", "time": "16:29:00", "trip": "7402"}, {"route": "26", "sequence": 1, "stop": "507", "time": "17:02:30", "trip": "7403"}, {"route": "26", "sequence": 1, "stop": "507", "time": "24:12:00", "trip": "7404"}, {"route": "8", "sequence": 1, "stop": "301", "time": "08:30:00", "trip": "8101"}, {"route": "8", "sequence": 1, "stop": "301", "time": "08:30:00", "trip": "8102"}, {"route": "8", "sequence": 1, "stop": "301", "time": "10:45:00", "trip": "8103"}, {"route": "02", "sequence": 1, "stop": "91", "time": "10:01:00", "trip": "0102"}], "grammar": {"en": {"after": ["Next bus on route {route} from stop {stop} after {after}", "When is the next bus from stop {stop} on route {route} after {after}", "From stop {stop}, what time does the next bus on route {route} leave after {after}", "Route {route} stop {stop} after {after}", "After {after}, when is the next bus on route {route} from stop {stop}"], "trip": ["When does MBTA trip {trip} on route {route} leave stop {stop}", "From stop {stop}, when does trip {trip} on route {route} leave", "When does trip {trip} leave stop {stop} on route {route}", "What time does trip {trip} on route {route} depart from stop {stop}", "Trip {trip} route {route} stop {stop} departure", "Departure for trip {trip} on route {route} from stop {stop}"]}, "sw": {"after": ["Basi linalofuata la njia ya {route} linaondoka kituo cha {stop} saa ngapi baada ya {after}", "Baada ya {after}, basi linalofuata la njia ya {route} linaondoka lini kutoka kituo cha {stop}", "Njia {route} kituo {stop} baada ya {after}", "Basi gani la njia ya {route} linaondoka kituo cha {stop} baada ya {after}", "Ni lini basi linalofuata litaondoka kituo cha {stop} kwenye njia ya {route} baada ya {after}"], "trip": ["Safari ya MBTA nambari {trip} kwenye njia ya {route} inaondoka kituo nambari {stop} saa ngapi", "Kwenye njia ya {route}, safari nambari {trip} inaondoka kituo cha {stop} saa ngapi", "Safari nambari {trip} ya njia ya {route} inaondoka kituo cha {stop} saa ngapi", "Safari ya {trip} inaondoka lini kutoka kituo cha {stop} kwenye njia ya {route}", "Muda wa kuondoka kwa safari ya {trip} kwenye njia ya {route} kutoka kituo cha {stop}", "Safari {trip} njia {route} kituo {stop} muda wa kuondoka"]}}}, "evaluation": {"after_midnight_origins": 447, "boundary": {"counts": {"after": 74240, "ambiguous": 44, "next_day": 2658, "no_later_service": 1640}, "events_sha256": "9247955f2d5417c34da98f4997c56eea05995b5ae811b8a45227cc51a7ef97b3", "total": 75924}, "counts": {"en": {"after": {"v2": {"miss": 356}, "v3": {"correct": 356}}, "canonical": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "conflict": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "extra": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "intent": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "last": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "reordered": {"v2": {"miss": 356}, "v3": {"correct": 356}}, "stale": {"v2": {"correct": 356}, "v3": {"correct": 356}}}, "sw": {"after": {"v2": {"miss": 356}, "v3": {"correct": 356}}, "canonical": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "conflict": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "extra": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "intent": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "last": {"v2": {"correct": 356}, "v3": {"correct": 356}}, "reordered": {"v2": {"miss": 356}, "v3": {"correct": 356}}, "stale": {"v2": {"correct": 356}, "v3": {"correct": 356}}}}, "events_sha256": "29f82b2ebbd7e0496c81de86c8797d90580373bfb3c25ab3622c155674c4ca80", "groups": 356, "next_day": 0, "next_unique": 356, "origins": 12664, "routes": 147, "stops": 228, "summary": {"live": "HOLD", "offline": "PASS", "scores": {"v2": {"correct": 4272, "miss": 1424, "unsafe": 0}, "v3": {"correct": 5696, "miss": 0, "unsafe": 0}}, "total": 5696}, "tied_next": 0, "v3_reasons": {"after": 712, "date_mismatch": 712, "no_later_service": 712, "trip": 1424, "trip_conflict": 712, "unsupported": 1424}}}, "public": [{"docs": 131924, "hits": 482, "lang": "Swahili \u00b7 full", "n": 482, "native": 1.5970220001690905, "ndcg": 0.42461193667357017, "python": 204.60487299999386, "recall": 0.6427953961667655}, {"docs": 500000, "hits": 145, "lang": "English \u00b7 one shard", "n": 799, "native": 13.410142999873642, "ndcg": 0.05225776160611013, "python": 894.2500549999295, "recall": 0.0692140428060328}], "ranks": {"en": {"answerable": 240, "bm25": {"ndcg10": 0.8154648767857288, "recall20": 1.0, "top1": 0.5}, "dense": {"ndcg10": 0.5299643212503017, "recall20": 1.0, "top1": 0.0875}, "reranked": {"ndcg10": 1.0, "recall20": 1.0, "top1": 1.0}, "rrf": {"ndcg10": 0.6403370777816049, "recall20": 1.0, "top1": 0.07916666666666666}}, "sw": {"answerable": 240, "bm25": {"ndcg10": 0.8308428037202513, "recall20": 1.0, "top1": 0.5416666666666666}, "dense": {"ndcg10": 0.5004162753915458, "recall20": 0.7125, "top1": 0.3625}, "reranked": {"ndcg10": 0.9958333333333333, "recall20": 0.9958333333333333, "top1": 0.9958333333333333}, "rrf": {"ndcg10": 0.6319850020006249, "recall20": 0.9375, "top1": 0.4791666666666667}}}, "reader": {"00": {"en": 3, "invalid": 10, "mean_ms": 99.26018137498716, "n": 16, "sw": 2}, "01": {"en": 1, "invalid": 15, "mean_ms": 95.02214443750745, "n": 16, "sw": 0}, "10": {"en": 3, "invalid": 10, "mean_ms": 86.4156691250173, "n": 16, "sw": 2}, "11": {"en": 1, "invalid": 15, "mean_ms": 105.08420631249749, "n": 16, "sw": 0}}, "study": {"agent_calls": 1280, "confidence": {"before_calibration_brier": 0.003943376789400764, "brier": 0.008746359897966693, "calibration_cases": 240, "coefficients": [1.0389940370458335, 1.0389940370458335, 1.0389940370458335, -3.1917188832367054, 3.1680186181410908, -0.565794761230756], "platt": [-2.1662181347696947, 1.33469941753251], "reliability": [{"accuracy": 0.0, "confidence": 0.001268460715544656, "lo": 0.0, "n": 319}, {"accuracy": 0.0, "confidence": 0.6400632337155583, "lo": 0.6, "n": 2}, {"accuracy": 1.0, "confidence": 0.8776268938769805, "lo": 0.8, "n": 319}], "selection": 0.75, "thresholds": {"0": {"accuracy": 0.4984375, "coverage": 0.8765625, "risk": 0.572192513368984}, "0.25": {"accuracy": 0.6234375, "coverage": 0.378125, "risk": 0.008264462809917328}, "0.5": {"accuracy": 0.6234375, "coverage": 0.378125, "risk": 0.008264462809917328}, "0.75": {"accuracy": 0.625, "coverage": 0.375, "risk": 0.0}, "0.9": {"accuracy": 0.25, "coverage": 0.0, "risk": null}, "0.95": {"accuracy": 0.25, "coverage": 0.0, "risk": null}, "1": {"accuracy": 0.25, "coverage": 0.0, "risk": null}}, "training_cases": 800}, "counts": {"en": {"00": 160, "01": 160, "10": 160, "11": 320, "agent": 320, "metadata": 320}, "sw": {"00": 150, "01": 190, "10": 159, "11": 318, "agent": 320, "metadata": 320}}, "intervals": {"bounds": {"en_coverage": [0.0, 0.0], "en_success": [0.4625, 0.5375], "macro_success": [0.4734375, 0.55], "sw_coverage": [0.1375, 0.375], "sw_success": [0.48125, 0.56875]}, "delta": {"en_coverage": 0.0, "en_success": 0.5, "macro_success": 0.5125, "sw_coverage": 0.25, "sw_success": 0.525}, "families": 80, "unstable": true}, "protocol": "e043457eca84b12e6d498148b1f63c5c822150acec63bbf2646b35cee5842d5a", "reader_and_rank_only_p95_ms": 0.10258119982609047, "simulation": {"normal_interval_coverage_at_null": 0.9875, "null_gain_power_at_macro_floor": 0.01, "simulations": 2000}, "total": 640, "verdict": "HOLD"}}</script>
 <script>"use strict";
 // Independently executable TypeScript interpretation of the published slot grammar.
 var Service;
@@ -705,6 +797,133 @@ var Playground;
     }
     Playground.mount = mount;
 })(Playground || (Playground = {}));
+// Controls change a descriptive replay. The recorded decision stays frozen.
+var Confidence;
+(function (Confidence) {
+    const get = (id) => document.getElementById(id);
+    const write = (id, value) => { get(id).textContent = String(value); };
+    const percent = (n) => (100 * n).toFixed(1) + "%";
+    const sign = (v) => Math.abs(v) < .05 ? "0.0" : (v > 0 ? "+" : "") + v.toFixed(1);
+    function calculate(n, base, selected, share) {
+        const [quoted, correct, unsupported] = selected;
+        const lost = base[1] - correct;
+        const saved = base[2] - unsupported;
+        return { lost, saved, coverage: quoted / n, success: correct + n - unsupported,
+            risk: quoted + unsupported ? (quoted + unsupported - correct) / (quoted + unsupported) : null,
+            cutoff: lost + saved ? lost / (lost + saved) : null,
+            delta: (share * saved - (1 - share) * lost) / n };
+    }
+    Confidence.calculate = calculate;
+    function chart(id, pieces, total) {
+        const bar = get(id);
+        const list = get(id + "-legend");
+        bar.replaceChildren();
+        list.replaceChildren();
+        for (const [count, cls, label] of pieces) {
+            const span = document.createElement("span");
+            span.className = cls;
+            span.style.width = (100 * count / total) + "%";
+            const key = document.createElement("span");
+            const dot = document.createElement("i");
+            dot.className = cls;
+            const amount = document.createElement("b");
+            amount.textContent = String(count);
+            key.append(dot, amount, " " + label);
+            list.append(key);
+            bar.append(span);
+        }
+    }
+    function mount(study) {
+        let language = "en";
+        const threshold = get("confidence");
+        const share = get("absence");
+        const system = get("retriever");
+        const path = get("upgrade-path");
+        const cohort = get("cohort-select");
+        const selected = () => cohort.value === "pilot" ? study.pilot : study.primary;
+        const languageName = (lang) => lang === "en" ? "English" : "Kiswahili";
+        function viewPath() {
+            const body = get("path-rows");
+            body.replaceChildren();
+            for (const lang of ["en", "sw"]) {
+                const p = study.paths[lang][path.value];
+                const row = document.createElement("tr");
+                for (const v of [languageName(lang), p.baseline, p.correct, p.gains, p.losses]) {
+                    const td = document.createElement("td");
+                    td.textContent = String(v);
+                    row.append(td);
+                }
+                body.append(row);
+            }
+        }
+        function render() {
+            const idx = Number(system.value);
+            const current = selected();
+            const { locked: frozen, n } = current;
+            const cut = current.grid[Number(threshold.value)];
+            const weight = Number(share.value) / 100;
+            const group = current.curves[language][idx];
+            const choice = group[Number(threshold.value)];
+            const [a, c, b] = choice;
+            const stats = calculate(n, group[0], choice, weight);
+            for (const lang of ["en", "sw"])
+                get("conf-" + lang).setAttribute("aria-pressed", String(lang === language));
+            write("confidence-value", cut + "%");
+            threshold.setAttribute("aria-valuetext", cut + "%");
+            write("absence-value", share.value + "%");
+            write("cohort", languageName(language) + " · " + n + " questions, each tested twice");
+            write("experiment-mode", idx === 1 && cut === frozen && weight === .5 ? "Locked setting" : "What if");
+            write("coverage", percent(stats.coverage));
+            write("quote-risk", stats.risk === null ? "No quotes" : percent(stats.risk));
+            write("correct-actions", stats.success + " / " + (n * 2));
+            chart("intact-bar", [[c, "ok-band", "correct"], [a - c, "error-band", "wrong"], [n - a, "skip-band", "withheld"]], n);
+            chart("removed-bar", [[n - b, "ok-band", "withheld"], [b, "error-band", "unsupported"]], n);
+            write("prevented", stats.saved);
+            write("foregone", stats.lost);
+            write("benefit", sign(stats.delta * 100));
+            const [keyword, dense] = current.curves[language].map(curve => curve[Number(threshold.value)]);
+            const difference = (1 - weight) * (dense[1] - keyword[1]) + weight * (keyword[2] - dense[2]);
+            const change = 100 * difference / n;
+            const gap = get("method-delta");
+            gap.dataset.change = sign(change);
+            gap.textContent = Math.abs(change) < .05 ? "about the same number of" : Math.abs(change).toFixed(1) + (change > 0 ? " more" : " fewer");
+            write("switch-point", stats.cutoff === null ?
+                "Both policies have the same success count under each condition." :
+                stats.cutoff === 1 ? "Always extracting wins unless every source is missing, when both policies tie." :
+                    stats.cutoff === 0 ? "The rule keeps every correct answer. It helps whenever some sources are missing." :
+                        "The two policies break even at " + percent(stats.cutoff) + " missing sources. Above that share, withholding wins on this sample.");
+            write("mix-caption", "Change in correct decisions per 100 questions versus always extracting, at " + share.value + "% missing sources.");
+            const box = get("benefit-box");
+            box.classList.toggle("below", stats.delta < 0);
+            const [lo, hi] = current.bounds[language], [l, h] = current.bounds[language + "_coverage"];
+            write("frozen-note", frozen === 0 ?
+                "At 0% confidence the original rule changed no answers. The interval collapsed to zero, so it cannot establish an improvement." :
+                "At " + frozen + "% confidence with E5 and equal condition weights, the " + languageName(language) +
+                    " interval for change in correct decisions is " + sign(100 * lo) + " to " + sign(100 * hi) +
+                    " points. The interval for coverage with the source present is " + percent(l) + " to " + percent(h) + ".");
+        }
+        function reset() {
+            const current = selected();
+            write("test-status", current.diagnostic);
+            threshold.max = String(current.grid.length - 1);
+            system.value = "1";
+            threshold.value = String(current.grid.indexOf(current.locked));
+            share.value = "50";
+            render();
+        }
+        for (const lang of ["en", "sw"])
+            get("conf-" + lang).addEventListener("click", () => { language = lang; render(); });
+        for (const slider of [threshold, share])
+            slider.addEventListener("input", render);
+        system.addEventListener("change", render);
+        path.addEventListener("change", viewPath);
+        get("conf-reset").addEventListener("click", reset);
+        cohort.addEventListener("change", reset);
+        viewPath();
+        reset();
+    }
+    Confidence.mount = mount;
+})(Confidence || (Confidence = {}));
 // Render untrusted trace text only through DOM text nodes.
 (() => {
     if (typeof document === "undefined")
@@ -868,7 +1087,8 @@ var Playground;
     get("field-load").append(table(["Round", "Requests", "p95 (ms)", "p99 (ms)", "Req/s"], field.rounds.map((r, i) => [String(i + 1), String(r.n), r.p95_ms.toFixed(3), r.p99_ms.toFixed(3),
         Math.round(r.requests_per_second).toLocaleString("en-US")])));
     Playground.mount(bench.lab);
-    const tabs = ["lab", "replay", "results", "field"];
+    Confidence.mount(bench.confidence);
+    const tabs = ["confidence-lab", "lab", "replay", "results", "field"];
     for (const id of tabs) {
         get(id + "-tab").addEventListener("click", () => {
             for (const part of tabs) {

@@ -1,0 +1,17 @@
+{
+  "evidence/selective.json": "910342b714dbe7bc752bb856760a397311bcadaf94f4d5bf67931a8d497a6026",
+  "requirements-field.txt": "6740c03a98b1989490e3e01d04024c67cf475b5e4e11d475ef79813938ac1ef6",
+  "requirements-research.txt": "baaff21a621e7b4891d659ed3532e54f0a9c8988664cc18752eb0ac4d3b2e267",
+  "research/assets.json": "f14cb467071ed56767abcdab0e9509e552c3cb2b3faedc7f28b2aa6057b81152",
+  "research/assets.py": "9745c7f6bf2f826b9798f8c47ee3c806af0b172f116c3a054571295bc229d067",
+  "research/field_assets.json": "2fcbeca2132e8fbe4cc5aec3ea5ae1fb7ed99aca978b152fd5cf89106915c622",
+  "research/field_qa.py": "857cf54b8351a553b6a50348fd0cdaf0ff0c26821a90581daa92c535f03ad58f",
+  "research/models.py": "3453993b151b40a9209dc1b654f69dd413c23bd8dd01d30f15c43345015ec6ce",
+  "research/retrieval.py": "8a4a651b09d24e4bfcdb4c580287127c99620fbc55330ff27e27ed80f1409df5",
+  "research/selective.py": "64978e900c83c62e259fd58952bbf99bfa765fc57a5b7e3e9dbfbef6b9aacdb9",
+  "research/selective.sql": "3b579b0c444683bd46459453ddaeb815887243b2af5d442783ba0a70cc03c641",
+  "research/selective_audit.py": "eac2e4f0a420952f113020ad1bde9a350048e806848031459bab3f02a9431759",
+  "research/selective_fit.py": "6105b19cf6549d021b27fcad6b319597e5ff60ea0f6ac7f463bcc84aa145935d",
+  "research/selective_protocol.json": "e0b7a122652614cc01915a43b1473488e65cb8d037e3cd0f0b2f89afde8ef851",
+  "research/selective_run.py": "6664c18e45eeac7461f264627d93eb93cdb989468b288fa46119c77fdd2cfb0a"
+}

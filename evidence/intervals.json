@@ -1,0 +1,152 @@
+{
+  "assumption": "Independent Bernoulli families. One intact answer-coverage endpoint only. No product decision.",
+  "base_seed": 41230,
+  "nominal": 0.99,
+  "repeats": 5000,
+  "rows": [
+    {
+      "exact_binomial": {
+        "enumerated": 0.994772,
+        "hits": 4974
+      },
+      "n": 75,
+      "percentile": {
+        "enumerated": 0.989418,
+        "hits": 4952
+      },
+      "true_answer_rate_pct": 50
+    },
+    {
+      "exact_binomial": {
+        "enumerated": 0.992623,
+        "hits": 4964
+      },
+      "n": 75,
+      "percentile": {
+        "enumerated": 0.98664,
+        "hits": 4926
+      },
+      "true_answer_rate_pct": 75
+    },
+    {
+      "exact_binomial": {
+        "enumerated": 0.993833,
+        "hits": 4969
+      },
+      "n": 75,
+      "percentile": {
+        "enumerated": 0.982865,
+        "hits": 4911
+      },
+      "true_answer_rate_pct": 90
+    },
+    {
+      "exact_binomial": {
+        "enumerated": 0.995882,
+        "hits": 4984
+      },
+      "n": 75,
+      "percentile": {
+        "enumerated": 0.977424,
+        "hits": 4889
+      },
+      "true_answer_rate_pct": 95
+    },
+    {
+      "exact_binomial": {
+        "enumerated": 0.998148,
+        "hits": 4991
+      },
+      "n": 75,
+      "percentile": {
+        "enumerated": 0.897756,
+        "hits": 4498
+      },
+      "true_answer_rate_pct": 97
+    },
+    {
+      "exact_binomial": {
+        "enumerated": 0.999034,
+        "hits": 4995
+      },
+      "n": 75,
+      "percentile": {
+        "enumerated": 0.529302,
+        "hits": 2613
+      },
+      "true_answer_rate_pct": 99
+    },
+    {
+      "exact_binomial": {
+        "enumerated": 0.992477,
+        "hits": 4966
+      },
+      "n": 225,
+      "percentile": {
+        "enumerated": 0.988866,
+        "hits": 4951
+      },
+      "true_answer_rate_pct": 50
+    },
+    {
+      "exact_binomial": {
+        "enumerated": 0.991354,
+        "hits": 4959
+      },
+      "n": 225,
+      "percentile": {
+        "enumerated": 0.987069,
+        "hits": 4931
+      },
+      "true_answer_rate_pct": 75
+    },
+    {
+      "exact_binomial": {
+        "enumerated": 0.992548,
+        "hits": 4966
+      },
+      "n": 225,
+      "percentile": {
+        "enumerated": 0.987872,
+        "hits": 4946
+      },
+      "true_answer_rate_pct": 90
+    },
+    {
+      "exact_binomial": {
+        "enumerated": 0.99177,
+        "hits": 4958
+      },
+      "n": 225,
+      "percentile": {
+        "enumerated": 0.969734,
+        "hits": 4839
+      },
+      "true_answer_rate_pct": 95
+    },
+    {
+      "exact_binomial": {
+        "enumerated": 0.995368,
+        "hits": 4979
+      },
+      "n": 225,
+      "percentile": {
+        "enumerated": 0.964744,
+        "hits": 4823
+      },
+      "true_answer_rate_pct": 97
+    },
+    {
+      "exact_binomial": {
+        "enumerated": 0.997876,
+        "hits": 4986
+      },
+      "n": 225,
+      "percentile": {
+        "enumerated": 0.895681,
+        "hits": 4475
+      },
+      "true_answer_rate_pct": 99
+    }
+  ]
+}
