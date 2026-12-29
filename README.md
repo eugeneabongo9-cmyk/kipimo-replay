@@ -4,13 +4,13 @@
 
 **Which change broke the answer?** Replay a multilingual search and answer pipeline with each component swapped independently. Inspect the evidence, reproduce the regression and check whether a simpler fix works just as well.
 
-[Download the interactive report](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/refs/heads/main/docs/replay.html) · [New study](docs/confidence.md) · [Release investigation](docs/field-trials.md) · [Experiment results](docs/results.md) · [Data and model card](docs/data.md) · [Reproduction guide](docs/reproduce.md)
+[Download the interactive report](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/49228a1aaeb3ac4695d54211d56008bb79d82f91/docs/replay.html) · [New study](docs/confidence.md) · [Release investigation](docs/field-trials.md) · [Experiment results](docs/results.md) · [Data and model card](docs/data.md) · [Reproduction guide](docs/reproduce.md)
 
-[![A question about the next departure returns a different service day when the cutoff moves by 30 seconds.](docs/service.svg)](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/refs/heads/main/docs/replay.html)
+[![A question about the next departure returns a different service day when the cutoff moves by 30 seconds.](docs/service.svg)](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/49228a1aaeb3ac4695d54211d56008bb79d82f91/docs/replay.html)
 
 ## When should AI stay silent?
 
-Open the **Answer or abstain** tab in the [offline report](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/refs/heads/main/docs/replay.html). Select **Kiswahili** and switch from E5 to BM25. Keep the pilot threshold fixed. With the supporting passage removed, unsupported answers fall from **48 to 21**. With it present, correct answers also fall from **28 to 21**. Move **Missing share** to explore which tradeoff matters in your scenario.
+Open the **Answer or abstain** tab in the [offline report](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/49228a1aaeb3ac4695d54211d56008bb79d82f91/docs/replay.html). Select **Kiswahili** and switch from E5 to BM25. Keep the pilot threshold fixed. With the supporting passage removed, unsupported answers fall from **48 to 21**. With it present, correct answers also fall from **28 to 21**. Move **Missing share** to explore which tradeoff matters in your scenario.
 
 | Pilot on 150 English and Kiswahili questions, tested twice | Correct with source / 150 | Unsupported without source / 150 | Correct decisions / 300 |
 | --- | ---: | ---: | ---: |
@@ -23,7 +23,7 @@ Open the **Answer or abstain** tab in the [offline report](https://github.com/eu
 
 ## Try a trip
 
-Open the [self-contained playground](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/refs/heads/main/docs/replay.html) locally. Choose **Try a trip**, select **Kiswahili**, choose **After midnight**, or enter either of these questions with the matching language selected.
+Open the [self-contained playground](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/49228a1aaeb3ac4695d54211d56008bb79d82f91/docs/replay.html) locally. Choose **Try a trip**, select **Kiswahili**, choose **After midnight**, or enter either of these questions with the matching language selected.
 
 - **English** · Next bus on route 26 from stop 507 after 17:02?
 - **Kiswahili** · Njia 26 kituo 507 baada ya 17:02?
@@ -64,6 +64,8 @@ Open the downloaded HTML file locally, or generate it from source. The offline p
 ```sh
 git clone https://github.com/eugeneabongo9-cmyk/kipimo-replay.git
 cd kipimo-replay
+# Revisit the exact version used in this study.
+git switch --detach 49228a1aaeb3ac4695d54211d56008bb79d82f91
 python3 -m kipimo demo
 ```
 
@@ -117,6 +119,8 @@ python3 -m kipimo.compare --fail-on-loss examples/candidate.json examples/gain.j
 ```
 
 ## Verify the claims
+
+[GitHub Actions passed for the study revision](https://github.com/eugeneabongo9-cmyk/kipimo-replay/actions/runs/52526288990). The commands below run the offline checks in your checkout.
 
 ```sh
 python3 tools/verify.py

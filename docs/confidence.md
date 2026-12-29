@@ -2,7 +2,7 @@
 
 This investigation asks two different questions. Which correct answers disappeared after an upgrade? If the source has disappeared, can the model recognize that quoting a different passage would be a mistake?
 
-Open the [offline report](replay.html) locally. In **Answer or abstain**, select English or Kiswahili. Move **Minimum confidence** to see the cost of withholding. Change **Missing share** to see how the conclusion depends on an assumed rate of absent sources. The top two panels always report the measured, equally weighted conditions. The lower scenario changes only their weights. Reset restores the recorded policy for the selected study.
+Open the [offline report](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/49228a1aaeb3ac4695d54211d56008bb79d82f91/docs/replay.html) locally. In **Answer or abstain**, select English or Kiswahili. Move **Minimum confidence** to see the cost of withholding. Change **Missing share** to see how the conclusion depends on an assumed rate of absent sources. The top two panels always report the measured, equally weighted conditions. The lower scenario changes only their weights. Reset restores the recorded policy for the selected study.
 
 ## A regression a net total can hide
 
