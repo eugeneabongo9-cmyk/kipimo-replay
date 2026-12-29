@@ -1,0 +1,14 @@
+{
+  "version": "4.1.0",
+  "parent_protocol": "759c99abdbeaf16fb9106032751abccd9963ed3e",
+  "frozen_recipe_sha256": "c504791bc591e8694fc649b0ee44cc36710e579cfaa79d4a3fc517d7d99114a5",
+  "motivation": "Development only. At the first positive v4 cutoff the Swahili BM25 tune group kept 179 of 225 intact answers, below the required 180. The frozen v4 selector returned zero. Its test and verdict remain unchanged.",
+  "hypothesis": "A cutoff at the empirical development coverage boundary can avoid unsupported quotes with fewer lost correct answers than avoided unsupported quotes in each language on a separate cohort.",
+  "selection": "Reuse frozen models and v4 tune only. In each language by retriever group sort the intact probabilities in millionths ascending, using -1 for an empty prediction. Select the minimum of the four 46th values. This is the highest common inclusive cutoff retaining at least 180 of 225 in every group.",
+  "threshold_ppm": 47228,
+  "families_per_language": 75,
+  "sampling": "After reserving all v4 families and validation, continue the same normalization and question similarity exclusions. Scan the public training rows by the existing SHA256 order, Swahili then English. Take the first 75 unused eligible titles in each language. Restrict each search to its own 75 sources. No replacement or refitting.",
+  "comparison": "Same four cells, fixed XLM-R spans and paired source removal as v4. Compare within this pilot only. The smaller retrieval pools change difficulty. Report each language, abstention cost, missing-source gain, break-even share, intact coverage and adjusted family bootstrap intervals using v4 resampling settings. Check the original 75% coverage floor for each language and retriever as a diagnostic.",
+  "stopping": "Evaluate once and retire. No update to v4, no comparison of absolute scores across pools and no promotion. Fewer than 225 families per language forces HOLD even if point estimates improve.",
+  "production": "HOLD"
+}
