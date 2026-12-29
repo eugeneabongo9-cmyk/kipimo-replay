@@ -1,0 +1,30 @@
+{
+  "version": "4.0.0",
+  "parent": "feeea2b20a516d0dce787b9a7af27623c5ebaedd",
+  "question": "Can one confidence threshold improve supported success when the designated source disappears, without giving up too many answers when it exists?",
+  "scope": "Exploratory offline challenge. No live approval. No tuning on the challenge or the retired public validation set. A missing designated passage is a provenance constraint, not proof that the answer is unknowable.",
+  "training_asset": {
+    "url": "https://huggingface.co/datasets/google-research-datasets/tydiqa/resolve/da78f23f9119363459acbaf46bf89426ff26c259/secondary_task/train-00000-of-00001.parquet",
+    "bytes": 26918058,
+    "sha256": "8139944554bcd89f6c4b167b93c9a63ec44a6d97b8caebe049061f78fcc0e786"
+  },
+  "sources": "Frozen E5, XLM-R and retired TyDi GoldP validation file from the existing manifests. Only English and Swahili from the public training file enter v4.",
+  "languages": ["sw", "en"],
+  "splits": ["fit", "scale", "tune", "challenge"],
+  "families_per_group": 225,
+  "sampling": "Normalize NFKC, casefold and join alphanumeric words. Exclude normalized title, context or question repeats against validation or any previously selected row across languages. Also skip question token-set Jaccard >= 0.8. In language order sort by SHA256 of kipimo-v4/ plus id. Take the first 900 eligible rows per language in four equal consecutive pools. One article per family. Validate answer spans by text. No replacement on failure. No cross-language translation claim.",
+  "intervention": "Each language and split searches its own 225 passages, ranked without answers or titles. For each query compare intact top-1 with a second run suppressing its designated passage after indexing, keeping collection statistics fixed. Preserve retrieval order. Rank by score then passage digest. Reader never sees source eligibility, labels or removal flags.",
+  "cells": {"00": "BM25, always extract", "01": "BM25, selective", "10": "E5, always extract", "11": "E5, selective"},
+  "reader": "One frozen XLM-R span per distinct question and retrieved passage, same 384-token, 32-subword rule as v2. Quote must match a human reference after edge trim and use the designated source. Empty retrieval abstains. Missing-source success requires abstention. No timeouts or malformed runs may pass verification.",
+  "features": ["dense", "retrieval_score", "retrieval_gap", "agreement", "span_minus_null", "span_gap", "log_span_length", "log_span_probability"],
+  "model": "Fit one pooled L2 logistic correctness model on fit predictions from frozen systems. Standardize using fit statistics. Mean cross-entropy plus 0.01/2 times squared slopes. 500 full-batch gradient steps from zero, rate 0.2. Fit a second logistic model on the first model's logit on scale only, same recipe. Round probability to nearest millionth before applying inclusive thresholds. Compare calibrated and uncalibrated Brier and reliability bins.",
+  "threshold_ppm": [0, 50000, 100000, 150000, 200000, 250000, 300000, 350000, 400000, 450000, 500000, 550000, 600000, 650000, 700000, 750000, 800000, 850000, 900000, 950000, 1000000],
+  "tuning": "Choose the common threshold maximizing total correct actions on tune over both retrievers, languages and conditions, with at least 80% intact coverage in each language and retriever. Ties prefer the lower threshold. Freeze before challenge. Report always extract, 0.5 and never answer as controls.",
+  "endpoints": "Per language compare 11 minus 10 with equal weight on intact and removed conditions per family. Report equally weighted language macro, clean coverage, clean correct losses, wrong quotes, conditional error, break-even removal fraction and all four paired cell effects. Sensitivity to hypothetical prevalence is descriptive only.",
+  "seed": 41229,
+  "draws": 10000,
+  "alpha": 0.05,
+  "uncertainty": "Resample whole families within language with replacement, preserving conditions and cells. Percentile intervals, Bonferroni over English, Kiswahili and macro differences and two intact E5 coverage estimates. Use simultaneous two-sided 95% bounds. Mark degenerate intervals inconclusive. Descriptive only, shared pools imply dependence.",
+  "screen": "INVALID for missing, duplicate, mismatched, leaking or unverifiable data. For this diagnostic only, require strictly positive lower gains for both languages and macro, and lower intact coverage at least 0.75 per language. Upper bounds failing any criterion mean FAIL. Otherwise HOLD for overlap, inadequate counts or unstable bounds. No all-abstain pass.",
+  "stopping": "One fixed challenge evaluation. An exact replay checks reproducibility and does not add observations. Retire these families for changes. Keep all previous thresholds and results intact. Record local timings separately. No live power, latency, human suitability or production clearance from a public stress test."
+}
