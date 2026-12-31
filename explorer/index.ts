@@ -22,6 +22,7 @@
     rounds:{n:number;p95_ms:number;p99_ms:number;requests_per_second:number}[];
   }
   interface Bench {
+    readerStudy:ReaderLab.Study;
     translation:Translation.Study;
     lab:Playground.Lab;
     confidence:Confidence.Study;
@@ -169,7 +170,8 @@
   Playground.mount(bench.lab);
   Confidence.mount(bench.confidence);
   Translation.mount(bench.translation);
-  const tabs=["translation","confidence-lab","lab","replay","results","field"];
+  ReaderLab.mount(bench.readerStudy);
+  const tabs=["reader","translation","confidence-lab","lab","replay","results","field"];
   for(const id of tabs){
     get(id+"-tab").addEventListener("click",()=>{
       for(const part of tabs){

@@ -20,6 +20,7 @@ INCLUDE = [
     ".github/workflows/controls.yml",
     "Makefile",
     "requirements-field.txt",
+    "requirements-repair.txt",
     "requirements-afriqa.txt",
     "requirements-research.txt",
     "tools/verify.py",
@@ -77,7 +78,7 @@ def execute(base, name, args, expected, marker, checks, seed):
     if name == "tests":
         match = re.search(r"Ran (\d+) tests?", output)
         check(
-            match and int(match.group(1)) >= 162 and "skipped=" not in output,
+            match and int(match.group(1)) >= 186 and "skipped=" not in output,
             "baseline tests missing or skipped",
         )
     checks.append(
@@ -218,6 +219,39 @@ raise RuntimeError("Missing translation observation accepted")"""
         checks,
         seed,
     )
+    for name, args, exit_code, message in (
+        ("reader recount", [], 0, "PASS · reader evidence verified"),
+        ("reader loss veto", ["--gate", "10"], 2, "BLOCK 6 losses across all 295"),
+        (
+            "reader hold",
+            ["--base", "sw", "--gate", "11"],
+            4,
+            "HOLD 0 losses across all 295",
+        ),
+    ):
+        execute(
+            base,
+            name,
+            ["-m", "research.repair", *args],
+            exit_code,
+            message,
+            checks,
+            seed,
+        )
+    tamper = """import json
+from research.repair import HISTORY,review,confirm
+study=json.loads(HISTORY.read_text())
+payload=review(study,"00","10","gain")
+payload["cohort"]["losses"]=0
+try:
+    confirm(study,payload)
+except ValueError as error:
+    print(error)
+    raise SystemExit(3)
+raise RuntimeError("Tampered losses accepted")"""
+    execute(
+        base, "hidden reader loss", ["-c", tamper], 3, "Changed review", checks, seed
+    )
     paired = ["examples/candidate.json", "examples/gain.json"]
     for flag, code in [([], 0), (["--fail-on-loss"], 2)]:
         execute(
@@ -337,15 +371,15 @@ def gate_records(frozen, direct, isolated):
         ),
         (
             "G3",
-            "AfriQA recount",
+            "reader recount",
             "missing translation",
             "Recompute translation contrasts and reject broken pairing",
             "Shared document pools limit inference",
         ),
         (
             "G4",
-            "case loss",
-            "reader replacement",
+            "reader loss veto",
+            "hidden reader loss",
             "Veto masked losses on exported cases and the paired machine reader",
             "Descriptive controls only",
         ),
@@ -380,6 +414,7 @@ def gate_records(frozen, direct, isolated):
                 "artifact_paths": [
                     "build/verification.json",
                     "evidence/afriqa.json",
+                    "evidence/reader-repair.json",
                     *["build/" + p for p in ARTIFACTS],
                 ],
                 "status": "PASS",

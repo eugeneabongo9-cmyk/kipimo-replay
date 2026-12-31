@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Kipimo · Bilingual review</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f2;color:#163133;font:16px/1.5 system-ui,sans-serif;margin:0}main{max-width:990px;margin:0 auto;padding:18px}small{color:#326254;font:600 12px monospace;letter-spacing:1px}h1{letter-spacing:-1px;font-size:28px;line-height:1.15;margin:10px 0}
+p{margin:8px 0 12px}section,article,details{background:#fff;padding:20px;border:1px solid #cddeda;border-radius:14px;margin:14px 0;overflow-wrap:anywhere}
+details{font-size:14px}summary{cursor:pointer;font-weight:650}
+h2{font-size:20px;margin:0 0 10px}#pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}article{margin:0;min-width:0}label{font-size:14px;display:block;font-weight:600;margin-top:16px}
+button,select{border-radius:8px;padding:10px 14px;font:inherit;background:#fff;color:inherit;border:1px solid #98b9b0;cursor:pointer}select{display:block;margin-top:5px;width:100%}button:disabled{cursor:default;opacity:.5}#save{background:#123c37;color:white}
+nav{display:flex;gap:10px;margin:18px 0;align-items:center;flex-wrap:wrap}strong{margin-right:auto}blockquote{background:#e8f3ef;padding:12px;margin:10px 0;white-space:pre-wrap}footer{color:#49615e;font-size:14px}progress{width:100%;accent-color:#006549}
+@media(max-width:630px){#pair{grid-template-columns:1fr}main{padding:12px}article,section{padding:14px}#save{width:100%}}
+</style>
+</head>
+<body><main>
+<small>KIPIMO &nbsp; / &nbsp; INDEPENDENT REVIEW</small>
+<h1>Kiswahili question review</h1>
+<p>Read the original question and passage first. Assess both English versions independently. Save your ratings before closing this file.</p>
+<details open><summary>Rating guide</summary>
+<p><b>Meaning</b> · Does the English question preserve the people, names, dates and intent? Choose changed for a significant omission or added restriction.</p>
+<p><b>Answer</b> · Does the quoted text answer the original Kiswahili question using this passage? A complete answer may include extra detail. Select partial for missing elements and unsupported for contradictions or unrelated answers. Use unclear when you cannot decide.</p>
+</details>
+<progress value="0" aria-label="Completed questions"></progress>
+<section id="prompt" tabindex="-1"><small id="counter"></small><h2 lang="sw" id="question"></h2><p id="source"></p></section>
+<div id="pair"></div>
+<nav><strong id="status" aria-live="polite"></strong><button id="prev">Previous</button><button id="next">Next</button><button id="save" disabled>Save ratings</button></nav>
+<footer>This file contains private research material. Your selections stay in this window. The ratings file contains codes only. Keep it with the study coordinator.</footer>
+</main>
+<script type="application/json" id="data">%%DATA%%</script>
+<script>
+"use strict";
+const get=id=>document.getElementById(id);
+const packet=JSON.parse(get("data").textContent);
+const votes=Object.fromEntries(packet.items.map(item=>[item.key,[{},{}]]));
+const size=packet.items.length;
+let current=0;
+function progress(){
+  const count=Object.values(votes).filter(pair=>pair.every(v=>Object.keys(packet.rubric).every(k=>v[k]))).length;
+  document.querySelector("progress").max=size;
+  document.querySelector("progress").value=count;
+  get("status").textContent=count+" of "+size+" complete";
+  get("save").disabled=count!==size;
+}
+function node(tag,text){
+  const part=document.createElement(tag);part.textContent=text;return part;
+}
+function show(){
+  const item=packet.items[current];
+  get("counter").textContent="QUESTION "+(current+1)+" / "+size;
+  get("question").textContent=item.sw;
+  get("source").textContent=item.source;
+  get("prev").disabled=current===0;get("next").disabled=current===size-1;
+  get("pair").replaceChildren();
+  item.choices.forEach(([translation,answer],side)=>{
+    const box=document.createElement("article");
+    box.append(node("small","VERSION "+(side+1)),node("p",translation),node("blockquote",answer));
+    for(const [dimension,values] of Object.entries(packet.rubric)){
+      const label=node("label",dimension==="meaning"?"Question meaning":"Answer support");
+      const select=document.createElement("select");
+      select.append(new Option("Choose a rating",""));
+      for(const v of values)select.append(new Option(v[0].toUpperCase()+v.slice(1),v));
+      select.value=votes[item.key][side][dimension]||"";
+      select.onchange=()=>{votes[item.key][side][dimension]=select.value;progress()};
+      label.append(select);box.append(label);
+    }
+    get("pair").append(box);
+  });
+  progress();
+}
+get("prev").onclick=()=>{current--;show();get("prompt").focus()};
+get("next").onclick=()=>{current++;show();get("prompt").focus()};
+get("save").onclick=()=>{
+  const {schema,slot,batch}=packet;
+  const url=URL.createObjectURL(new Blob([JSON.stringify({schema,slot,batch,votes},null,2)],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download="ratings-"+slot+".json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+show();
+</script></body></html>

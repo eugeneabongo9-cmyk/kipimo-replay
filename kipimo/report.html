@@ -225,13 +225,113 @@ td:first-child,th:first-child{text-align:left}
 @media(max-width:930px){.tr-board{grid-template-columns:1fr}.tr-cards{grid-template-columns:1fr 1fr}}
 @media(max-width:720px){.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 5px}.tabs button{padding:10px 2px}.tr-filters{display:grid;gap:7px;grid-template-columns:1fr 1fr}.tr-filters label{display:grid;gap:5px;min-width:0}.tr-filters .select{min-width:0;width:100%;padding:9px 6px;font-size:13px}#tr-reset{grid-column:1/-1;padding:4px 0}.tr-legend{gap:4px 10px}.tr-cards .caption{letter-spacing:0}.tr-cards div{padding:10px}.tr-cards b{font-size:14px}#tr-options button{grid-template-columns:98px minmax(20px,1fr) 28px;gap:7px;padding:10px 6px;font-size:13px}#tr-options b{font-size:15px}#translation .switch{width:100%}#translation .switch button{flex:1;padding:10px 2px;font-size:13px}#tr-info{order:3;width:100%}#tr-id{width:auto}#tr-case-nav{gap:4px}#tr-case-nav button{padding:4px 8px}.tr-main{font-size:37px}}
 @media(max-width:395px){.tr-filters{grid-template-columns:1fr}.tr-cards{gap:6px}.tr-stats span{font-size:12px}}
+.rd-hero p{max-width:735px}.rd-hero h1{font-size:clamp(31px,3.6vw,45px)}
+#rd-reset{color:var(--green);padding:8px 0;white-space:nowrap}
+.rd-board{grid-template-columns:1fr 1.1fr}
+.rd-base{display:flex;align-items:center;gap:12px;margin:16px 0 12px;font-size:14px;color:var(--sub)}
+.rd-base .select{color:var(--ink);padding:8px 10px;min-width:0}
+#rd-paths{display:grid;gap:5px}
+#rd-paths button{display:grid;align-items:center;grid-template-columns:130px 1fr 35px;gap:12px;border:1px solid transparent;padding:10px 9px;text-align:left}
+#rd-paths button[aria-pressed=true],#rd-paths button:hover{background:#ebf8f1;border-color:#79b7a2}
+#rd-paths b{text-align:right;font-size:18px;font-variant-numeric:tabular-nums}
+.rd-track{position:relative;height:12px;background:#e5eeeb;border-radius:3px}
+.rd-track i{display:block;height:100%;background:#10765f;border-radius:3px}
+.rd-track em{position:absolute;top:-4px;height:20px;border-left:2px solid #193839;box-shadow:-1px 0 #ffffffe0}
+.rd-results{color:#fff;background:#133638;border-color:#133638;--won:#84e7be;--lost:#ff9875;--kept:#a6c7fa;--miss:#527173}
+#rd-decision{background:#64372c;color:#ffdfcf}
+#rd-decision.neutral{background:#285355;color:#dcf6ee}
+#rd-pair{font-size:18px}
+.rd-count{display:flex;align-items:center;gap:15px;line-height:1.15;margin:12px 0 17px;font-size:45px;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
+.rd-count span{color:#c3d9d8}
+.rd-count #rd-net{font:600 14px var(--mono);letter-spacing:0;color:white;padding:5px 9px;background:#2a5050;border-radius:6px;margin-left:auto}
+#rd-units{display:grid;grid-template-columns:repeat(59,1fr);gap:3px}
+#rd-units i{height:7px;border-radius:1.5px}
+.rd-gain{--rd-color:var(--won)}.rd-loss{--rd-color:var(--lost)}.rd-kept{--rd-color:var(--kept)}.rd-miss{--rd-color:var(--miss)}
+#rd-units i,#rd-key button:before{background:var(--rd-color)}
+#rd-key{display:flex;flex-wrap:wrap;gap:6px 15px;margin:13px 0 15px}
+#rd-key button{padding:2px 0;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px}
+#rd-key button:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px}
+#rd-triage{color:#d6ede8;font-size:13px;font-weight:600;border-top:1px solid #416261;padding-top:13px;margin-bottom:6px}#rd-story{font-size:14px}
+#rd-bounds{font-size:13px;color:#c4dcda;margin-top:8px}
+#rd-export{background:#153839;color:white}
+#rd-filters,.rd-nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:16px 0}
+#rd-filters button{border:1px solid var(--line);font-size:13px;padding:8px 12px}
+#rd-filters button[aria-pressed=true]{color:white;background:#193b3d}
+#rd-filters button[data-kind=prior]{margin-left:auto;border-color:#75a695}
+.rd-nav{gap:12px}.rd-nav div{margin-left:auto}.rd-nav button{font-size:21px;padding:4px 10px}
+#rd-id{min-width:145px}
+#reader button:disabled{opacity:.45;cursor:default}
+#rd-case{font-size:14px}.rd-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 13px}
+.rd-cards div{border:1px solid transparent;background:#eff3f2;border-radius:9px;padding:12px 13px}
+.rd-cards div.hit{background:#e1f6ec;color:#055c47}
+.rd-cards div.chosen{border-color:#388575;box-shadow:inset 0 -2px #388575}
+.rd-cards b,.rd-cards span{display:block}.rd-cards span{font-size:12px;margin-bottom:6px}
+#rd-private{overflow-wrap:anywhere;font-size:14px}
+#rd-private blockquote{margin:10px 0;background:var(--paper);padding:14px;border-left:3px solid var(--green)}
+#rd-private p{margin-top:7px}
+.rd-dev{margin-top:18px}.rd-dev h2{margin:7px 0}
+#rd-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin:22px 0}
+.rd-dev h3{font-size:15px}
+.rd-metric{display:grid;grid-template-columns:48px 1fr 72px;gap:8px;align-items:center;margin-top:9px;font-size:13px}
+.rd-metric b{font-variant-numeric:tabular-nums;text-align:right}
+.rd-metric span{background:#e7eeeb;border-radius:3px}.rd-metric i{display:block;height:9px;background:#6b8888;border-radius:3px}.rd-metric:last-child i{background:var(--green)}
+.rd-dev details{font-size:14px;color:var(--sub);border-top:1px solid var(--line);padding-top:14px}
+.rd-dev summary{font-weight:600;color:var(--ink);cursor:pointer}.rd-dev details p{margin:9px 0}
+@media(max-width:980px){.rd-board{grid-template-columns:1fr}#rd-metrics{gap:16px}.rd-cards{grid-template-columns:repeat(3,1fr)}#rd-filters button[data-kind=prior]{margin-left:0}.tabs{gap:2px 13px}.tabs button{font-size:13px}}
+@media(max-width:790px){#rd-metrics{grid-template-columns:1fr}#rd-reset{align-self:flex-start;padding:0}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:0 5px}.tabs button{font-size:12px;padding:10px 0;line-height:1.25}.rd-hero{gap:10px}.rd-cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:530px){#rd-paths button{grid-template-columns:116px 1fr 29px;gap:7px;padding:9px 6px;font-size:13px}#rd-paths b{font-size:16px}#rd-units{grid-template-columns:repeat(30,1fr)}#rd-units i{height:6px}.rd-nav{gap:4px}#rd-id{width:auto;min-width:115px}#rd-index{order:3;width:100%;margin-top:5px}.rd-count{font-size:36px;gap:9px}.rd-count #rd-net{font-size:12px;padding:5px}.rd-base{display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:13px}.rd-base .select{font-size:13px;width:100%;padding:9px 4px}.rd-dev h2,.rd-set h2{font-size:18px}.rd-cards div{padding:9px}.rd-cards div:first-child{grid-column:1/-1;display:flex;gap:5px;align-items:center;justify-content:space-between}.rd-cards div:first-child span{margin:0}#rd-filters button{font-size:12px;padding:8px}.tabs button{overflow-wrap:anywhere}.tabs button:first-child{grid-column:span 2}}
 </style>
 </head>
 <body>
 <header><div class="wrap head"><div class="brand"><svg viewBox="0 0 32 32" class="mark" aria-hidden="true"><path d="M4 3h6v26H4zm9 11L23 3h8L20 14zm0 4h7l11 11h-8z" fill="#b4ecd2"/></svg>Kipimo <span>Replay</span></div><button class="primary" id="open">Build specification</button></div></header>
 <main class="wrap">
-<nav class="tabs" aria-label="Analysis view"><button id="translation-tab" aria-pressed="true">Translation study</button><button id="confidence-lab-tab" aria-pressed="false">Answer or abstain</button><button id="lab-tab" aria-pressed="false">Try a trip</button><button id="replay-tab" aria-pressed="false">Trace replay</button><button id="results-tab" aria-pressed="false">Model studies</button><button id="field-tab" aria-pressed="false">Field trials</button></nav>
-<section id="translation" aria-labelledby="tr-title">
+<nav class="tabs" aria-label="Analysis view"><button id="reader-tab" aria-pressed="true">Reader lab</button><button id="translation-tab" aria-pressed="false">Translation study</button><button id="confidence-lab-tab" aria-pressed="false">Answer or abstain</button><button id="lab-tab" aria-pressed="false">Try a trip</button><button id="replay-tab" aria-pressed="false">Trace replay</button><button id="results-tab" aria-pressed="false">Model studies</button><button id="field-tab" aria-pressed="false">Field trials</button></nav>
+<section id="reader" aria-labelledby="rd-title">
+<div class="hero rd-hero">
+<div><div class="eyebrow">AfriQA &nbsp; / &nbsp; Kiswahili to English &nbsp; / &nbsp; Reader comparison</div>
+<h1 id="rd-title">Which answers survived the switch?</h1>
+<p>Search stays in Kiswahili. Change the translator or give the reader both languages. Track gains and losses on 295 previously evaluated questions.</p></div>
+<button type="button" id="rd-reset">Reset comparison</button>
+</div>
+<div class="board rd-board">
+<article class="panel rd-set">
+<div class="row"><h2>Choose a reader input</h2><span class="caption">Correct / 295</span></div>
+<label class="rd-base">Compare with <select class="select" id="rd-base"><option value="00">OPUS</option><option value="10">NLLB</option><option value="01">OPUS + Kiswahili</option><option value="11">NLLB + Kiswahili</option><option value="sw">Kiswahili only</option></select></label>
+<div id="rd-paths" role="group" aria-label="Candidate reader input"></div>
+<p class="help">The marker shows the comparison score. A correct answer needs the designated passage and the exact English text.</p>
+</article>
+<article class="panel rd-results" aria-live="polite" aria-atomic="true">
+<div class="row"><h2 id="rd-pair"></h2><span class="badge" id="rd-decision"></span></div>
+<div class="rd-count"><span id="rd-before"></span><span aria-hidden="true">→</span><strong id="rd-after"></strong><span id="rd-net"></span></div>
+<div id="rd-units" aria-hidden="true"></div>
+<div id="rd-key" aria-label="Filter question review by outcome" role="group"></div>
+<p id="rd-triage"></p><p id="rd-story"></p><p id="rd-bounds"></p>
+</article>
+</div>
+<section class="panel rd-inspect" aria-labelledby="rd-review">
+<div class="row"><h2 id="rd-review">Review individual answers</h2><button id="rd-export">Export review JSON</button></div>
+<div id="rd-filters" role="group" aria-label="Case filter"></div>
+<div class="rd-nav">
+<select id="rd-id" class="select" aria-label="Question"></select>
+<span class="description" id="rd-index"></span>
+<div><button id="rd-prev" aria-label="Previous question">←</button><button id="rd-next" aria-label="Next question">→</button></div>
+</div>
+<div id="rd-case" aria-live="polite"></div>
+<div id="rd-private"></div>
+</section>
+<section class="panel rd-dev" aria-labelledby="rd-dev-title">
+<div class="eyebrow">Separate development set &nbsp; / &nbsp; 391 questions</div>
+<h2 id="rd-dev-title">How closely did each translation match the human wording?</h2>
+<p class="description">These questions have human translations. We use them to check wording separately from answer extraction.</p>
+<div id="rd-metrics"></div>
+<details><summary>How to read these checks</summary>
+<p>We excluded 26 of 417 questions that overlapped earlier work or one another. The screen looks for similar word sets, so paraphrases can still slip through.</p>
+<p>chrF++ scores character and word overlap on a scale of 0 to 100. We also tracked digits and noninitial capitalized words shared with the English reference, and the first English question word. These checks can miss changes in meaning and penalize valid paraphrases.</p>
+<p id="rd-method"></p></details>
+</section>
+<p class="foot">Ogundepo et al. · AfriQA &nbsp; / &nbsp; E5 search · XLM-R reader &nbsp; / &nbsp; Research only. No live approval. This report works offline.</p>
+</section>
+<section id="translation" aria-labelledby="tr-title" hidden>
 <div class="hero">
 <div><div class="eyebrow">AfriQA &nbsp; / &nbsp; Kiswahili questions · English sources</div>
 <h1 id="tr-title">Where does translation help?</h1>

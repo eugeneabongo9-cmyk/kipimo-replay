@@ -125,6 +125,95 @@ def check_translation(page, get, text, width_check, local):
     get("confidence-lab-tab").click()
 
 
+def check_reader(page, get, text, width_check, local):
+    from research import repair
+
+    src = json.loads(repair.HISTORY.read_text())
+    require(get("reader").is_visible() and text("rd-after") == "103", "Reader default")
+    require(get("rd-units").locator("i").count() == 295, "Map denominator")
+    require("67.25" in text("rd-metrics"), "Development comparison")
+    width_check()
+    get("rd-next").focus()
+    page.keyboard.press("Enter")
+    require(get("rd-id").input_value() == "51", "Next regression")
+    get("rd-prev").click()
+    require(get("rd-id").input_value() == "16", "First regression")
+    get("rd-id").select_option("154")
+    require("Longer span" in text("rd-case"), "Span diagnosis")
+    if local:
+        require(
+            "1984" in get("rd-private").locator("mark").text_content(),
+            "Private highlight",
+        )
+    else:
+        require(
+            not page.evaluate(
+                "'local' in JSON.parse(document.getElementById('benchdata').textContent).readerStudy"
+            ),
+            "Raw reader data exposed",
+        )
+    get("rd-key").locator(".rd-gain").click()
+    with page.expect_download() as export:
+        get("rd-export").click()
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "review.json"
+        export.value.save_as(path)
+        packet = json.loads(path.read_text())
+        require(
+            len(packet["cases"]) == 69 and repair.confirm(src, packet)["losses"] == 6,
+            "Masked regression in review",
+        )
+    get("rd-filters").locator('[data-kind="prior"]').click()
+    get("rd-id").select_option("275")
+    get("rd-path-11").click()
+    require(
+        get("rd-id").input_value() == "275"
+        and "Recovered by NLLB + Kiswahili." in text("rd-case"),
+        "Prior loss not tracked",
+    )
+    if local:
+        require(
+            get("rd-private").locator("mark").text_content().strip() == "1975",
+            "Wrong local answer",
+        )
+    get("rd-filters").locator('[data-kind="loss"]').click()
+    for base in ("00", "10", "01", "11", "sw"):
+        get("rd-base").select_option(base)
+        for target in repair.CELLS:
+            get("rd-path-" + target).click()
+            ref = repair.review(src, base, target, "loss")
+            totals = ref["cohort"]
+            require(
+                (int(text("rd-before")), int(text("rd-after")))
+                == (totals["before"], totals["after"]),
+                "Wrong reader scores",
+            )
+            require(
+                get("rd-decision").text_content()
+                == ("Control" if target == base else totals["decision"]),
+                "Wrong comparison decision",
+            )
+            require(
+                get("rd-id").is_disabled() == (not totals["losses"]),
+                "Wrong empty state",
+            )
+            require(
+                get("rd-id")
+                .locator("option")
+                .evaluate_all("(os)=>os.map(o=>Number(o.value))")
+                == [r["id"] for r in ref["cases"]],
+                "Loss list mismatch",
+            )
+            width_check()
+    get("rd-reset").click()
+    require(
+        get("rd-id").input_value() == "16"
+        and get("rd-decision").text_content() == "BLOCK",
+        "Bad reader reset",
+    )
+    get("translation-tab").click()
+
+
 def inspect(page, width, report):
     problems = []
     page.on("pageerror", lambda error: problems.append(str(error)))
@@ -150,6 +239,7 @@ def inspect(page, width, report):
             "Viewport overflow",
         )
 
+    check_reader(page, get, text, width_check, report.name == "reader-local.html")
     check_translation(page, get, text, width_check, report.name == "private.html")
     require(get("confidence-lab").is_visible(), "Missing report")
     width_check()
@@ -282,9 +372,66 @@ def inspect(page, width, report):
         width,
         "px",
         total,
-        "threshold settings, 32 translation views, navigation, exports and keyboard",
+        "threshold settings, 20 reader pairs, 32 translation views, navigation, exports and keyboard",
         flush=True,
     )
+
+
+def check_ballot(browser):
+    """Exercise form submission on synthetic data only. No real research votes."""
+    from research.reader_review import packet, parse, reconcile, render
+
+    cases = {
+        i: [
+            "Kituo gani?",
+            "One. <b>test</b> </script>",
+            [["Which?", "One"], ["What?", "Two"]],
+        ]
+        for i in range(4)
+    }
+    with tempfile.TemporaryDirectory() as d:
+        votes = []
+        for slot, w in [("A", 320), ("B", 1080)]:
+            payload, key = packet(cases, "e" * 32, slot)
+            path = Path(d) / "form.html"
+            path.write_text(render(payload), encoding="utf8")
+            pg = browser.new_page(viewport={"width": w, "height": 900}, offline=True)
+            pg.goto(path.as_uri())
+            require(
+                pg.evaluate("document.documentElement.scrollWidth") <= w, "Form width"
+            )
+            require(pg.locator("#save").is_disabled(), "Incomplete ballot")
+            require(pg.locator("#source b").count() == 0, "Markup injection")
+            for i in range(len(cases)):
+                for box in pg.locator("article").all():
+                    score = (
+                        "supported"
+                        if box.locator("blockquote").text_content() == "One"
+                        else "partial"
+                    )
+                    box.locator("select").first.select_option("preserved")
+                    box.locator("select").last.select_option(score)
+                if i + 1 < len(cases):
+                    pg.locator("#next").click()
+            pg.locator("#prev").click()
+            require(
+                pg.locator("select").first.input_value() == "preserved",
+                "Selection lost",
+            )
+            pg.locator("#next").click()
+            with pg.expect_download() as dl:
+                pg.locator("#save").click()
+            dest = Path(d) / ("ratings-" + slot + ".json")
+            dl.value.save_as(dest)
+            require("Kituo" not in dest.read_text(), "Raw text in ratings")
+            votes.append(parse(json.loads(dest.read_bytes()), payload, key))
+            pg.close()
+        require(
+            not reconcile(*votes)["needs_review"]
+            and all(votes[0][i, "opus"]["answer"] == "supported" for i in cases),
+            "Ratings misaligned",
+        )
+        print("PASS · simulated forms with swapped order, 320 and 1080 px")
 
 
 def main():
@@ -299,6 +446,7 @@ def main():
             executable_path=str(args.chromium.resolve()) if args.chromium else None
         )
         try:
+            check_ballot(browser)
             for width in (1280, 960, 768, 390, 320):
                 page = browser.new_page(
                     viewport={"width": width, "height": 900}, offline=True

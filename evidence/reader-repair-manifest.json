@@ -1,0 +1,16 @@
+{
+  "evidence/afriqa-manifest.json": "909675bdf9792c80c853cb38ef177ad198273f8bcd3f82e5c1b15e0d4b3ac2b0",
+  "evidence/reader-repair.json": "22f448299f674d5c050bd89949686ba29b549b315be62a3a7605a8c32d589a63",
+  "requirements-field.txt": "6740c03a98b1989490e3e01d04024c67cf475b5e4e11d475ef79813938ac1ef6",
+  "requirements-repair.txt": "222af12ac01f4c2e2bc5f6a67b77126cd5b1fa42e71a65d1323cc214a47ac3c2",
+  "research/afriqa.py": "9287ace6ee5453b6e9c8f9446e7a7fbe210c952719683483308c64454ab8a48c",
+  "research/pilot.py": "3aa597ab580fc62515de0e540ea7ceceeb87eacfb9f41faef022e57d26ee1ea2",
+  "research/pilot_protocol.json": "70b0b58b3ed3d65ee75423651ae41904bf05cf3a0abdee689120edbb25ffc8ad",
+  "research/repair.py": "f4eb8f03cbfa11d634a735bd5ab46c8a0c00fafc9710b22b7dfd5d1a3cfc836d",
+  "research/repair.sql": "eea5ea475d49de8840c851e41266c5af9faf55aa885fa386e55e0ab9eed0b7f9",
+  "research/repair_assets.json": "0231acd686b23377a666f163aee77f101c1c35fca8adecda477176325e77e828",
+  "research/repair_audit.py": "95109cdb2deb5362a091ffbebda56e8d92482f146f4fdf46da8aca20b6acb890",
+  "research/repair_protocol.json": "bfdf246dbe9d2971c47c9daea417030ff8b1e5de091d09151dd36b23f63c33f2",
+  "research/repair_run.py": "e868d1044d61cd4c26fa703dddff6e866a91705904b8019c76fc693f8f8a0061",
+  "research/selective_protocol.json": "e0b7a122652614cc01915a43b1473488e65cb8d037e3cd0f0b2f89afde8ef851"
+}
