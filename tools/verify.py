@@ -20,12 +20,15 @@ INCLUDE = [
     ".github/workflows/controls.yml",
     "Makefile",
     "requirements-field.txt",
+    "requirements-repair.txt",
+    "requirements-afriqa.txt",
     "requirements-research.txt",
     "tools/verify.py",
     "tools/check_report.py",
     "tools/parity.py",
     "examples/candidate.json",
     "examples/gain.json",
+    "examples/signals.json",
     "examples/repair.json",
     "package.json",
     "package-lock.json",
@@ -76,7 +79,7 @@ def execute(base, name, args, expected, marker, checks, seed):
     if name == "tests":
         match = re.search(r"Ran (\d+) tests?", output)
         check(
-            match and int(match.group(1)) >= 143 and "skipped=" not in output,
+            match and int(match.group(1)) >= 207 and "skipped=" not in output,
             "baseline tests missing or skipped",
         )
     checks.append(
@@ -179,6 +182,143 @@ def exercise(base, seed):
         checks,
         seed,
     )
+    execute(
+        base,
+        "AfriQA recount",
+        ["-m", "research.afriqa"],
+        0,
+        "PASS · AfriQA paired evidence verified",
+        checks,
+        seed,
+    )
+    execute(
+        base,
+        "reader replacement",
+        ["-m", "research.afriqa", "--gate", "01"],
+        2,
+        "e5 01 BLOCK 4 losses",
+        checks,
+        seed,
+    )
+    # Challenge pairing directly, even if the manifest were recomputed.
+    translation_fault = """import json
+from research.afriqa import HISTORY, validate
+rows=json.loads(HISTORY.read_text())["rows"]
+rows[0]["e5"]=rows[0]["e5"][:-1]
+try:
+    validate(rows)
+except ValueError as error:
+    print(error)
+    raise SystemExit(3)
+raise RuntimeError("Missing translation observation accepted")"""
+    execute(
+        base,
+        "missing translation",
+        ["-c", translation_fault],
+        3,
+        "Malformed cell code",
+        checks,
+        seed,
+    )
+    for name, args, exit_code, message in (
+        ("reader recount", [], 0, "PASS · reader evidence verified"),
+        ("reader loss veto", ["--gate", "10"], 2, "BLOCK 6 losses across all 295"),
+        (
+            "reader hold",
+            ["--base", "sw", "--gate", "11"],
+            4,
+            "HOLD 0 losses across all 295",
+        ),
+    ):
+        execute(
+            base,
+            name,
+            ["-m", "research.repair", *args],
+            exit_code,
+            message,
+            checks,
+            seed,
+        )
+    tamper = """import json
+from research.repair import HISTORY,review,confirm
+study=json.loads(HISTORY.read_text())
+payload=review(study,"00","10","gain")
+payload["cohort"]["losses"]=0
+try:
+    confirm(study,payload)
+except ValueError as error:
+    print(error)
+    raise SystemExit(3)
+raise RuntimeError("Tampered losses accepted")"""
+    execute(
+        base, "hidden reader loss", ["-c", tamper], 3, "Changed review", checks, seed
+    )
+    for name, args, expected, marker in (
+        ("priority SQL", [], 0, "PASS · both queues and all budgets agree with SQL"),
+        (
+            "rank blind inputs",
+            ["--rank", "examples/signals.json"],
+            0,
+            "[101, 104, 103]",
+        ),
+        (
+            "retrieval loss veto",
+            ["--gate", "search"],
+            2,
+            "BLOCK 13 losses in 1000 cases",
+        ),
+        (
+            "translation loss veto",
+            ["--gate", "reader"],
+            2,
+            "BLOCK 6 losses in 295 cases",
+        ),
+    ):
+        execute(
+            base,
+            name,
+            ["-m", "research.priority", *args],
+            expected,
+            marker,
+            checks,
+            seed,
+        )
+    # Construct a genuine review with zero losses in its prefix, then reverse the IDs.
+    # Neither a selective view nor its altered copy can clear the release gate.
+    prefix = """import json
+from pathlib import Path
+from research.priority import SNAPSHOT,packet
+study=json.loads(SNAPSHOT.read_text())
+review=packet(study,"search","new",27)
+rows=study["cohorts"]["search"]["rows"]
+if any(rows[i]["result"]=="YD" for i in review["ids"]):
+    raise ValueError("Negative control unexpectedly includes a loss")
+Path("build/no-loss-prefix.json").write_text(json.dumps(review))
+review["ids"].reverse()
+Path("build/reordered.json").write_text(json.dumps(review))
+print("27 queued changes, zero losses in view")"""
+    execute(
+        base,
+        "zero visible losses",
+        ["-c", prefix],
+        0,
+        "27 queued changes, zero losses in view",
+        checks,
+        seed,
+    )
+    for filename, exit_code, marker in (
+        ("no-loss-prefix", 2, "Verified 27 queued IDs · BLOCK 13 losses"),
+        ("reordered", 3, "INVALID Changed review order"),
+    ):
+        execute(
+            base,
+            filename,
+            ["-m", "research.priority", "--review", f"build/{filename}.json"],
+            exit_code,
+            marker,
+            checks,
+            seed,
+        )
     paired = ["examples/candidate.json", "examples/gain.json"]
     for flag, code in [([], 0), (["--fail-on-loss"], 2)]:
         execute(
@@ -298,16 +438,16 @@ def gate_records(frozen, direct, isolated):
         ),
         (
             "G3",
-            "confidence study",
-            "missing cell",
-            "Recompute paired bounds and reject broken pairing",
+            "reader recount",
+            "missing translation",
+            "Recompute translation contrasts and reject broken pairing",
             "Shared document pools limit inference",
         ),
         (
             "G4",
-            "net loss",
-            "case loss",
-            "Distinguish net gains from individual regressions",
+            "no-loss-prefix",
+            "reordered",
+            "Enforce the full-cohort veto and reject reordered queue IDs",
             "Descriptive controls only",
         ),
         (
@@ -320,8 +460,8 @@ def gate_records(frozen, direct, isolated):
         (
             "G6",
             "demo",
-            "confidence study",
-            "Build and independently recount the embedded study",
+            "priority SQL",
+            "Build and independently recount all embedded review orders",
             "Browser and hosted CI are separate checks",
         ),
     ]
@@ -340,6 +480,11 @@ def gate_records(frozen, direct, isolated):
                 "exit_codes": [c["actual"] for c in checks],
                 "artifact_paths": [
                     "build/verification.json",
+                    "evidence/afriqa.json",
+                    "evidence/reader-repair.json",
+                    "evidence/priority.json",
+                    "build/no-loss-prefix.json",
+                    "build/reordered.json",
                     *["build/" + p for p in ARTIFACTS],
                 ],
                 "status": "PASS",

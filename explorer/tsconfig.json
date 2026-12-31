@@ -7,5 +7,5 @@
     "noEmitOnError": true,
     "outFile": "index.js"
   },
-  "files": ["service.ts","lab.ts","confidence.ts","index.ts"]
+  "files": ["service.ts","lab.ts","confidence.ts","translation.ts","reader.ts","priority.ts","index.ts"]
 }

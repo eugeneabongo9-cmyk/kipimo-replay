@@ -50,3 +50,24 @@ confidence:
 	cmp build/selective/selective.json evidence/selective.json
 	cmp build/selective/pilot.json evidence/pilot.json
 	$(PYTHON) -m research.pilot
+
+.PHONY: afriqa
+afriqa:
+	$(PYTHON) -m research.afriqa_run predict
+	$(PYTHON) -m research.afriqa_run audit
+	cmp build/afriqa/afriqa.json evidence/afriqa.json
+	$(PYTHON) -m research.afriqa_run local
+
+.PHONY: reader-study
+reader-study:
+	$(PYTHON) -m research.repair_run predict
+	$(PYTHON) -m research.repair_run local
+	cmp build/repair-study/reader-repair.json evidence/reader-repair.json
+	$(PYTHON) -m research.repair
+
+.PHONY: priority-study
+priority-study:
+	$(PYTHON) -m research.priority_run predict
+	$(PYTHON) -m research.priority_run local
+	cmp build/priority/priority.json evidence/priority.json
+	$(PYTHON) -m research.priority

@@ -4,6 +4,10 @@
 
 The distinguishing work is explaining why a proposed AI release should be stopped, finding the smallest useful fix and making that conclusion independently reproducible. A hiring reviewer can challenge the data, change the experiment or rerun the audit.
 
+## Follow-up · 31 December 2026
+
+The [review priority study](priority.md#how-the-literature-informed-the-implementation) connects regression measurement, test prioritization and selective answering. We fixed the queue before joining English references. The strongest original answers tied the more complex margin-drop rule at the primary budget. The [reader study](reader.md) separately checks translation wording, answer equivalence and the cost of changing the baseline.
+
 ## Follow-up · 29 December 2026
 
 The [source-removal study](confidence.md) applies research on regressions and selective answering to two failure modes. A stronger overall model can lose individual correct answers, and a model may keep quoting after its source disappears. The report compares a keyword baseline with semantic retrieval, measures retained correct answers, and exposes the assumed share of missing sources. Both public-data experiments remain on hold for release.

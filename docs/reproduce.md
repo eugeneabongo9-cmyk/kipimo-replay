@@ -2,7 +2,9 @@
 
 ## Offline path
 
-From the repository root on Python 3.10+ with SQLite, run `python3 tools/verify.py`. This executes two passes in separate directories on the same interpreter. Open `build/replay.html` locally. **Answer or abstain** opens with the pilot results. Run `python3 -m research.pilot` for the independent offline checks. Follow the [optional CPU inference recipe](confidence.md#independent-checks-and-reproduction) to regenerate both studies. Try a trip runs locally in the browser. [Rebuild the service-day and training results](service-day.md). Trace replay uses newly executed control traces. Model studies and Field trials display verified snapshots. [Rebuild the external QA and transit studies](field-trials.md#reproduction).
+From the repository root on Python 3.10+ with SQLite, run `python3 tools/verify.py`. This executes two passes in separate directories on the same interpreter. Open `build/replay.html` locally. **Review queue** opens on the English search comparison. Run `python3 -m research.priority` for both research cohorts and `python3 -m research.priority --review build/no-loss-prefix.json` to test the full-cohort veto. See the [review procedure](priority.md#reproduce-the-checks). For **Reader lab** use `python3 -m research.repair` or the [raw CPU setup](reader.md#rebuild-from-the-models).
+
+**Translation study** retains the earlier reader-only comparison. Run `python3 -m research.afriqa` to check the compact study and `python3 -m research.afriqa_review FILE.json` for an exported review. See the [CPU procedure](afriqa.md#optional-cpu-run-with-highlighted-sources) for model execution and source highlighting. Select **Answer or abstain** for the earlier pilot results. Run `python3 -m research.pilot` for the independent offline checks. Follow the [optional CPU inference recipe](confidence.md#independent-checks-and-reproduction) to regenerate both studies. Try a trip runs locally in the browser. [Rebuild the service-day and training results](service-day.md). Trace replay uses newly executed control traces. Model studies and Field trials display verified snapshots. [Rebuild the external QA and transit studies](field-trials.md#reproduction).
 
 **Try your own case.** Choose **Export case JSON** on the trace tab. The command below also works with the [included example](../examples/candidate.json).
 
@@ -35,6 +37,8 @@ The first asset command prints sizes. The second downloads about 342 MB of revis
 
 | Command | Input and result |
 | --- | --- |
+| `make reader-study PYTHON=python` | Rebuild the translator comparisons and local reader report after the v6 fetch |
+| `make priority-study PYTHON=python` | Recreate the frozen queues, score both studies and show both sources after the reader study |
 | `python -m research.token_ablation` | Rebuild matched route-token outcomes without weights |
 | `python -m research.ranking` | E5 and synthetic schedules → training pairs, weights and four ranker evaluations |
 | `python -m research.study` | Saved ranker → family bootstrap, calibration and agent traces |
@@ -52,4 +56,4 @@ After independent audit, `python -m tools.snapshot` refreshes the published summ
 
 ## Safety and limits
 
-The downloader uses a fixed manifest and refuses oversized or mismatched assets. Keep local model caches trusted. The explorer renders text through DOM text nodes, uses a local content security policy and exports only the selected case. Keep private inputs out of example commits. The native backend accepts buffers created by the Python index in the same process. The bounded batch runner cancels work not yet started and lets active calls finish. The revision agent enforces action and word budgets and allows one retry of the initial search. Its timeout tests simulate failure. A network deployment would need real request deadlines and authenticated service boundaries.
+The downloader uses a fixed manifest and refuses oversized or mismatched assets. Keep local model caches trusted. The explorer renders text through DOM text nodes, uses a local content security policy and exports the selected trace or a filtered AfriQA review with cohort totals. Never publish the local study HTML containing raw text. Keep private inputs out of example commits. The native backend accepts buffers created by the Python index in the same process. The bounded batch runner cancels work not yet started and lets active calls finish. The revision agent enforces action and word budgets and allows one retry of the initial search. Its timeout tests simulate failure. A network deployment would need real request deadlines and authenticated service boundaries.

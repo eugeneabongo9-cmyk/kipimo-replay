@@ -6,12 +6,321 @@ import tempfile
 from pathlib import Path
 
 from kipimo.compare import compare
+from research.afriqa_review import confirm
 from research.assets import ROOT
 
 
 def require(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+def check_translation(page, get, text, width_check, local):
+    sample = json.loads((ROOT / "evidence/afriqa.json").read_text())
+    require(get("translation").is_visible(), "Missing translation study")
+    require(
+        text("tr-answer") == "40" and text("tr-loss") == "4",
+        "Wrong translation comparison",
+    )
+    width_check()
+    get("tr-next").focus()
+    page.keyboard.press("Enter")
+    require(get("tr-id").input_value() == "82", "Keyboard review")
+    get("tr-prev").click()
+    require(get("tr-id").input_value() == "9", "Review order")
+    if local:
+        require(get("tr-private").locator("mark").count() == 1, "Missing local span")
+        expected = json.loads((ROOT / "build/afriqa/events.json").read_text())
+        row = next(item for item in expected if item["id"] == 9)
+        src = row["ranked"]["e5"][0]
+        _, _, a, b = next(x for x in row["spans"] if x[:2] == [1, src])
+        from research.afriqa_run import inputs
+        from research.field_qa import digest
+
+        body = next(r["context"] for r in inputs() if digest(r["context"]) == src)
+        require(
+            get("tr-private").locator("mark").text_content() == body[a:b],
+            "Wrong highlighted text",
+        )
+    else:
+        require(
+            not text("tr-private")
+            and not page.evaluate(
+                "'local' in JSON.parse(document.getElementById('benchdata').textContent).translation"
+            ),
+            "Raw data in public report",
+        )
+    with page.expect_download() as download:
+        get("tr-export").click()
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "review.json"
+        download.value.save_as(path)
+        review = json.loads(path.read_text())
+        require(
+            review["events_sha256"] == sample["events_sha256"]
+            and review["production"] == "HOLD"
+            and review["comparison"] == "Block"
+            and review["filter"] == "loss"
+            and [r["id"] for r in review["selected_cases"]] == [9, 82, 137, 275],
+            "Wrong review export",
+        )
+        require(
+            all(
+                set(r) == {"id", "family", "reference", "change", "results"}
+                for r in review["selected_cases"]
+            ),
+            "Unexpected raw fields",
+        )
+    require(confirm(sample, review) == ("BLOCK", 4), "Incorrect exported gate")
+    for method in ("e5", "bm25"):
+        get("tr-" + method).click()
+        for mode, positions in [("mt", [0, 1, 2, 3]), ("human", [0, 4, 5, 6])]:
+            get("tr-arm").select_option(mode)
+            for cohort in ("all", "extractable"):
+                get("tr-scope").select_option(cohort)
+                rows = [
+                    r[method]
+                    for r in sample["rows"]
+                    if cohort == "all" or r["label"] != "absent"
+                ]
+                for pos, cell in zip(positions, ("00", "10", "01", "11"), strict=True):
+                    get("tr-path-" + cell).click()
+                    counts = [
+                        sum(r[pos] == "Y" for r in rows),
+                        sum(r[0] != "Y" and r[pos] == "Y" for r in rows),
+                        sum(r[0] == "Y" and r[pos] != "Y" for r in rows),
+                    ]
+                    require(
+                        [int(text("tr-" + k)) for k in ("answer", "gain", "loss")]
+                        == counts,
+                        "Translation browser count differs from compact rows",
+                    )
+                    require(
+                        get("tr-denom").text_content() == f"{len(rows)} questions",
+                        "Wrong translation denominator",
+                    )
+                    require(
+                        get("tr-verdict").text_content()
+                        == (
+                            "Control"
+                            if cell == "00"
+                            else "Reference"
+                            if mode == "human"
+                            else "Block"
+                        ),
+                        "Reference used as deployment evidence",
+                    )
+                    width_check()
+    get("tr-path-00").click()
+    get("tr-groups").locator("button").first.click()
+    require(
+        get("tr-id").is_disabled() and "no cases" in text("tr-details"),
+        "Empty case state",
+    )
+    get("tr-reset").click()
+    require(get("tr-id").input_value() == "9", "Reset translation study")
+    get("tr-path-11").click()
+    get("tr-id").select_option("69")
+    require("Restoring Kiswahili search" in text("tr-details"), "Wrong repair")
+    get("confidence-lab-tab").click()
+
+
+def check_priority(page, get, text, width_check, local):
+    from research import priority
+
+    src = json.loads(priority.SNAPSHOT.read_text())
+    require(
+        get("priority").is_visible() and text("pq-used") == "27",
+        "Missing default queue",
+    )
+    require(get("pq-graph").locator("svg").count() == 1, "Missing plot")
+    require(
+        "1.34" in text("pq-description") and "4 of 13" in text("pq-description"),
+        "Random mean or losses",
+    )
+    require(
+        page.evaluate(
+            "'local' in JSON.parse(document.getElementById('benchdata').textContent).priority"
+        )
+        == local,
+        "Wrong privacy boundary",
+    )
+    if local:
+        require(
+            get("pq-local").locator("mark").count() == 2, "Missing private span pair"
+        )
+    else:
+        require(not text("pq-local"), "Public case text")
+    get("pq-loss-list").locator("button").last.click()
+    require(
+        get("pq-case").input_value() == "445" and "#204" in text("pq-ranking"),
+        "Wrong final English loss",
+    )
+    get("pq-ranking").locator("button").nth(1).click()
+    require(
+        get("pq-case").input_value() == "445"
+        and get("pq-case").evaluate("s=>s.selectedIndex") == 59,
+        "Lost case on rerank",
+    )
+    get("pq-count").focus()
+    page.keyboard.press("Home")
+    require(get("pq-export").is_disabled() and text("pq-used") == "0", "Empty queue")
+    page.keyboard.press("End")
+    require(
+        text("pq-used") == "261" and "Every known loss" in text("pq-outcome"),
+        "Full review",
+    )
+    for name, part in src["cohorts"].items():
+        get("pq-" + name).click()
+        summary = part["summary"]
+        for pct, expected in summary["budgets"].items():
+            get("pq-budgets").locator('[data-share="' + pct + '"]').click()
+            require(int(text("pq-used")) == expected["review"], "Wrong budget rounding")
+            for mode in priority.MODES:
+                get("pq-" + mode).click()
+                captured = expected[mode]["found"]
+                require(
+                    get("pq-" + mode).locator("b").inner_text()
+                    == f"{captured} / {summary['losses']}",
+                    "Mismatch in plotted captures",
+                )
+                require(
+                    get("pq-loss-list").locator("button.in").count() == captured,
+                    "Bad case flags",
+                )
+                require(
+                    get("pq-" + mode).get_attribute("aria-pressed") == "true",
+                    "Wrong selected ranker",
+                )
+                require(
+                    get("pq-case")
+                    .locator("option")
+                    .evaluate_all("(os)=>os.map(o=>Number(o.value))")
+                    == priority.packet(src, name, mode, summary["changed"])["ids"],
+                    "Browser order differs",
+                )
+                width_check()
+        get("pq-reset").click()
+        get("pq-loss-list").locator("button").last.click()
+        require("LOST · OUTSIDE BUDGET" == text("pq-status"), "Missed case not flagged")
+        get("pq-prev").click()
+        get("pq-next").click()
+        with page.expect_download() as dl:
+            get("pq-export").click()
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "queue.json"
+            dl.value.save_as(path)
+            request = json.loads(path.read_text())
+            require(
+                priority.confirm(src, request) == summary,
+                "Invalid queue or outcome leak",
+            )
+            require(
+                request["budget"] == summary["budgets"]["10"]["review"],
+                "Bad export budget",
+            )
+        if name == "reader":
+            get("pq-loss-list").locator("button").first.click()
+            get("pq-open-reader").click()
+            require(
+                get("rd-id").input_value() == "173" and "Lost" in text("rd-filters"),
+                "AfriQA file ID mapping",
+            )
+            get("priority-tab").click()
+        page.locator(".pq-method summary").click()
+        width_check()
+        page.locator(".pq-method summary").click()
+    get("reader-tab").click()
+    get("rd-reset").click()
+
+
+def check_reader(page, get, text, width_check, local):
+    from research import repair
+
+    src = json.loads(repair.HISTORY.read_text())
+    require(get("reader").is_visible() and text("rd-after") == "103", "Reader default")
+    require(get("rd-units").locator("i").count() == 295, "Map denominator")
+    require("67.25" in text("rd-metrics"), "Development comparison")
+    width_check()
+    get("rd-next").focus()
+    page.keyboard.press("Enter")
+    require(get("rd-id").input_value() == "51", "Next regression")
+    get("rd-prev").click()
+    require(get("rd-id").input_value() == "16", "First regression")
+    get("rd-id").select_option("154")
+    require("Longer span" in text("rd-case"), "Span diagnosis")
+    if local:
+        require(
+            "1984" in get("rd-private").locator("mark").text_content(),
+            "Private highlight",
+        )
+    else:
+        require(
+            not page.evaluate(
+                "'local' in JSON.parse(document.getElementById('benchdata').textContent).readerStudy"
+            ),
+            "Raw reader data exposed",
+        )
+    get("rd-key").locator(".rd-gain").click()
+    with page.expect_download() as export:
+        get("rd-export").click()
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "review.json"
+        export.value.save_as(path)
+        packet = json.loads(path.read_text())
+        require(
+            len(packet["cases"]) == 69 and repair.confirm(src, packet)["losses"] == 6,
+            "Masked regression in review",
+        )
+    get("rd-filters").locator('[data-kind="prior"]').click()
+    get("rd-id").select_option("275")
+    get("rd-path-11").click()
+    require(
+        get("rd-id").input_value() == "275"
+        and "Recovered by NLLB + Kiswahili." in text("rd-case"),
+        "Prior loss not tracked",
+    )
+    if local:
+        require(
+            get("rd-private").locator("mark").text_content().strip() == "1975",
+            "Wrong local answer",
+        )
+    get("rd-filters").locator('[data-kind="loss"]').click()
+    for base in ("00", "10", "01", "11", "sw"):
+        get("rd-base").select_option(base)
+        for target in repair.CELLS:
+            get("rd-path-" + target).click()
+            ref = repair.review(src, base, target, "loss")
+            totals = ref["cohort"]
+            require(
+                (int(text("rd-before")), int(text("rd-after")))
+                == (totals["before"], totals["after"]),
+                "Wrong reader scores",
+            )
+            require(
+                get("rd-decision").text_content()
+                == ("Control" if target == base else totals["decision"]),
+                "Wrong comparison decision",
+            )
+            require(
+                get("rd-id").is_disabled() == (not totals["losses"]),
+                "Wrong empty state",
+            )
+            require(
+                get("rd-id")
+                .locator("option")
+                .evaluate_all("(os)=>os.map(o=>Number(o.value))")
+                == [r["id"] for r in ref["cases"]],
+                "Loss list mismatch",
+            )
+            width_check()
+    get("rd-reset").click()
+    require(
+        get("rd-id").input_value() == "16"
+        and get("rd-decision").text_content() == "BLOCK",
+        "Bad reader reset",
+    )
+    get("translation-tab").click()
 
 
 def inspect(page, width, report):
@@ -39,6 +348,9 @@ def inspect(page, width, report):
             "Viewport overflow",
         )
 
+    check_priority(page, get, text, width_check, report.name == "local.html")
+    check_reader(page, get, text, width_check, report.name == "reader-local.html")
+    check_translation(page, get, text, width_check, report.name == "private.html")
     require(get("confidence-lab").is_visible(), "Missing report")
     width_check()
     require(text("method-delta") == "16.0 fewer", "Default search difference")
@@ -170,9 +482,66 @@ def inspect(page, width, report):
         width,
         "px",
         total,
-        "settings; navigation, case export and keyboard",
+        "threshold settings, 24 priority comparisons, 20 reader pairs, 32 translation views, navigation, exports and keyboard",
         flush=True,
     )
+
+
+def check_ballot(browser):
+    """Exercise form submission on synthetic data only. No real research votes."""
+    from research.reader_review import packet, parse, reconcile, render
+
+    cases = {
+        i: [
+            "Kituo gani?",
+            "One. <b>test</b> </script>",
+            [["Which?", "One"], ["What?", "Two"]],
+        ]
+        for i in range(4)
+    }
+    with tempfile.TemporaryDirectory() as d:
+        votes = []
+        for slot, w in [("A", 320), ("B", 1080)]:
+            payload, key = packet(cases, "e" * 32, slot)
+            path = Path(d) / "form.html"
+            path.write_text(render(payload), encoding="utf8")
+            pg = browser.new_page(viewport={"width": w, "height": 900}, offline=True)
+            pg.goto(path.as_uri())
+            require(
+                pg.evaluate("document.documentElement.scrollWidth") <= w, "Form width"
+            )
+            require(pg.locator("#save").is_disabled(), "Incomplete ballot")
+            require(pg.locator("#source b").count() == 0, "Markup injection")
+            for i in range(len(cases)):
+                for box in pg.locator("article").all():
+                    score = (
+                        "supported"
+                        if box.locator("blockquote").text_content() == "One"
+                        else "partial"
+                    )
+                    box.locator("select").first.select_option("preserved")
+                    box.locator("select").last.select_option(score)
+                if i + 1 < len(cases):
+                    pg.locator("#next").click()
+            pg.locator("#prev").click()
+            require(
+                pg.locator("select").first.input_value() == "preserved",
+                "Selection lost",
+            )
+            pg.locator("#next").click()
+            with pg.expect_download() as dl:
+                pg.locator("#save").click()
+            dest = Path(d) / ("ratings-" + slot + ".json")
+            dl.value.save_as(dest)
+            require("Kituo" not in dest.read_text(), "Raw text in ratings")
+            votes.append(parse(json.loads(dest.read_bytes()), payload, key))
+            pg.close()
+        require(
+            not reconcile(*votes)["needs_review"]
+            and all(votes[0][i, "opus"]["answer"] == "supported" for i in cases),
+            "Ratings misaligned",
+        )
+        print("PASS · simulated forms with swapped order, 320 and 1080 px")
 
 
 def main():
@@ -187,6 +556,7 @@ def main():
             executable_path=str(args.chromium.resolve()) if args.chromium else None
         )
         try:
+            check_ballot(browser)
             for width in (1280, 960, 768, 390, 320):
                 page = browser.new_page(
                     viewport={"width": width, "height": 900}, offline=True
