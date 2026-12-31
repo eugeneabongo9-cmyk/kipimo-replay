@@ -1,0 +1,27 @@
+{
+  "version": "5.0.0",
+  "parent": "faeccfe93204784578330a5714951b320751b50b",
+  "question": "When a Kiswahili question needs an English source, does translating only for the reader preserve more supported answers than translating before both stages?",
+  "scope": "New public transfer diagnostic. No training, tuning, commercial use claim, live approval or inference about rider traffic. Human translations are supplied counterfactuals only.",
+  "sample": {
+    "source": "Masakhane AfriQA Swahili gold passages test, all rows in file order",
+    "rows": 295,
+    "documents": 289,
+    "extractable": 265,
+    "offset_matches": 256,
+    "design": "Structural counts checked before running models. Index every distinct exact context by SHA-256 in ascending digest order. No titles, answers or query-dependent candidate filters. No substitutions for missing annotations. Training overlap unknown."
+  },
+  "variants": ["sw", "mt", "human"],
+  "retrievers": ["e5", "bm25"],
+  "cells": {"00": "original", "10": "translate search only", "01": "translate reader only", "11": "translate both"},
+  "intervention": "For each retriever cross the original with one English form at a time. Share 00. Seven cells per engine per question. Search top one with frozen E5 or BM25. Give both readers the identical source for each search. Reuse a span only for an identical question and passage. No retrieval or empty translation means no answer in dependent cells.",
+  "translator": "Xenova int8 OPUS-MT mul-en, original Helsinki-NLP SentencePiece models and vocabulary. Translate the original once. Source plus EOS, decoder starts at pad. Greedy without pad, first index breaks ties. Stop at EOS or 48 new tokens, retain truncated prefix and count caps. CPU only.",
+  "reader": "Frozen field XLM-R int8. First 384 tokens preserving question, best contiguous passage span up to 32 subwords. No threshold. No translated answer. Existing E5 normalized pooling at 128 tokens in batches of 24, separately per question form. Deterministic tie break by passage digest.",
+  "scoring": "A nonempty exact English reference after edge trim in the designated context is required. Reject wrong source even for matching text. Report all 295 as strict task attempts, separately report the 265 whose reference occurs in the passage. Flag unsupported labels apart from model errors. Supplied offsets are diagnostic only. Retrieval top-1 uses all rows.",
+  "pairing": "Group transitively by nonempty normalized title, context, or either question form supplied by the dataset. NFKC, casefold, alphanumeric words. Each component has equal weight for interval estimates. Keep every condition together. Show raw per-question gains, losses, cell effects, interaction and both paths as counts.",
+  "primary": "E5 machine translation, differences 01 minus 00, 11 minus 00 and 01 minus 11 on the full sample. Hypothesis is a positive last contrast. All BM25, human wording and subset comparisons descriptive only.",
+  "uncertainty": {"draws": 10000, "seed": 51231, "alpha": 0.05, "comparisons": 3, "minimum_clusters": 200, "method": "Paired cluster percentile bootstrap on sorted vectors, simultaneous Bonferroni tails floored to a draw. Shared pool, limited power and unresolved labels preclude release inference. No directional claim if fewer than 200 clusters, a degenerate interval or a bound touching zero."},
+  "decision": "INVALID if inputs, pairing, raw spans, independent recount or evidence checks fail. For each machine change, BLOCK a blanket replacement on any loss of a formerly correct answer. Otherwise HOLD. A human wording comparison cannot qualify as a machine policy. No PASS without a fresh representative study, independent human labels, power and end-to-end latency evidence.",
+  "resources": "Record CPU setup and elapsed time, translation p50 and p95, unique span evaluations, peak RSS and decoder caps. Matched single-passage budget. Offline cached work is not service latency. No live workload or spending.",
+  "stopping": "One fixed evaluation followed by a clean reproducibility replay. Retire all rows from confirmation upon inspection. Report negative comparisons and all unsupported labels. No repair selected from this study may be confirmed on these questions."
+}

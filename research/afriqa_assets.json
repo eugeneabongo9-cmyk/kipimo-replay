@@ -1,0 +1,32 @@
+{
+  "gold_span_passages.afriqa.swa.en.test.json": {
+    "bytes": 324070,
+    "sha256": "18609b69d21c37b737426baed0a4f02495ab237285dd524e8f502f756350d0bf",
+    "url": "https://raw.githubusercontent.com/masakhane-io/afriqa/5c29933753692c28773c34ac1f68482007f1d2bb/data/gold_passages/swa/gold_span_passages.afriqa.swa.en.test.json"
+  },
+  "opus/decoder_model_quantized.onnx": {
+    "bytes": 59414338,
+    "sha256": "8ac053f1ef3db2dd9013fe66bfc9e30c0a762457ec11610f1e6b0a5cab9ac8d7",
+    "url": "https://huggingface.co/Xenova/opus-mt-mul-en/resolve/72a05e47cee89c718a9db4dc70d02fef3bc39de8/onnx/decoder_model_quantized.onnx"
+  },
+  "opus/encoder_model_quantized.onnx": {
+    "bytes": 52475294,
+    "sha256": "5ce609a524375dbdd9c66b62b82b41abc667799022667ce424f20c245bd56925",
+    "url": "https://huggingface.co/Xenova/opus-mt-mul-en/resolve/72a05e47cee89c718a9db4dc70d02fef3bc39de8/onnx/encoder_model_quantized.onnx"
+  },
+  "opus/source.spm": {
+    "bytes": 706917,
+    "sha256": "c4a99ea3602b29fbf901ade8b93a45efa3d7c64eab8fc5fa812383efa327a87d",
+    "url": "https://huggingface.co/Helsinki-NLP/opus-mt-mul-en/resolve/8a9213036b505e535cd68b38897c9f7c07d91ddf/source.spm"
+  },
+  "opus/target.spm": {
+    "bytes": 791194,
+    "sha256": "c6dce5fa58fcd7dde9e81e279b8c075bf42ee558278f73d6fb48e342029d7f19",
+    "url": "https://huggingface.co/Helsinki-NLP/opus-mt-mul-en/resolve/8a9213036b505e535cd68b38897c9f7c07d91ddf/target.spm"
+  },
+  "opus/vocab.json": {
+    "bytes": 1423947,
+    "sha256": "6f223b108c7ea7622561eb943a09ffd2329f493387bf12ab0e3aa341d355f837",
+    "url": "https://huggingface.co/Helsinki-NLP/opus-mt-mul-en/resolve/8a9213036b505e535cd68b38897c9f7c07d91ddf/vocab.json"
+  }
+}
