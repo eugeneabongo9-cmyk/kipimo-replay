@@ -1,0 +1,21 @@
+{
+  "version": "6.0.0",
+  "parent": "6e53cd56fe082bca010f6b692de7d2d58f7c1391",
+  "hypothesis": "NLLB will improve corpus chrF++ versus OPUS on separate Kiswahili development questions. On the retired QA diagnostic, NLLB alone will gain supported answers. Appending the original question may recover additional cases at a fixed one-passage budget.",
+  "dev": {
+    "raw": 417, "kept": 391, "prior": 2889,
+    "filter": "In file order reject either supplied form at word-set Jaccard >= 0.8 against either form of any of the 295 retired AfriQA cases, any previously used TyDi question or either form of an earlier accepted row. Use v4 normalization. No answer labels. Counted before translation. No claim about semantic or pretraining overlap.",
+    "primary": "Case-sensitive single-reference SacreBLEU 2.5.1 corpus chrF2++, char order 6, word order 2, beta 2, no spaces, effective order. Positive raw difference is descriptive only.",
+    "secondary": "Per question score all eligible anchors preserved, restricted to digits or noninitial capitalized tokens >=3 letters occurring verbatim after normalization in the supplied English wording. Separately measure the first English question word among who, what, when, where, why, which, how, whose, whom when present in the reference. Both are surface proxies. Missing translations fail eligible checks."
+  },
+  "translation": "OPUS as in v5. Xenova quantized NLLB distilled 600M on CPU. Prefix swh_Latn, suffix EOS, initialize decoder with EOS and eng_Latn. Greedy argmax excluding pad. Stop at EOS or 48 content steps. Cached decoder. Batches of 8 in fixed file order, separately per split, right pad with masks. No training, tuning or reference access during inference.",
+  "replay": {
+    "rows": 295, "families": 277,
+    "policy": "Retired AfriQA study only. Freeze top one E5 passage retrieved in Kiswahili. Recheck v5 OPUS results. Cross translator and inclusion of the original. Input is translation alone or translation, one space and original. Same XLM-R window of 384 tokens, 32 subword span limit. Empty translations fail. One shared source. No gold-informed routing.",
+    "cells": {"00":"OPUS", "10":"NLLB", "01":"OPUS + Kiswahili", "11":"NLLB + Kiswahili"},
+    "scoring": "Require exact trimmed English answer in designated source. Retain every attempt and mark absent references. Report paired gains, losses, interaction, recoveries of the four prior regressions, and label gaps. Compare each cell to 00 and secondarily to the untranslated reader. All QA results are retrospective.",
+    "uncertainty": {"draws":10000,"seed":61031,"alpha":0.05,"comparisons":3,"minimum_clusters":200,"method":"Resample sorted vectors of three paired deltas versus 00 with replacement by v5 connected family. Equal family weights. Bonferroni percentile tails floored to a draw. Degenerate or zero-crossing bounds inconclusive. No inference about new data."}
+  },
+  "decision": "INVALID on missing, changed or inconsistent evidence. BLOCK replacing the comparator on any loss, otherwise HOLD. A slice cannot hide a loss. No production pass. No deployment of research weights.",
+  "stopping": "One fixed diagnostic and one clean repetition. Record runtime and memory, truncation and failures. No budget or inferential release claim. Retire inspected data. Require independently reviewed, powered fresh QA and workload evidence for any deployment study."
+}

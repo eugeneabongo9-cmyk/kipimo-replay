@@ -1,0 +1,3 @@
+-r requirements-afriqa.txt
+-r requirements-field.txt
+sacrebleu==2.5.1
