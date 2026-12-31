@@ -1,0 +1,6 @@
+[
+  {"id": 101, "old": 4200000, "new": 600000, "change": "both"},
+  {"id": 102, "old": 5700000, "new": 5700000, "change": "same"},
+  {"id": 103, "old": 700000, "new": 1700000, "change": "answer"},
+  {"id": 104, "old": 1000000, "new": 400000, "change": "source"}
+]

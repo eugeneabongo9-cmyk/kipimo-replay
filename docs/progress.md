@@ -1,6 +1,25 @@
 # Verification status
 
-## Current decision · 31 December 2026
+## Current decision · 31 December 2026 · Review priorities
+
+**BLOCK both replacements. HOLD for live use.** The [new English search comparison](priority.md) gained 95 and lost 13 supported answers across 1,000 questions. The [Kiswahili reader replay](reader.md) gained 69 and lost six across 295. A short review changes which cases appear first. The decision still uses every case.
+
+**Resume** with `git status --short --branch` and `git log -1 --oneline` in a checkout, then `python3 tools/verify.py`. Open `build/replay.html`. Run `python3 -m research.priority --review build/no-loss-prefix.json`. The expected exit is 2. The deliberately reordered file `build/reordered.json` must exit 3. To recreate sources and local highlights, follow [the CPU procedure](reader.md#rebuild-from-the-models).
+
+The reader protocol was locked at local revision `16bc856`. The review protocol was locked at `edbc095` and blind file digests at `e99160b`. Local offline source manifest SHA-256 `9499bc98dec864cc853de290a8aed4c10b657b2daa10b377476978a3ed8fffaa`. Both passes ran 32 checks including 207 tests. The machine-readable G0 to G6 records are in `build/verification.json` after verification.
+
+| Scope | Verified here | Remaining limit |
+| --- | --- | --- |
+| G0 and G1 · source and data | Rebuilt an isolated source copy and checked the English sample against earlier questions with independent word-set calculations | Unknown pretraining exposure and semantic duplicates |
+| G2 and G3 · scores and inference | SQL checked 1,180 v6 and 2,590 v7 decisions. All six queues and all four budget cutoffs agreed. Both studies matched their second same-host run byte for byte on raw and compact outputs | Public pool sizes, fixed reader and one CPU host |
+| G4 · decision | A queue with zero visible losses still returned 2. Reversing those IDs returned 3 | No fresh deployment study |
+| G5 · reliability | Duplicate delivery, cancellation controls, 200 native comparisons and 2,384 training pairs passed | No live workload |
+| G6 · delivery | 440 browser and Python service cases matched. Public and private views passed offline Chromium at five widths from 320 to 1,280 pixels. Keyboard controls, order changes, exports and simulated forms were checked | Hosted CI is separate from local checks |
+
+**Next evidence needed.** Retire the new English cohort. Keep AfriQA diagnostic only. Use `python3 -m research.reader_review prepare` after raw inference to rebuild the two local review forms. Ten cases are ready. No human votes or deployment have been recorded. Obtain independent judgments, then lock fresh in-domain questions, a review budget, an audit of unreviewed cases, power and workload limits before any confirmation run.
+
+## Earlier decision · AfriQA search study
+
 
 **HOLD for live use. BLOCK a blanket machine translation replacement.** The [AfriQA experiment](afriqa.md) tested 295 Kiswahili questions over 289 English passages. The [protocol](https://github.com/eugeneabongo9-cmyk/kipimo-replay/commit/871d6f11cc4ae1757e25845e985713da74f3a2de) was committed before model execution. The [implementation](https://github.com/eugeneabongo9-cmyk/kipimo-replay/commit/51072898662a6985e27113964460ead5985a1f0b) passed [GitHub Actions](https://github.com/eugeneabongo9-cmyk/kipimo-replay/actions/runs/52961789299). It preserves the starter and all previous study results. No merges, human reviews or deployments took place in this study.
 

@@ -1,32 +1,55 @@
 # Kipimo Replay
 
-[![Kipimo controls](https://github.com/eugeneabongo9-cmyk/kipimo-replay/actions/workflows/controls.yml/badge.svg?branch=research%2Fafriqa-v5)](https://github.com/eugeneabongo9-cmyk/kipimo-replay/actions/workflows/controls.yml)
+Kipimo finds questions an AI update starts getting wrong. It replays search and reading separately, compares the cited passages, and helps reviewers decide which changed answers to inspect first. The offline demo includes English and Kiswahili.
 
-**Which change broke the answer?** Kipimo replays a multilingual question with search and reading changed separately. It shows which answers improved, which ones broke and which rollback recovers a loss.
+[Interactive report](docs/replay.html) · [Review study](docs/priority.md) · [Reader study](docs/reader.md) · [Reproduce](docs/reproduce.md) · [Data and models](docs/data.md) · [Status](docs/progress.md)
 
-[Download the interactive report](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/51072898662a6985e27113964460ead5985a1f0b/docs/replay.html) · [Translation study](docs/afriqa.md) · [Run the checks](docs/reproduce.md) · [Project status](docs/progress.md) · [Data and models](docs/data.md)
+## Start here
 
-## Where did translation help?
+Open the downloaded `docs/replay.html` file in a browser. To rebuild it from source, run the command below in the project root with Python 3.10+ and SQLite. Open `build/replay.html`. The offline demo needs no model files, keys or network access.
 
-[![AfriQA study of 295 Kiswahili questions. Giving only the reader an automatic English translation raised supported answers from 9 to 40 but lost four previously correct answers.](docs/translation.svg)](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/51072898662a6985e27113964460ead5985a1f0b/docs/replay.html)
+```sh
+python3 -m kipimo demo
+```
 
-**Keep the Kiswahili question for E5 search.** Searching with the machine translation cut correct source selections from 196 to 120. Translating only for the reader produced 40 supported answers. Translating both stages produced 27. Keyword search behaved differently. [See the paired results, uncertainty and limits](docs/afriqa.md).
+### A higher score hid 13 lost answers
 
-**Replacement blocked · Live use on hold.** The best automatic path still lost cases 9, 82, 137 and 275. Thirty references were absent from their passages. Eleven questions overlapped the previous studies. The result describes a public English extraction task.
+On 1,000 previously unused public English questions, changing search from BM25 to E5 raised supported answers from **370 to 452**. E5 gained 95 and lost 13. All 13 losses came from retrieving the wrong passage. In a separate Kiswahili replay, a translator switch lost six exact answers even though the same passage was still available.
 
-### Try it in three minutes
+| Full cohort | Correct before | Correct after | Changed responses | Gains | Losses | Replacement |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| English search · BM25 to E5 | 370/1,000 | 452/1,000 | 261 | 95 | 13 | BLOCK |
+| Kiswahili reader · OPUS to NLLB | 40/295 | 103/295 | 237 | 69 | 6 | BLOCK |
 
-Open the downloaded HTML locally or run `python3 -m kipimo demo` and open `build/replay.html`. The offline demo uses Python and SQLite. It needs no model files or account.
+These experiments differ in task, source language and corpus. Neither supports a live release. The Kiswahili replay scores English extraction on previously inspected questions.
 
-1. In **Translation study**, select **Both stages** and **Case 69** under **Lost**. The machine translation changes a question about languages into one about wars. The original search recovers the answer.
-2. Select **Reader only**. Four losses remain. Switch to **Human** to see how the scores change with the supplied English questions.
-3. Select **Reset**, then **Gained** and **Export review JSON**. Run `python3 -m research.afriqa_review` followed by the file path. The verifier reports all four losses, even when the export shows just the 35 gains. The expected exit is 2.
+### Try one decision in three minutes
 
-The [optional local report](docs/afriqa.md#optional-cpu-run-with-highlighted-sources) shows highlighted passages and translations. Only case IDs, categorical outcomes and summary statistics enter the shared review.
+1. In **Review queue**, select **English search** and **25%**. With 66 reviews, the largest margin drops surface nine of the 13 known losses. The strongest original answers surface ten.
+2. Click **204**. Case 445 is outside the budget. Select **Original margin** beneath the case. Its position becomes **60**. The new reader preferred a wrong answer by a wider margin than the original reader preferred the right one.
+3. Select **10%** and **Weakest new answer**. None of the 27 changes in view is a lost answer. Export the queue, then run `python3 -m research.priority --review` followed by its path. The verifier still returns **BLOCK** for all 13 losses.
+
+**Why compare three orders?** Before opening the new English references, we fixed the study plan, predictions and queue order. The first 27 margin-drop reviews found four losses, compared with 1.34 expected at random. Four is inside the central random range of zero to four. The original-margin order tied on count and captured two different cases. [Read the evidence and limitations](docs/priority.md).
+
+### Rank your own changes
+
+```sh
+python3 -m research.priority --rank examples/signals.json
+```
+
+The small example returns `[101, 104, 103]`. Replace the entries with your [unlabelled scores and change categories](docs/priority.md#reproduce-the-checks). To evaluate your own answers with labels, use the [four-way comparison](#compare-your-own-cases).
+
+### Check the reader separately
+
+In **Reader lab**, open **Four earlier losses** and choose **Case 275**. NLLB plus the original question recovers all four previously lost Kiswahili cases. That combination still loses ten answers compared with OPUS. A separate translation check on 391 development questions shows where automatic wording improved. The [study](docs/reader.md) includes methods and instructions for two blinded reviewers. No human votes have been collected.
+
+## Previous experiments
+
+The [AfriQA search experiment](docs/afriqa.md) tested where to translate. In **Translation study**, choose **Both stages** and case 69. A question about languages turned into one about wars. Switching search back to Kiswahili restored the correct English source. The [reader study](docs/reader.md) then held that search fixed while replacing the translator.
 
 ## When should AI stay silent?
 
-Open the **Answer or abstain** tab in the [offline report](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/51072898662a6985e27113964460ead5985a1f0b/docs/replay.html). Select **Kiswahili** and switch from E5 to BM25. Keep the pilot threshold fixed. With the supporting passage removed, unsupported answers fall from **48 to 21**. With it present, correct answers also fall from **28 to 21**. Move **Missing share** to explore which tradeoff matters in your scenario.
+Open the **Answer or abstain** tab in the [offline report](docs/replay.html). Select **Kiswahili** and switch from E5 to BM25. Keep the pilot threshold fixed. With the supporting passage removed, unsupported answers fall from **48 to 21**. With it present, correct answers also fall from **28 to 21**. Move **Missing share** to explore which tradeoff matters in your scenario.
 
 | Pilot on 150 English and Kiswahili questions, tested twice | Correct with source / 150 | Unsupported without source / 150 | Correct decisions / 300 |
 | --- | ---: | ---: | ---: |
@@ -39,9 +62,9 @@ Open the **Answer or abstain** tab in the [offline report](https://github.com/eu
 
 ## Try a trip
 
-[![A question about the next departure returns a different service day when the cutoff moves by 30 seconds.](docs/service.svg)](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/51072898662a6985e27113964460ead5985a1f0b/docs/replay.html)
+[![A question about the next departure returns a different service day when the cutoff moves by 30 seconds.](docs/service.svg)](docs/replay.html)
 
-Open the [self-contained playground](https://github.com/eugeneabongo9-cmyk/kipimo-replay/raw/51072898662a6985e27113964460ead5985a1f0b/docs/replay.html) locally. Choose **Try a trip**, select **Kiswahili**, choose **After midnight**, or enter either of these questions with the matching language selected.
+Open the [self-contained playground](docs/replay.html) locally. Choose **Try a trip**, select **Kiswahili**, choose **After midnight**, or enter either of these questions with the matching language selected.
 
 - **English** · Next bus on route 26 from stop 507 after 17:02?
 - **Kiswahili** · Njia 26 kituo 507 baada ya 17:02?
@@ -75,17 +98,7 @@ These are **4,000 templated challenges** on 500 matched pairs of archived trips.
 
 A second study used **939 human-annotated questions** from TyDi QA. Switching from BM25 and FLAN-T5 to multilingual E5 and XLM-R raised supported exact answers from 97 to 220 in English and from 1 to 197 in Kiswahili. The new system also lost **18 previously correct English answers**. Inspect [all four combinations, uncertainty and limitations](docs/field-trials.md).
 
-## Build the report from source
-
-Open the downloaded HTML file locally, or generate it from source. The offline path needs Python 3.10+ with SQLite. It runs without model downloads or keys.
-
-```sh
-git clone https://github.com/eugeneabongo9-cmyk/kipimo-replay.git
-cd kipimo-replay
-# Revisit the exact version used in this study.
-git switch --detach 51072898662a6985e27113964460ead5985a1f0b
-python3 -m kipimo demo
-```
+## Compare search and reading separately
 
 Open `build/replay.html` and choose **Field trials**. Change the language or trip metadata and compare all three policies. For a smaller example, return to **Trace replay**. Inspect **SW-02**. Both routes share a name. The changed tokenizer drops single digits, so route 2 loses its distinguishing term. The reader returns 06:10 from the wrong timetable. Choose **Repair** to restore the correct 06:40 citation. Then inspect **EN-08**, where both readers confuse boarding with departure.
 
@@ -138,7 +151,7 @@ python3 -m kipimo.compare --fail-on-loss examples/candidate.json examples/gain.j
 
 ## Verify the claims
 
-[GitHub Actions passed for the study revision](https://github.com/eugeneabongo9-cmyk/kipimo-replay/actions/runs/52961789299). The commands below run the offline checks in your checkout.
+[This hosted run](https://github.com/eugeneabongo9-cmyk/kipimo-replay/actions/runs/52961789299) covers the older v5 study. The new v6 and v7 results were verified locally. The commands below run the offline checks in your checkout.
 
 ```sh
 python3 tools/verify.py
@@ -147,7 +160,7 @@ make native
 python3 -m tools.native_check
 ```
 
-The verifier runs 162 tests plus positive, negative and malformed controls. It repeats the checks from an isolated source copy with a different hash seed, compares output bytes and writes `build/verification.json`. The training command fits the scalar optimizer from frozen feature differences. The native check runs 200 randomized comparisons. CI also rebuilds the TypeScript and checks the published HTML against the generated output.
+The verifier runs 207 tests plus positive, negative and malformed controls. It repeats the checks from an isolated source copy with a different hash seed, compares output bytes and writes `build/verification.json`. The training command fits the scalar optimizer from frozen feature differences. The native check runs 200 randomized comparisons. CI also rebuilds the TypeScript and checks the published HTML against the generated output.
 
 | Gate command | Exit | Expected behavior |
 | --- | ---: | --- |
@@ -157,12 +170,17 @@ The verifier runs 162 tests plus positive, negative and malformed controls. It r
 | `python3 -m research.field_report --gate ranker` | 2 | Block the frozen ranker on verified critical errors |
 | `python3 -m research.field_report --gate guard` | 4 | Keep the narrow lookup offline pending external review |
 | `python3 -m research.afriqa --gate 01` | 2 | Block four lost answers under reader-only machine translation |
+| `python3 -m research.repair --gate 10` | 2 | Reject the six lost OPUS answers |
+| `python3 -m research.priority --gate search` | 2 | Reject the 13 lost BM25 answers |
+| `python3 -m research.priority --review build/reordered.json` | 3 | Reject reordered IDs after running the verifier |
 | Audit with a missing trial | 3 | Reject incomplete evidence |
 
 The tests can pass while the candidate is correctly rejected. [Run the full research track](docs/reproduce.md) for model training, calibration, a paired bootstrap, public datasets and independent audit.
 
 ## Source map
 
+- [Review order](research/priority.py), [blind inference](research/priority_run.py), [independent audit](research/priority_audit.py), [SQL evidence](research/priority.sql) and [review explorer](explorer/priority.ts)
+- [Reader inference](research/repair_run.py), [score audit](research/repair_audit.py), [paired analysis](research/repair.py) and [independent ballots](research/reader_review.py)
 - [AfriQA inference](research/afriqa_run.py), [SQL span audit](research/afriqa.sql), [paired decisions](research/afriqa.py), [translation explorer](explorer/translation.ts) and [export verifier](research/afriqa_review.py)
 - [Confidence model](research/selective_fit.py), [independent audit](research/selective_audit.py), [pilot](research/pilot.py) and [offline explorer](explorer/confidence.ts)
 - [Time-aware lookup](kipimo/service.py), [TypeScript resolver](explorer/service.ts), [archive audit](research/service_audit.py) and [boundary sweep](research/boundaries.py)

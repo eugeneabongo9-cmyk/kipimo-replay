@@ -125,6 +125,115 @@ def check_translation(page, get, text, width_check, local):
     get("confidence-lab-tab").click()
 
 
+def check_priority(page, get, text, width_check, local):
+    from research import priority
+
+    src = json.loads(priority.SNAPSHOT.read_text())
+    require(
+        get("priority").is_visible() and text("pq-used") == "27",
+        "Missing default queue",
+    )
+    require(get("pq-graph").locator("svg").count() == 1, "Missing plot")
+    require(
+        "1.34" in text("pq-description") and "4 of 13" in text("pq-description"),
+        "Random mean or losses",
+    )
+    require(
+        page.evaluate(
+            "'local' in JSON.parse(document.getElementById('benchdata').textContent).priority"
+        )
+        == local,
+        "Wrong privacy boundary",
+    )
+    if local:
+        require(
+            get("pq-local").locator("mark").count() == 2, "Missing private span pair"
+        )
+    else:
+        require(not text("pq-local"), "Public case text")
+    get("pq-loss-list").locator("button").last.click()
+    require(
+        get("pq-case").input_value() == "445" and "#204" in text("pq-ranking"),
+        "Wrong final English loss",
+    )
+    get("pq-ranking").locator("button").nth(1).click()
+    require(
+        get("pq-case").input_value() == "445"
+        and get("pq-case").evaluate("s=>s.selectedIndex") == 59,
+        "Lost case on rerank",
+    )
+    get("pq-count").focus()
+    page.keyboard.press("Home")
+    require(get("pq-export").is_disabled() and text("pq-used") == "0", "Empty queue")
+    page.keyboard.press("End")
+    require(
+        text("pq-used") == "261" and "Every known loss" in text("pq-outcome"),
+        "Full review",
+    )
+    for name, part in src["cohorts"].items():
+        get("pq-" + name).click()
+        summary = part["summary"]
+        for pct, expected in summary["budgets"].items():
+            get("pq-budgets").locator('[data-share="' + pct + '"]').click()
+            require(int(text("pq-used")) == expected["review"], "Wrong budget rounding")
+            for mode in priority.MODES:
+                get("pq-" + mode).click()
+                captured = expected[mode]["found"]
+                require(
+                    get("pq-" + mode).locator("b").inner_text()
+                    == f"{captured} / {summary['losses']}",
+                    "Mismatch in plotted captures",
+                )
+                require(
+                    get("pq-loss-list").locator("button.in").count() == captured,
+                    "Bad case flags",
+                )
+                require(
+                    get("pq-" + mode).get_attribute("aria-pressed") == "true",
+                    "Wrong selected ranker",
+                )
+                require(
+                    get("pq-case")
+                    .locator("option")
+                    .evaluate_all("(os)=>os.map(o=>Number(o.value))")
+                    == priority.packet(src, name, mode, summary["changed"])["ids"],
+                    "Browser order differs",
+                )
+                width_check()
+        get("pq-reset").click()
+        get("pq-loss-list").locator("button").last.click()
+        require("LOST · OUTSIDE BUDGET" == text("pq-status"), "Missed case not flagged")
+        get("pq-prev").click()
+        get("pq-next").click()
+        with page.expect_download() as dl:
+            get("pq-export").click()
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "queue.json"
+            dl.value.save_as(path)
+            request = json.loads(path.read_text())
+            require(
+                priority.confirm(src, request) == summary,
+                "Invalid queue or outcome leak",
+            )
+            require(
+                request["budget"] == summary["budgets"]["10"]["review"],
+                "Bad export budget",
+            )
+        if name == "reader":
+            get("pq-loss-list").locator("button").first.click()
+            get("pq-open-reader").click()
+            require(
+                get("rd-id").input_value() == "173" and "Lost" in text("rd-filters"),
+                "AfriQA file ID mapping",
+            )
+            get("priority-tab").click()
+        page.locator(".pq-method summary").click()
+        width_check()
+        page.locator(".pq-method summary").click()
+    get("reader-tab").click()
+    get("rd-reset").click()
+
+
 def check_reader(page, get, text, width_check, local):
     from research import repair
 
@@ -239,6 +348,7 @@ def inspect(page, width, report):
             "Viewport overflow",
         )
 
+    check_priority(page, get, text, width_check, report.name == "local.html")
     check_reader(page, get, text, width_check, report.name == "reader-local.html")
     check_translation(page, get, text, width_check, report.name == "private.html")
     require(get("confidence-lab").is_visible(), "Missing report")
@@ -372,7 +482,7 @@ def inspect(page, width, report):
         width,
         "px",
         total,
-        "threshold settings, 20 reader pairs, 32 translation views, navigation, exports and keyboard",
+        "threshold settings, 24 priority comparisons, 20 reader pairs, 32 translation views, navigation, exports and keyboard",
         flush=True,
     )
 

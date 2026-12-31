@@ -28,6 +28,7 @@ INCLUDE = [
     "tools/parity.py",
     "examples/candidate.json",
     "examples/gain.json",
+    "examples/signals.json",
     "examples/repair.json",
     "package.json",
     "package-lock.json",
@@ -78,7 +79,7 @@ def execute(base, name, args, expected, marker, checks, seed):
     if name == "tests":
         match = re.search(r"Ran (\d+) tests?", output)
         check(
-            match and int(match.group(1)) >= 186 and "skipped=" not in output,
+            match and int(match.group(1)) >= 207 and "skipped=" not in output,
             "baseline tests missing or skipped",
         )
     checks.append(
@@ -252,6 +253,72 @@ raise RuntimeError("Tampered losses accepted")"""
     execute(
         base, "hidden reader loss", ["-c", tamper], 3, "Changed review", checks, seed
     )
+    for name, args, expected, marker in (
+        ("priority SQL", [], 0, "PASS · both queues and all budgets agree with SQL"),
+        (
+            "rank blind inputs",
+            ["--rank", "examples/signals.json"],
+            0,
+            "[101, 104, 103]",
+        ),
+        (
+            "retrieval loss veto",
+            ["--gate", "search"],
+            2,
+            "BLOCK 13 losses in 1000 cases",
+        ),
+        (
+            "translation loss veto",
+            ["--gate", "reader"],
+            2,
+            "BLOCK 6 losses in 295 cases",
+        ),
+    ):
+        execute(
+            base,
+            name,
+            ["-m", "research.priority", *args],
+            expected,
+            marker,
+            checks,
+            seed,
+        )
+    # Construct a genuine review with zero losses in its prefix, then reverse the IDs.
+    # Neither a selective view nor its altered copy can clear the release gate.
+    prefix = """import json
+from pathlib import Path
+from research.priority import SNAPSHOT,packet
+study=json.loads(SNAPSHOT.read_text())
+review=packet(study,"search","new",27)
+rows=study["cohorts"]["search"]["rows"]
+if any(rows[i]["result"]=="YD" for i in review["ids"]):
+    raise ValueError("Negative control unexpectedly includes a loss")
+Path("build/no-loss-prefix.json").write_text(json.dumps(review))
+review["ids"].reverse()
+Path("build/reordered.json").write_text(json.dumps(review))
+print("27 queued changes, zero losses in view")"""
+    execute(
+        base,
+        "zero visible losses",
+        ["-c", prefix],
+        0,
+        "27 queued changes, zero losses in view",
+        checks,
+        seed,
+    )
+    for filename, exit_code, marker in (
+        ("no-loss-prefix", 2, "Verified 27 queued IDs · BLOCK 13 losses"),
+        ("reordered", 3, "INVALID Changed review order"),
+    ):
+        execute(
+            base,
+            filename,
+            ["-m", "research.priority", "--review", f"build/{filename}.json"],
+            exit_code,
+            marker,
+            checks,
+            seed,
+        )
     paired = ["examples/candidate.json", "examples/gain.json"]
     for flag, code in [([], 0), (["--fail-on-loss"], 2)]:
         execute(
@@ -378,9 +445,9 @@ def gate_records(frozen, direct, isolated):
         ),
         (
             "G4",
-            "reader loss veto",
-            "hidden reader loss",
-            "Veto masked losses on exported cases and the paired machine reader",
+            "no-loss-prefix",
+            "reordered",
+            "Enforce the full-cohort veto and reject reordered queue IDs",
             "Descriptive controls only",
         ),
         (
@@ -393,8 +460,8 @@ def gate_records(frozen, direct, isolated):
         (
             "G6",
             "demo",
-            "confidence study",
-            "Build and independently recount the embedded study",
+            "priority SQL",
+            "Build and independently recount all embedded review orders",
             "Browser and hosted CI are separate checks",
         ),
     ]
@@ -415,6 +482,9 @@ def gate_records(frozen, direct, isolated):
                     "build/verification.json",
                     "evidence/afriqa.json",
                     "evidence/reader-repair.json",
+                    "evidence/priority.json",
+                    "build/no-loss-prefix.json",
+                    "build/reordered.json",
                     *["build/" + p for p in ARTIFACTS],
                 ],
                 "status": "PASS",

@@ -1,0 +1,10 @@
+{
+  "evidence/priority.json": "ef25238849e6812b6621b270f67094723c4a624e397e0cbbc6e4bfd15cee7a8a",
+  "evidence/reader-repair-manifest.json": "d727ca9267ff236591e397859ef295f1ce6da76a6957491b028ee5cc565d9eef",
+  "research/priority.py": "7d59b67700ac8b2744a5013bbbf706b51c6ca94a07982d68317e4de7cc7de144",
+  "research/priority.sql": "1d5fcae94ad99a9a0456e7918fa6cdc8cb59ba31e09a4ba4392b34d963542be9",
+  "research/priority_audit.py": "144b59f70aa9a7850fda5641cfcbde46838fff0feab15554c8e0e721bb7335d7",
+  "research/priority_lock.json": "db9c7cd84e7c06713cf7883a95dcd9ea220e11216e17d280df906f327784ca9c",
+  "research/priority_protocol.json": "279063ad671514b2402421fda8493af3ed17d1ecf6c4b4b4ab18aadd6fa20110",
+  "research/priority_run.py": "e09a8a50e71f59c943e8c7d27066f0eb3233362236bf6debf418c6bc9e8e235b"
+}

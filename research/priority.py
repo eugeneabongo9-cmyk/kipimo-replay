@@ -134,9 +134,7 @@ def check_rows(rows, name, previous):
         if name == "reader":
             old = previous[i]
             require(
-                old["id"] == i
-                and code == old["cells"][:2]
-                and r["change"] in ("answer", "same"),
+                code == old["cells"][:2] and r["change"] in ("answer", "same"),
                 "Reader comparison changed",
             )
         else:
@@ -198,6 +196,10 @@ def reconcile(rows, summary, orders):
                 )
 
 
+def locked():
+    return json.loads((ROOT / "research/priority_lock.json").read_text())
+
+
 def inspect(data, reader):
     plan = protocol()
     require(
@@ -214,6 +216,14 @@ def inspect(data, reader):
     }
     for key in ("predictions_sha256", "queues_sha256"):
         require(re.fullmatch("[a-f0-9]{64}", data[key]), "Invalid provenance")
+    require(
+        {
+            "queues.json": data["queues_sha256"],
+            "predictions.json": data["predictions_sha256"],
+        }
+        == locked(),
+        "Changed pre-score digests",
+    )
     for name, part in data["cohorts"].items():
         require(part.keys() == {"rows", "summary"}, "Unexpected fields")
         result, orders = check_rows(part["rows"], name, reader["rows"])
@@ -234,7 +244,14 @@ def inspect(data, reader):
 def manifest():
     names = [
         "research/priority" + suffix
-        for suffix in (".py", "_run.py", "_audit.py", ".sql", "_protocol.json")
+        for suffix in (
+            ".py",
+            "_run.py",
+            "_audit.py",
+            ".sql",
+            "_protocol.json",
+            "_lock.json",
+        )
     ]
     names += ["evidence/reader-repair-manifest.json", "evidence/priority.json"]
     return {name: sha(ROOT / name) for name in names}

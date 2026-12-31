@@ -64,3 +64,10 @@ reader-study:
 	$(PYTHON) -m research.repair_run local
 	cmp build/repair-study/reader-repair.json evidence/reader-repair.json
 	$(PYTHON) -m research.repair
+
+.PHONY: priority-study
+priority-study:
+	$(PYTHON) -m research.priority_run predict
+	$(PYTHON) -m research.priority_run local
+	cmp build/priority/priority.json evidence/priority.json
+	$(PYTHON) -m research.priority

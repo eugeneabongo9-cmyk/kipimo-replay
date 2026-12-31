@@ -6,7 +6,7 @@ import json
 from .replay import ROOT, fixture
 
 
-def render(bad, fix, path, *, local=None, reader_local=None):
+def render(bad, fix, path, *, local=None, reader_local=None, priority_local=None):
     data = {
         "candidate": bad,
         "repair": fix,
@@ -27,6 +27,8 @@ def render(bad, fix, path, *, local=None, reader_local=None):
         study["translation"]["local"] = local
     if reader_local is not None:
         study["readerStudy"]["local"] = reader_local
+    if priority_local is not None:
+        study["priority"]["local"] = priority_local
     bench = json.dumps(study, ensure_ascii=True, sort_keys=True).replace("<", "\\u003c")
     compiled = (ROOT / "explorer/index.js").read_text(encoding="utf8")
     result = result.replace("%%EXPLORER%%", compiled).replace("%%STUDY%%", bench)
@@ -37,6 +39,8 @@ def study_data():
     from research.afriqa import verified as translation_snapshot
     from research.assets import sha
     from research.field_report import verified
+    from research.priority import chance
+    from research.priority import verified as priority_snapshot
     from research.repair import verified as reader_snapshot
     from research.service_report import verified as service_snapshot
 
@@ -76,7 +80,16 @@ def study_data():
         )
     archive = translation_snapshot()
     repair = reader_snapshot(archive)
+    priority = priority_snapshot(repair)
+    # The browser can draw the entire random envelope without approximating tail quantiles.
+    for cohort in priority["cohorts"].values():
+        summary = cohort["summary"]
+        n = summary["changed"]
+        cohort["band"] = [
+            chance(n, summary["losses"], i)["range"] for i in range(n + 1)
+        ]
     return {
+        "priority": priority,
         "readerStudy": {k: repair[k] for k in ("rows", "summary", "events_sha256")},
         "translation": {**archive, "overlap": read("afriqa-overlap")},
         "lab": {"config": CONFIG, "evaluation": service_snapshot()},

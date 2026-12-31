@@ -280,13 +280,146 @@ td:first-child,th:first-child{text-align:left}
 @media(max-width:980px){.rd-board{grid-template-columns:1fr}#rd-metrics{gap:16px}.rd-cards{grid-template-columns:repeat(3,1fr)}#rd-filters button[data-kind=prior]{margin-left:0}.tabs{gap:2px 13px}.tabs button{font-size:13px}}
 @media(max-width:790px){#rd-metrics{grid-template-columns:1fr}#rd-reset{align-self:flex-start;padding:0}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:0 5px}.tabs button{font-size:12px;padding:10px 0;line-height:1.25}.rd-hero{gap:10px}.rd-cards{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:530px){#rd-paths button{grid-template-columns:116px 1fr 29px;gap:7px;padding:9px 6px;font-size:13px}#rd-paths b{font-size:16px}#rd-units{grid-template-columns:repeat(30,1fr)}#rd-units i{height:6px}.rd-nav{gap:4px}#rd-id{width:auto;min-width:115px}#rd-index{order:3;width:100%;margin-top:5px}.rd-count{font-size:36px;gap:9px}.rd-count #rd-net{font-size:12px;padding:5px}.rd-base{display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:13px}.rd-base .select{font-size:13px;width:100%;padding:9px 4px}.rd-dev h2,.rd-set h2{font-size:18px}.rd-cards div{padding:9px}.rd-cards div:first-child{grid-column:1/-1;display:flex;gap:5px;align-items:center;justify-content:space-between}.rd-cards div:first-child span{margin:0}#rd-filters button{font-size:12px;padding:8px}.tabs button{overflow-wrap:anywhere}.tabs button:first-child{grid-column:span 2}}
+.pq-hero h1{font-size:clamp(31px,3.4vw,43px)}
+.pq-hero p{max-width:720px}
+.pq-cohort button{padding:9px 12px}
+.pq-board{grid-template-columns:1.52fr 1fr}
+#priority{font-variant-numeric:tabular-nums}
+.pq-plot{display:flex;flex-direction:column}
+.pq-plot .help{margin-top:6px}
+#pq-graph{flex:1;min-height:212px;position:relative;margin:10px 0 0;cursor:crosshair;touch-action:pan-y}
+#pq-graph svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+.pq-legend{display:flex;align-items:center;flex-wrap:wrap;gap:5px 18px;font-size:12px;color:var(--sub);margin:5px 0 14px}
+.pq-legend span{display:flex;align-items:center;gap:6px}
+.pq-legend span:before{content:"";display:inline-block;width:18px;border-top:3px solid #007356}
+.pq-legend span:nth-child(2):before{border-top:2px dashed #617d84}
+.pq-legend span:last-child:before{height:10px;border:none;background:#dce8ea;border-radius:2px}
+#pq-description{font-size:14px;padding-top:12px;border-top:1px solid var(--line)}
+.pq-settings{background:#143638;border:1px solid #143638;color:white}
+.pq-settings label{font-size:18px;font-weight:600}
+#pq-reset{color:#b6eed3;font-size:13px;padding:4px 0 4px 10px}
+.pq-tally{display:flex;align-items:baseline;gap:10px;line-height:1.2;margin:13px 0 2px}
+#pq-used{font-size:46px;letter-spacing:-.05em;font-weight:650}
+#pq-total{font-size:14px;color:#c5dcd8}
+#pq-count{display:block;width:100%;margin:0;min-height:32px;cursor:pointer;accent-color:#8fe2bd}
+#pq-count:focus-visible{outline:3px solid #97c5ff;outline-offset:3px}
+#pq-budgets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
+#pq-budgets button{color:#d1e6e3;border:1px solid #537474;padding:6px 0;font-size:13px}
+#pq-budgets button[aria-pressed=true]{background:#b4edcf;color:#103637;border-color:#b4edcf}
+.pq-caption{margin:20px 0 7px;color:#c3d9d7;font-size:12px}
+#pq-orders{display:grid;gap:3px}
+#pq-orders button{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border:1px solid transparent;text-align:left;font-weight:500;font-size:14px}
+#pq-orders button[aria-pressed=true]{background:#264e4d;border-color:#6cae9b;color:#bcf6d8}
+#pq-orders button span{display:flex;align-items:center;gap:10px}
+#pq-orders button span:before{display:block;content:"";width:10px;height:10px;border:1.5px solid #91b5ac;border-radius:50%;flex-shrink:0}
+#pq-orders button[aria-pressed=true] span:before{background:#94edc6;border-color:#94edc6;box-shadow:inset 0 0 0 2.5px #264e4d}
+#pq-orders b{white-space:nowrap}
+#pq-rule{font-size:13px;color:#c0d9d5;border-top:1px solid #426664;margin-top:12px;padding-top:12px}
+.pq-cases .description{margin:7px 0 12px}
+#pq-export{background:#183a3b;color:white}
+.pq-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pq-nav label{font-weight:600;font-size:14px;margin-right:6px}
+.pq-nav .select{border:1px solid #c4d7d0;padding:7px 10px;max-width:100%}
+#pq-prev,#pq-next{padding:2px 8px;font-size:20px}
+#priority button:disabled{opacity:.5;cursor:default}
+#pq-loss-list{border-bottom:1px solid var(--line);margin-bottom:16px;padding-bottom:16px;gap:6px}
+#pq-loss-list button{font-size:13px;border:1px solid #daab99;border-radius:7px;color:#953a22;background:#fff4ef;display:flex;align-items:center;gap:6px;padding:6px 9px}
+#pq-loss-list button.in{background:#e7f6ef;border-color:#a6d7bf;color:#065840}
+#pq-loss-list button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+#pq-status{margin-left:auto;letter-spacing:.5px}
+#pq-comparison{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+.pq-response{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:14px 16px;background:#f2f6f4;border-radius:9px}
+.pq-response span{color:var(--sub);font-size:13px}
+.pq-response b{grid-column:1;line-height:1.25}
+.pq-response em{grid-column:2;grid-row:1/3;text-align:right;font-style:normal;font-size:13px;color:var(--sub)}
+.pq-response strong{display:block;font-size:20px;color:var(--ink);font-weight:600}
+.pq-note{justify-content:space-between;margin-top:13px;color:var(--sub);font-size:14px}
+#pq-open-reader{color:var(--green);padding:5px 0}
+#pq-local{overflow-wrap:anywhere}
+#pq-local h3{margin:18px 0 6px}#pq-local blockquote{margin:8px 0;background:#f2f6f4;padding:12px;border-left:3px solid var(--green);font-size:14px}
+.pq-method{margin-top:18px;font-size:14px;color:var(--sub)}
+.pq-method summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:16px}
+.pq-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:18px 0}
+.pq-method h3{font-size:15px;margin-bottom:6px;color:var(--ink)}
+@media(max-width:990px){.pq-hero{align-items:flex-start;flex-direction:column;gap:16px}.pq-board{grid-template-columns:1.25fr 1fr}.pq-settings{padding:20px}.pq-response{padding:12px}}
+@media(max-width:860px){.pq-board,.pq-methods{grid-template-columns:1fr}.pq-board{gap:12px}.pq-settings{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-content:start}.pq-settings>*{grid-column:1}.pq-settings .pq-caption{grid-column:2;grid-row:1;margin:0 0 5px}#pq-orders{grid-column:2;grid-row:2/5}#pq-rule{grid-column:1/-1}.pq-methods{gap:16px}#pq-graph{min-height:240px}.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 6px}.tabs button:first-child{grid-column:auto}.tabs button{padding:10px 0}}
+@media(max-width:600px){.pq-settings{display:block}.pq-settings .pq-caption{margin:16px 0 5px}#pq-comparison{grid-template-columns:1fr}#pq-graph{min-height:194px}.pq-legend{gap:5px 12px}.pq-cohort{width:100%;display:grid;grid-template-columns:1fr 1fr}.pq-cohort button{padding:9px 0;font-size:13px}#pq-export{padding:9px 12px;font-size:13px}.pq-nav label{width:100%}#pq-status{margin:4px 0}.pq-response em{font-size:12px}.pq-response strong{font-size:17px}#pq-orders button{font-size:13px}.pq-nav .select{font-size:13px}.pq-plot .badge{font-size:10px}.pq-hero p{font-size:15px}}
+@media(max-width:385px){.tabs button{font-size:11px}.pq-response{gap:4px 6px}.pq-response b{font-size:14px}.pq-cohort button{font-size:12px}.pq-plot h2{font-size:18px}#pq-orders button{padding:8px 4px}#pq-loss-list button{font-size:12px}.pq-hero h1{font-size:29px}}
+#pq-ranking{display:flex;gap:8px 20px;align-items:center;flex-wrap:wrap;margin-top:13px;font-size:13px;color:var(--sub)}
+#pq-ranking button{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--green);padding:5px 0;font-weight:500;border-radius:0}
+#pq-ranking button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -2px var(--green)}
+#pq-ranking b{font-weight:650}
+@media(max-width:600px){#pq-ranking{display:grid;gap:1px}#pq-ranking button{justify-content:space-between;padding:8px 0}}
 </style>
 </head>
 <body>
 <header><div class="wrap head"><div class="brand"><svg viewBox="0 0 32 32" class="mark" aria-hidden="true"><path d="M4 3h6v26H4zm9 11L23 3h8L20 14zm0 4h7l11 11h-8z" fill="#b4ecd2"/></svg>Kipimo <span>Replay</span></div><button class="primary" id="open">Build specification</button></div></header>
 <main class="wrap">
-<nav class="tabs" aria-label="Analysis view"><button id="reader-tab" aria-pressed="true">Reader lab</button><button id="translation-tab" aria-pressed="false">Translation study</button><button id="confidence-lab-tab" aria-pressed="false">Answer or abstain</button><button id="lab-tab" aria-pressed="false">Try a trip</button><button id="replay-tab" aria-pressed="false">Trace replay</button><button id="results-tab" aria-pressed="false">Model studies</button><button id="field-tab" aria-pressed="false">Field trials</button></nav>
-<section id="reader" aria-labelledby="rd-title">
+<nav class="tabs" aria-label="Analysis view"><button id="priority-tab" aria-pressed="true">Review queue</button><button id="reader-tab" aria-pressed="false">Reader lab</button><button id="translation-tab" aria-pressed="false">Translation study</button><button id="confidence-lab-tab" aria-pressed="false">Answer or abstain</button><button id="lab-tab" aria-pressed="false">Try a trip</button><button id="replay-tab" aria-pressed="false">Trace replay</button><button id="results-tab" aria-pressed="false">Model studies</button><button id="field-tab" aria-pressed="false">Field trials</button></nav>
+<section id="priority" aria-labelledby="pq-title">
+  <div class="hero pq-hero">
+    <div><div class="eyebrow" id="pq-source"></div>
+      <h1 id="pq-title">Which changes deserve a closer look?</h1>
+      <p id="pq-lead"></p>
+    </div>
+    <div class="switch pq-cohort" role="group" aria-label="Study">
+      <button id="pq-search" aria-pressed="true">English search</button>
+      <button id="pq-reader" aria-pressed="false">Kiswahili reader</button>
+    </div>
+  </div>
+  <div class="board pq-board">
+    <section class="panel pq-plot" aria-labelledby="pq-chart-title">
+      <div class="row"><h2 id="pq-chart-title">Lost answers found</h2><span class="badge bad" id="pq-decision"></span></div>
+      <p class="help" id="pq-context"></p>
+      <div id="pq-graph" role="img" aria-describedby="pq-description"></div>
+      <div class="pq-legend"><span id="pq-line"></span><span>Random average</span><span>95% random range</span></div>
+      <p id="pq-description"></p>
+    </section>
+    <section class="panel pq-settings" aria-label="Review settings">
+      <div class="row"><label for="pq-count">Review budget</label><button id="pq-reset">Reset</button></div>
+      <div class="pq-tally"><output for="pq-count" id="pq-used"></output><span id="pq-total"></span></div>
+      <input type="range" id="pq-count" min="0" max="261" value="27" step="1" aria-describedby="pq-total">
+      <div id="pq-budgets" role="group" aria-label="Share of changed cases to review">
+        <button data-share="10">10%</button><button data-share="25">25%</button><button data-share="50">50%</button><button data-share="100">All</button>
+      </div>
+      <div class="row pq-caption"><span>Review order</span><span>Losses found</span></div>
+      <div id="pq-orders" role="group" aria-label="Rank changed answers">
+        <button id="pq-drop"><span>Largest margin drop</span><b></b></button>
+        <button id="pq-old"><span>Strongest original answer</span><b></b></button>
+        <button id="pq-new"><span>Weakest new answer</span><b></b></button>
+      </div>
+      <p id="pq-rule"></p>
+    </section>
+  </div>
+  <section class="panel pq-cases" aria-labelledby="pq-cases-title">
+    <div class="row">
+      <h2 id="pq-cases-title">Which losses would you miss?</h2>
+      <button id="pq-export">Export queue JSON</button>
+    </div>
+    <p class="description" id="pq-outcome" aria-live="polite" aria-atomic="true"></p>
+    <div class="pq-nav" id="pq-loss-list" role="group" aria-label="Inspect known losses by position"></div>
+    <div class="pq-nav"><label for="pq-case">Inspect a change</label><select id="pq-case" class="select"></select>
+      <button id="pq-prev" aria-label="Previous change">←</button><button id="pq-next" aria-label="Next change">→</button>
+      <span id="pq-status" class="badge"></span>
+    </div>
+    <div id="pq-comparison" aria-live="polite"></div>
+    <div id="pq-ranking" role="group" aria-label="Compare positions of this case"></div>
+    <div id="pq-local"></div>
+    <div class="pq-nav pq-note"><p id="pq-explain"></p><button id="pq-open-reader" hidden>Open in Reader lab →</button></div>
+  </section>
+  <details class="panel pq-method">
+    <summary>How the ranking and scoring work</summary>
+    <div class="pq-methods">
+      <div><h3>Rank before seeing labels</h3><p>A margin is the score gap between the reader’s best and second-best spans. A larger gap means a clearer preference. A confident answer can still be wrong. We sort by the drop in that gap, the strongest old margin or the weakest new one. Ties use queue ID.</p></div>
+      <div><h3>Compare like with like</h3><p>We review only changes to the cited passage or the trimmed answer. The shaded band shows the central 95% of results from random sampling without replacement at each budget. It describes these cases. It cannot predict future traffic.</p></div>
+      <div><h3>Check the whole cohort</h3><p>Each loss counts, even beyond the slider. A supported answer requires the designated source and an exact span. The export includes ordered queue IDs and verification metadata only. It omits answers, labels and scores. Source text is available in the optional local build.</p></div>
+    </div>
+    <p id="pq-limit" class="help"></p>
+    <p class="help">The two studies use different languages, corpora and system changes. Compare rankings within each study. No human review or live approval is implied.</p>
+  </details>
+  <p class="foot">Kipimo Replay &nbsp; / &nbsp; TyDi QA and AfriQA &nbsp; / &nbsp; Offline research report &nbsp; / &nbsp; Live use on hold</p>
+</section>
+<section id="reader" aria-labelledby="rd-title" hidden>
 <div class="hero rd-hero">
 <div><div class="eyebrow">AfriQA &nbsp; / &nbsp; Kiswahili to English &nbsp; / &nbsp; Reader comparison</div>
 <h1 id="rd-title">Which answers survived the switch?</h1>
