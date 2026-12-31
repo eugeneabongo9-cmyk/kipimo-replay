@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="380" viewBox="0 0 1080 380" role="img" aria-labelledby="title desc">
+  <title id="title">Where translation helped in the AfriQA replay</title>
+  <desc id="desc">On 295 Kiswahili questions using E5 and English passages, using the original question throughout gave 9 supported answers. Machine translation for search only gave 3, for the reader only 40, and for both stages 27. Reader-only translation gained 35 answers but lost four.</desc>
+  <rect width="1080" height="380" rx="18" fill="#122f33"/>
+  <g font-family="system-ui, sans-serif" fill="#f7fdfb">
+    <text x="40" y="44" font-family="monospace" font-size="16" letter-spacing="2.1" fill="#b8e8d4">AFRIQA  /  KISWAHILI TO ENGLISH  /  E5 + XLM-R</text>
+    <text x="38" y="93" font-size="35" font-weight="650" letter-spacing="-1">Where did machine translation help?</text>
+    <path d="M40 118H1040M706 144V339" stroke="#426367"/>
+    <g font-size="16" fill="#b9cdce">
+      <text x="40" y="158">Translate for</text><text x="244" y="158">Supported answers</text>
+      <text x="660" y="158" text-anchor="end">Out of 295</text>
+    </g>
+    <g font-size="19">
+      <text x="40" y="201">Neither stage</text>
+      <text x="40" y="246">Search only</text>
+      <text x="40" y="291" font-weight="650" fill="#a6f1d0">Reader only</text>
+      <text x="40" y="336">Both stages</text>
+    </g>
+    <g fill="#8daaaa">
+      <rect x="245" y="185" width="76.5" height="18" rx="4"/>
+      <rect x="245" y="230" width="25.5" height="18" rx="4"/>
+      <rect x="245" y="275" width="340" height="18" rx="4" fill="#a6f1d0"/>
+      <rect x="245" y="320" width="229.5" height="18" rx="4"/>
+    </g>
+    <g font-size="23" font-weight="650" text-anchor="end">
+      <text x="660" y="202">9</text><text x="660" y="247">3</text>
+      <text x="660" y="292" fill="#a6f1d0">40</text><text x="660" y="337">27</text>
+    </g>
+    <g transform="translate(749,0)">
+      <text y="158" font-size="16" fill="#b9cdce">Reader only vs. neither</text>
+      <text y="215" font-size="42" fill="#a6f1d0" font-weight="650">+35</text>
+      <text x="136" y="215" font-size="20">gained</text>
+      <text y="269" font-size="42" fill="#ffc1a7" font-weight="650">−4</text>
+      <text x="136" y="269" font-size="20">lost</text>
+      <rect y="298" width="265" height="42" rx="7" fill="#553631"/>
+      <text x="132.5" y="325" text-anchor="middle" font-size="17" font-weight="650" fill="#ffd3bf">Replacement blocked</text>
+    </g>
+  </g>
+</svg>

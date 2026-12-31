@@ -1,5 +1,24 @@
 # Verification status
 
+## Current decision · 31 December 2026
+
+**HOLD for live use. BLOCK a blanket machine translation replacement.** The [AfriQA experiment](afriqa.md) tested 295 Kiswahili questions over 289 English passages. The [protocol](https://github.com/eugeneabongo9-cmyk/kipimo-replay/commit/871d6f11cc4ae1757e25845e985713da74f3a2de) was committed before model execution. The [implementation](https://github.com/eugeneabongo9-cmyk/kipimo-replay/commit/51072898662a6985e27113964460ead5985a1f0b) passed [GitHub Actions](https://github.com/eugeneabongo9-cmyk/kipimo-replay/actions/runs/52961789299). It preserves the starter and all previous study results. No merges, human reviews or deployments took place in this study.
+
+**Resume from the repository.** Check `git status --short --branch` and `git log -1 --oneline`, then run `python3 tools/verify.py`. Open `build/replay.html`. Run `python3 -m research.afriqa --gate 01` to reproduce the four losses and exit 2. The [data card](data.md) and [reproduction commands](afriqa.md#reproduce-the-result) cover the optional local-only view. Do not commit local passages, machine translations, author packets or model files.
+
+| Question for the next review | Evidence or action |
+| --- | --- |
+| What improved? | E5 with machine translation only for the reader gained 35 exact supported answers and lost four. Translating both stages lost eight. The analyst can now verify a filtered export against its whole cohort. |
+| What is still unresolved? | The strongest automatic path produced only 40/295 correct answers. The 30 references absent from their passages and 11 normalized Kiswahili questions overlapping earlier work limit interpretation. |
+| Which data are retired? | All inspected AfriQA cases, the earlier TyDi results and the archive challenges. Reuse as diagnostics only. Keep any new evaluation separate. |
+| What should happen next? | Inspect cases 9, 82, 137 and 275 with independent bilingual reviewers. Test intent and name preservation on separate development questions. Lock fresh confirmation data, power and service budgets before scoring. The transit study still needs real authoring and authorized workload tests. |
+
+The local verifier completed 21 checks twice including 162 tests. Source manifest SHA-256 `909bdea5130ae17d4814e259ace1b1a1cd3d1fd8b2960e6e0ccd14f2831dab87`. Rebuild the seven gate records in `build/verification.json`. They cover the offline checks. Hosted CI, the CPU model runs and browser tests have separate scopes.
+
+The first model run and an isolated same-host replay reproduced all 4,130 outcomes. Both raw and compact files matched byte for byte. SQL independently checked source and span outcomes. The public and local-only reports passed offline Chromium checks across five widths from 320 to 1,280 pixels. Each width covered 32 translation comparisons, 172 confidence settings, keyboard navigation and exports. An altered review returned 3. Browser/Python parity covered 440 service controls. The native reference comparison covered 200 inputs.
+
+## Prior verification
+
 The repository contains a working offline fixture, an external case comparison CLI, the model and data experiments, and the [measured results](results.md). Resume with `python3 tools/verify.py`. The verifier records hashes for the exact local controls. The latest hosted status is available in [GitHub Actions](https://github.com/eugeneabongo9-cmyk/kipimo-replay/actions/workflows/controls.yml).
 
 | Area | Executed check | Independent challenge |
@@ -17,7 +36,7 @@ The repository contains a working offline fixture, an external case comparison C
 | Selective QA | 1,800 public questions in four development and challenge groups, then 150 separate pilot questions | Source suppression, SQLite span checks, scalar probability replay and per-family bootstrap |
 | Interval reliability | Enumerated 12 hypothetical answer rates and sample-size combinations | Compared 60,000 simulated samples to the exact enumeration |
 
-## Current decision · 29 December 2026
+## Confidence study · 29 December 2026
 
 **HOLD.** The [confidence study](confidence.md) preserved the [original protocol](https://github.com/eugeneabongo9-cmyk/kipimo-replay/commit/759c99abdbeaf16fb9106032751abccd9963ed3e) and a [separate pilot protocol](https://github.com/eugeneabongo9-cmyk/kipimo-replay/commit/5318189d5fa92d3c8c90e05401f4f1a48bb00390). The first policy changed no answers. The pilot avoided 65 unsupported E5 answers while leaving 85. It is too small to support release. Both cohorts are retired from confirmation. The public QA task does not represent rider requests.
 
@@ -39,7 +58,7 @@ The [v2 protocol](../research/field_protocol.json) was published in [2724ee2](ht
 
 The v2 local verification covered 91 offline tests, 7 numerical study checks, 200 randomized C++ comparisons, three viewport widths and the full field audit. A second source copy with an empty vector cache and a different hash seed reproduced both prediction files byte for byte using the same pinned model files on this host. Fresh training of the original synthetic model produced different weights and 636/640 correct answers. The earlier 638/640 result remains a historical observation.
 
-## Resume
+## Earlier study commands
 
 Start with `python3 tools/verify.py`. Run `python3 -m research.pilot` for the paired audit and `python3 -m research.interval_check --verify` for the coverage stress test. With the [pinned CPU environment and assets](confidence.md#independent-checks-and-reproduction), run `make confidence PYTHON=python` to regenerate the two confidence studies.
 
