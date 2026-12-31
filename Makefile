@@ -50,3 +50,10 @@ confidence:
 	cmp build/selective/selective.json evidence/selective.json
 	cmp build/selective/pilot.json evidence/pilot.json
 	$(PYTHON) -m research.pilot
+
+.PHONY: afriqa
+afriqa:
+	$(PYTHON) -m research.afriqa_run predict
+	$(PYTHON) -m research.afriqa_run audit
+	cmp build/afriqa/afriqa.json evidence/afriqa.json
+	$(PYTHON) -m research.afriqa_run local

@@ -20,6 +20,7 @@ INCLUDE = [
     ".github/workflows/controls.yml",
     "Makefile",
     "requirements-field.txt",
+    "requirements-afriqa.txt",
     "requirements-research.txt",
     "tools/verify.py",
     "tools/check_report.py",
@@ -76,7 +77,7 @@ def execute(base, name, args, expected, marker, checks, seed):
     if name == "tests":
         match = re.search(r"Ran (\d+) tests?", output)
         check(
-            match and int(match.group(1)) >= 143 and "skipped=" not in output,
+            match and int(match.group(1)) >= 162 and "skipped=" not in output,
             "baseline tests missing or skipped",
         )
     checks.append(
@@ -176,6 +177,44 @@ def exercise(base, seed):
         ["-m", "research.interval_check", "--verify"],
         0,
         "PASS · interval stress test",
+        checks,
+        seed,
+    )
+    execute(
+        base,
+        "AfriQA recount",
+        ["-m", "research.afriqa"],
+        0,
+        "PASS · AfriQA paired evidence verified",
+        checks,
+        seed,
+    )
+    execute(
+        base,
+        "reader replacement",
+        ["-m", "research.afriqa", "--gate", "01"],
+        2,
+        "e5 01 BLOCK 4 losses",
+        checks,
+        seed,
+    )
+    # Challenge pairing directly, even if the manifest were recomputed.
+    translation_fault = """import json
+from research.afriqa import HISTORY, validate
+rows=json.loads(HISTORY.read_text())["rows"]
+rows[0]["e5"]=rows[0]["e5"][:-1]
+try:
+    validate(rows)
+except ValueError as error:
+    print(error)
+    raise SystemExit(3)
+raise RuntimeError("Missing translation observation accepted")"""
+    execute(
+        base,
+        "missing translation",
+        ["-c", translation_fault],
+        3,
+        "Malformed cell code",
         checks,
         seed,
     )
@@ -298,16 +337,16 @@ def gate_records(frozen, direct, isolated):
         ),
         (
             "G3",
-            "confidence study",
-            "missing cell",
-            "Recompute paired bounds and reject broken pairing",
+            "AfriQA recount",
+            "missing translation",
+            "Recompute translation contrasts and reject broken pairing",
             "Shared document pools limit inference",
         ),
         (
             "G4",
-            "net loss",
             "case loss",
-            "Distinguish net gains from individual regressions",
+            "reader replacement",
+            "Veto masked losses on exported cases and the paired machine reader",
             "Descriptive controls only",
         ),
         (
@@ -340,6 +379,7 @@ def gate_records(frozen, direct, isolated):
                 "exit_codes": [c["actual"] for c in checks],
                 "artifact_paths": [
                     "build/verification.json",
+                    "evidence/afriqa.json",
                     *["build/" + p for p in ARTIFACTS],
                 ],
                 "status": "PASS",

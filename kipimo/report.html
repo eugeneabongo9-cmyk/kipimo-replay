@@ -177,13 +177,111 @@ td:first-child,th:first-child{text-align:left}
 #upgrade-path{min-width:0;max-width:100%}
 @media(max-width:930px){.conf-board,.conf-mix{grid-template-columns:1fr}.conf-mix{gap:16px}.conf-metrics strong{font-size:23px}}
 @media(max-width:560px){.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px}.tabs button{font-size:12px;padding:8px 0;line-height:1.3}.conf-metrics{gap:7px}.conf-metrics strong{font-size:18px}.conf-metrics div:last-child{grid-column:1/-1;flex-direction:row;align-items:center}.conf-metrics{grid-template-columns:1fr 1fr}.conf-rule .select{width:auto}.stack-legend{gap:4px 9px}#benefit-box{padding:18px;flex-direction:column;align-items:start;gap:7px}#confidence-lab .caption{font-size:9px}}
+/* AfriQA crossed question forms */
+.tabs{flex-wrap:wrap}
+.tr-board{grid-template-columns:1.25fr 1fr}
+.tr-filters,.tr-filters label,.tr-legend,.tr-main,#tr-groups{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tr-filters{padding-bottom:17px;gap:12px 24px}
+.tr-filters label{font-size:13px;font-weight:550}
+#tr-reset{margin-left:auto;color:var(--green)}
+.tr-legend{margin:13px 0 15px;color:var(--sub);font-size:12px}
+.tr-legend span::before{content:"";display:inline-block;margin-right:5px;width:10px;height:10px;border-radius:3px;background:#007659}
+.tr-legend span+span::before{background:#9eb7b6}
+#tr-options{display:grid;gap:5px}
+#tr-options button{display:grid;grid-template-columns:120px minmax(24px,1fr) 38px;gap:12px;align-items:center;width:100%;padding:10px;text-align:left;border:1px solid transparent;font-size:14px;border-radius:8px}
+#tr-options button:hover,#tr-options button[aria-pressed=true]{background:#edf8f2;border-color:#7fb9a6}
+#tr-options b{text-align:right;font-size:18px;font-variant-numeric:tabular-nums}
+.tr-bars{height:13px;background:#e9efed;border-radius:3px;display:flex;overflow:hidden}
+.tr-bars i{background:#007659}.tr-bars i+i{background:#9eb7b6}
+.tr-review{background:#153639;border-color:#153639;color:white;display:flex;flex-direction:column}
+#tr-verdict{color:#ffcebb;background:#583831;font-weight:700}
+#tr-verdict.neutral{color:#c9efe4;background:#285255}
+.tr-main{font-size:44px;font-weight:500;line-height:1.17;margin:14px 0;color:#c8ddda;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.tr-main strong{color:white}.tr-main span:last-child{font-size:14px;letter-spacing:0;align-self:end;margin-bottom:6px}
+.tr-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #406061;border-bottom:1px solid #406061;padding:12px 0;gap:6px;margin:0 0 15px}
+.tr-stats span{font-size:13px;color:#d2e2df}.tr-stats strong{display:block;font-size:24px;letter-spacing:-.45px}
+#tr-gain{color:var(--mint)}#tr-loss{color:#ffbaa2}
+#tr-reason{font-size:15px}#tr-caveat{font-size:13px;color:#c9dcd8;padding-top:12px}
+#tr-export{color:#fff;background:#173c3f}
+#tr-groups{gap:6px;margin:14px 0 18px}
+#tr-groups button{border:1px solid var(--line);padding:7px 12px;font-size:13px}
+#tr-groups [aria-pressed=true]{background:#183a3e;color:white;border-color:#183a3e}
+#tr-case-nav{justify-content:flex-start;gap:12px}
+#tr-case-nav div{margin-left:auto}#tr-case-nav button{padding:4px 12px;font-size:20px}
+#tr-id{min-width:144px}
+#translation button:disabled{opacity:.5;cursor:default}
+.tr-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 12px}
+.tr-cards div{border-radius:9px;padding:14px;background:#f2f5f4;border:1px solid transparent}
+.tr-cards div.is-active{border-color:#5b897d}
+.tr-cards div.pass{background:#e4f6eb}
+.tr-cards b{display:block;margin-top:8px;font-size:15px}
+#tr-details p,#tr-private p,.tr-method p{font-size:14px;margin:9px 0}
+#tr-private blockquote{margin:12px 0 0;padding:14px;background:#f2f5f4;border-left:3px solid var(--green)}
+#tr-private{overflow-wrap:anywhere}
+.tr-method{margin-top:18px}
+.tr-method summary{cursor:pointer;font-weight:650}
+.tr-method p{color:var(--sub)}
+#tr-inference{color:var(--ink);margin-top:14px}
+@media(max-width:930px){.tr-board{grid-template-columns:1fr}.tr-cards{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 5px}.tabs button{padding:10px 2px}.tr-filters{display:grid;gap:7px;grid-template-columns:1fr 1fr}.tr-filters label{display:grid;gap:5px;min-width:0}.tr-filters .select{min-width:0;width:100%;padding:9px 6px;font-size:13px}#tr-reset{grid-column:1/-1;padding:4px 0}.tr-legend{gap:4px 10px}.tr-cards .caption{letter-spacing:0}.tr-cards div{padding:10px}.tr-cards b{font-size:14px}#tr-options button{grid-template-columns:98px minmax(20px,1fr) 28px;gap:7px;padding:10px 6px;font-size:13px}#tr-options b{font-size:15px}#translation .switch{width:100%}#translation .switch button{flex:1;padding:10px 2px;font-size:13px}#tr-info{order:3;width:100%}#tr-id{width:auto}#tr-case-nav{gap:4px}#tr-case-nav button{padding:4px 8px}.tr-main{font-size:37px}}
+@media(max-width:395px){.tr-filters{grid-template-columns:1fr}.tr-cards{gap:6px}.tr-stats span{font-size:12px}}
 </style>
 </head>
 <body>
 <header><div class="wrap head"><div class="brand"><svg viewBox="0 0 32 32" class="mark" aria-hidden="true"><path d="M4 3h6v26H4zm9 11L23 3h8L20 14zm0 4h7l11 11h-8z" fill="#b4ecd2"/></svg>Kipimo <span>Replay</span></div><button class="primary" id="open">Build specification</button></div></header>
 <main class="wrap">
-<nav class="tabs" aria-label="Analysis view"><button id="confidence-lab-tab" aria-pressed="true">Answer or abstain</button><button id="lab-tab" aria-pressed="false">Try a trip</button><button id="replay-tab" aria-pressed="false">Trace replay</button><button id="results-tab" aria-pressed="false">Model studies</button><button id="field-tab" aria-pressed="false">Field trials</button></nav>
-<section id="confidence-lab" aria-labelledby="conf-title">
+<nav class="tabs" aria-label="Analysis view"><button id="translation-tab" aria-pressed="true">Translation study</button><button id="confidence-lab-tab" aria-pressed="false">Answer or abstain</button><button id="lab-tab" aria-pressed="false">Try a trip</button><button id="replay-tab" aria-pressed="false">Trace replay</button><button id="results-tab" aria-pressed="false">Model studies</button><button id="field-tab" aria-pressed="false">Field trials</button></nav>
+<section id="translation" aria-labelledby="tr-title">
+<div class="hero">
+<div><div class="eyebrow">AfriQA &nbsp; / &nbsp; Kiswahili questions · English sources</div>
+<h1 id="tr-title">Where does translation help?</h1>
+<p>Follow the same question through search and reading. A correct answer needs both the right passage and the exact English answer.</p></div>
+<div class="switch" role="group" aria-label="Retrieval method">
+<button id="tr-e5" aria-pressed="true">E5 · Semantic</button><button id="tr-bm25" aria-pressed="false">BM25 · Keyword</button>
+</div></div>
+<div class="tr-filters">
+<label>English wording <select id="tr-arm" class="select"><option value="mt">Machine · OPUS-MT</option><option value="human">Human · AfriQA</option></select></label>
+<label>Questions <select id="tr-scope" class="select"><option value="all">All questions</option><option value="extractable">Extractable references</option></select></label>
+<button id="tr-reset">Reset</button>
+</div>
+<div class="board tr-board">
+<article class="panel tr-stage">
+<div class="row"><h2>Compare four paths</h2><span class="caption" id="tr-denom"></span></div>
+<div class="tr-legend"><span>Correct answer</span><span>Right source, no exact answer</span></div>
+<div id="tr-options" role="group" aria-label="Where to use English wording"></div>
+<p class="help">Choose a row to compare it with the original Kiswahili question. The reader sees the same passage for each wording of a given search.</p>
+</article>
+<article class="panel tr-review" aria-live="polite" aria-atomic="true">
+<div class="row"><h2 id="tr-pick"></h2><span class="badge" id="tr-verdict"></span></div>
+<div class="tr-main"><span id="tr-base"></span><span aria-hidden="true">→</span><strong id="tr-answer"></strong><span>correct</span></div>
+<div class="tr-stats">
+<div><span>Gained</span><strong id="tr-gain"></strong></div>
+<div><span>Lost</span><strong id="tr-loss"></strong></div>
+<div><span>Net change</span><strong id="tr-net"></strong></div>
+</div>
+<p id="tr-reason"></p>
+<p id="tr-caveat"></p>
+</article>
+</div>
+<article class="panel tr-inspect">
+<div class="row"><h2>Review individual questions</h2><button id="tr-export">Export review JSON</button></div>
+<div id="tr-groups" role="group" aria-label="Filter questions by result"></div>
+<div id="tr-case-nav" class="row">
+<select id="tr-id" class="select" aria-label="AfriQA question ID"></select>
+<span id="tr-info" class="description"></span>
+<div><button id="tr-prev" aria-label="Previous question">←</button><button id="tr-next" aria-label="Next question">→</button></div>
+</div>
+<div id="tr-details" aria-live="polite"></div>
+<div id="tr-private"></div>
+<p class="help" id="tr-policy"></p>
+</article>
+<details class="panel tr-method" open><summary>What the evidence supports</summary>
+<p id="tr-inference"></p><p id="tr-limit"></p>
+<p id="tr-math"></p>
+</details>
+<p class="foot">Ogundepo et al. · AfriQA Swahili gold passages, test split. This study measures English extraction. It does not test writing an answer in Kiswahili. The offline report sends no requests.</p>
+</section>
+<section id="confidence-lab" aria-labelledby="conf-title" hidden>
 <div class="hero">
 <div><div class="eyebrow">TyDi QA &nbsp; / &nbsp; Two source removal studies</div>
 <h1 id="conf-title">When should AI stay silent?</h1>

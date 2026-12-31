@@ -6,12 +6,123 @@ import tempfile
 from pathlib import Path
 
 from kipimo.compare import compare
+from research.afriqa_review import confirm
 from research.assets import ROOT
 
 
 def require(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+def check_translation(page, get, text, width_check, local):
+    sample = json.loads((ROOT / "evidence/afriqa.json").read_text())
+    require(get("translation").is_visible(), "Missing translation study")
+    require(
+        text("tr-answer") == "40" and text("tr-loss") == "4",
+        "Wrong translation comparison",
+    )
+    width_check()
+    get("tr-next").focus()
+    page.keyboard.press("Enter")
+    require(get("tr-id").input_value() == "82", "Keyboard review")
+    get("tr-prev").click()
+    require(get("tr-id").input_value() == "9", "Review order")
+    if local:
+        require(get("tr-private").locator("mark").count() == 1, "Missing local span")
+        expected = json.loads((ROOT / "build/afriqa/events.json").read_text())
+        row = next(item for item in expected if item["id"] == 9)
+        src = row["ranked"]["e5"][0]
+        _, _, a, b = next(x for x in row["spans"] if x[:2] == [1, src])
+        from research.afriqa_run import inputs
+        from research.field_qa import digest
+
+        body = next(r["context"] for r in inputs() if digest(r["context"]) == src)
+        require(
+            get("tr-private").locator("mark").text_content() == body[a:b],
+            "Wrong highlighted text",
+        )
+    else:
+        require(
+            not text("tr-private")
+            and not page.evaluate(
+                "'local' in JSON.parse(document.getElementById('benchdata').textContent).translation"
+            ),
+            "Raw data in public report",
+        )
+    with page.expect_download() as download:
+        get("tr-export").click()
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "review.json"
+        download.value.save_as(path)
+        review = json.loads(path.read_text())
+        require(
+            review["events_sha256"] == sample["events_sha256"]
+            and review["production"] == "HOLD"
+            and review["comparison"] == "Block"
+            and review["filter"] == "loss"
+            and [r["id"] for r in review["selected_cases"]] == [9, 82, 137, 275],
+            "Wrong review export",
+        )
+        require(
+            all(
+                set(r) == {"id", "family", "reference", "change", "results"}
+                for r in review["selected_cases"]
+            ),
+            "Unexpected raw fields",
+        )
+    require(confirm(sample, review) == ("BLOCK", 4), "Incorrect exported gate")
+    for method in ("e5", "bm25"):
+        get("tr-" + method).click()
+        for mode, positions in [("mt", [0, 1, 2, 3]), ("human", [0, 4, 5, 6])]:
+            get("tr-arm").select_option(mode)
+            for cohort in ("all", "extractable"):
+                get("tr-scope").select_option(cohort)
+                rows = [
+                    r[method]
+                    for r in sample["rows"]
+                    if cohort == "all" or r["label"] != "absent"
+                ]
+                for pos, cell in zip(positions, ("00", "10", "01", "11"), strict=True):
+                    get("tr-path-" + cell).click()
+                    counts = [
+                        sum(r[pos] == "Y" for r in rows),
+                        sum(r[0] != "Y" and r[pos] == "Y" for r in rows),
+                        sum(r[0] == "Y" and r[pos] != "Y" for r in rows),
+                    ]
+                    require(
+                        [int(text("tr-" + k)) for k in ("answer", "gain", "loss")]
+                        == counts,
+                        "Translation browser count differs from compact rows",
+                    )
+                    require(
+                        get("tr-denom").text_content() == f"{len(rows)} questions",
+                        "Wrong translation denominator",
+                    )
+                    require(
+                        get("tr-verdict").text_content()
+                        == (
+                            "Control"
+                            if cell == "00"
+                            else "Reference"
+                            if mode == "human"
+                            else "Block"
+                        ),
+                        "Reference used as deployment evidence",
+                    )
+                    width_check()
+    get("tr-path-00").click()
+    get("tr-groups").locator("button").first.click()
+    require(
+        get("tr-id").is_disabled() and "no cases" in text("tr-details"),
+        "Empty case state",
+    )
+    get("tr-reset").click()
+    require(get("tr-id").input_value() == "9", "Reset translation study")
+    get("tr-path-11").click()
+    get("tr-id").select_option("69")
+    require("Restoring Kiswahili search" in text("tr-details"), "Wrong repair")
+    get("confidence-lab-tab").click()
 
 
 def inspect(page, width, report):
@@ -39,6 +150,7 @@ def inspect(page, width, report):
             "Viewport overflow",
         )
 
+    check_translation(page, get, text, width_check, report.name == "private.html")
     require(get("confidence-lab").is_visible(), "Missing report")
     width_check()
     require(text("method-delta") == "16.0 fewer", "Default search difference")
@@ -170,7 +282,7 @@ def inspect(page, width, report):
         width,
         "px",
         total,
-        "settings; navigation, case export and keyboard",
+        "threshold settings, 32 translation views, navigation, exports and keyboard",
         flush=True,
     )
 

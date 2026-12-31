@@ -6,7 +6,7 @@ import json
 from .replay import ROOT, fixture
 
 
-def render(bad, fix, path):
+def render(bad, fix, path, *, local=None):
     data = {
         "candidate": bad,
         "repair": fix,
@@ -22,15 +22,17 @@ def render(bad, fix, path):
     result = page.replace("%%PAYLOAD%%", encoded).replace(
         "%%PROMPT%%", html.escape(prompt)
     )
-    bench = json.dumps(study_data(), ensure_ascii=True, sort_keys=True).replace(
-        "<", "\\u003c"
-    )
+    study = study_data()
+    if local is not None:
+        study["translation"]["local"] = local
+    bench = json.dumps(study, ensure_ascii=True, sort_keys=True).replace("<", "\\u003c")
     compiled = (ROOT / "explorer/index.js").read_text(encoding="utf8")
-    result = result.replace("%%STUDY%%", bench).replace("%%EXPLORER%%", compiled)
+    result = result.replace("%%EXPLORER%%", compiled).replace("%%STUDY%%", bench)
     path.write_text(result, encoding="utf8")
 
 
 def study_data():
+    from research.afriqa import verified as translation_snapshot
     from research.assets import sha
     from research.field_report import verified
     from research.service_report import verified as service_snapshot
@@ -70,6 +72,7 @@ def study_data():
             }
         )
     return {
+        "translation": {**translation_snapshot(), "overlap": read("afriqa-overlap")},
         "lab": {"config": CONFIG, "evaluation": service_snapshot()},
         "confidence": confidence_data(field),
         "field": {

@@ -1,0 +1,20 @@
+{
+  "evidence/afriqa-overlap.json": "426aeec4516e048aa61df27edd62f834f1a76cd37e166a9f5961a829f0e95451",
+  "evidence/afriqa.json": "3840f43e4744055326858caa1b25e8f999ebca8249679fa1c584a921106fe59b",
+  "requirements-afriqa.txt": "29f665a6f79ccb6e633c99fb9217862bf62adf9e3ed216cc465d878eba5a5661",
+  "requirements-research.txt": "baaff21a621e7b4891d659ed3532e54f0a9c8988664cc18752eb0ac4d3b2e267",
+  "research/afriqa.py": "9287ace6ee5453b6e9c8f9446e7a7fbe210c952719683483308c64454ab8a48c",
+  "research/afriqa.sql": "9d81d2328ba8a87e2c546e9052cda5339ba89b9016298e6c4e9f1bcaf2c7f3b0",
+  "research/afriqa_assets.json": "99dc761d36726023ddc1e8abf83ff5cd17aeca0150b3e923356fecba8e094bf6",
+  "research/afriqa_audit.py": "643114b24d7cba5182c86aa55ef4d37e42f593e65d9561b33f721ac412c4ab4e",
+  "research/afriqa_overlap.py": "02d333afbadc252f5b4d4b63bd7e642f880aaac7ca3451bafbff576d50bae9e0",
+  "research/afriqa_protocol.json": "ecc33be1ac0c0e70025d416d5879d86d50fe8e639411eb78ac6a4691391885fa",
+  "research/afriqa_run.py": "a434e9e10eecbd6d560998774f2eacfa24f1921152d193105245dd8ccdbc1fa9",
+  "research/assets.json": "f14cb467071ed56767abcdab0e9509e552c3cb2b3faedc7f28b2aa6057b81152",
+  "research/assets.py": "9745c7f6bf2f826b9798f8c47ee3c806af0b172f116c3a054571295bc229d067",
+  "research/field_assets.json": "2fcbeca2132e8fbe4cc5aec3ea5ae1fb7ed99aca978b152fd5cf89106915c622",
+  "research/field_qa.py": "857cf54b8351a553b6a50348fd0cdaf0ff0c26821a90581daa92c535f03ad58f",
+  "research/models.py": "3453993b151b40a9209dc1b654f69dd413c23bd8dd01d30f15c43345015ec6ce",
+  "research/retrieval.py": "8a4a651b09d24e4bfcdb4c580287127c99620fbc55330ff27e27ed80f1409df5",
+  "research/selective_run.py": "6664c18e45eeac7461f264627d93eb93cdb989468b288fa46119c77fdd2cfb0a"
+}
