@@ -1,0 +1,15 @@
+{
+  "version": "fixed-review-v1",
+  "prior_evidence": "v7, already inspected. Retrospective design comparison only.",
+  "studies": ["search", "reader"],
+  "orders": ["drop", "old", "new"],
+  "target_percent": 10,
+  "tolerances": [0, 1, 4, 9],
+  "primary_limit": 4,
+  "example_draws": 40,
+  "alpha_denominator": 20,
+  "design": "Fix the targeted prefix before outcomes. Sample without replacement once from the rest. Compare exact detection against the same number of additional ranked reviews. No reranking and no repeated looks.",
+  "scope": "Two separate demonstrations. Never pool outcomes or attribute differences to language. Count losses as Y followed by a non-Y v7 code.",
+  "tests": "Enumerate all draws through size 10 at all loss counts. Require at least 95% marginal coverage, Bonferroni-adjusted for joint plans. Verify every minimum against one fewer draw and an independent finite-population calculation. Include a hidden subgroup loss.",
+  "decision": "Any observed loss blocks. A clean audit stays on hold. Retain the v7 complete-cohort veto, even when the sample is clean."
+}
