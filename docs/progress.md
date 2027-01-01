@@ -1,6 +1,26 @@
 # Verification status
 
-## Current decision · 31 December 2026 · Review priorities
+## Current decision · 1 January 2027 · Fixed review audit
+
+**BLOCK both archived replacements. HOLD for live use.** [Kiswahili and English review designs](review-audit.md) compare equal additional work. In the Kiswahili example the next 96 ranked IDs contained zero of four remaining losses. A uniform draw of 96 had a 91.1% probability of detecting at least one. In English the next 105 included seven, compared with 4.04 expected at random. These are retrospective calculations, with no new human votes or paid trials.
+
+**Resume** with `git status --short --branch`, `python3 tools/verify.py` and `python3 -m research.review_audit`. Open `build/replay.html`. To issue a new synthetic form once, run `python3 -m kipimo.review plan examples/review.json build/round-demo`. Save the emitted fingerprint independently. Keep that first draw. See the [handoff instructions](review-audit.md#run-a-review-with-your-own-case-ids).
+
+The protocol was fixed before this retrospective calculation at SHA-256 `673732add806af39ebbaba2d10a523534e57584afe9c3525f4763ef3bbd7f23e`. The offline source manifest digest was `d148ca79f8039ffc74ee50e26b3fecf23ed124185f6a67886fe9402583ad2c6c`. Both local passes ran 39 checks each, including 225 tests. See `build/verification.json` for per-gate results.
+
+| Gate | Local verification | Limit |
+| --- | --- | --- |
+| G0 | Rebuilt in an isolated directory and compared all tracked verification artifacts | One Linux host |
+| G1 | Validated CSV and JSON inputs. Rejected duplicate keys, extra fields and wrong IDs | Source completeness depends on the custodian |
+| G2 | Audited 2,590 archived predictions in SQL. Recounted all 24 designs and independently checked the probability of a miss | Existing reference labels |
+| G3 | Enumerated every subset through population size ten. A disposable change from strict to inclusive cutoff failed the 19-of-20 test | One fixed checkpoint only |
+| G4 | Clean, loss and incomplete reviews returned 4, 2 and 3. The v7 full-cohort veto remains active | No release approval |
+| G5 | Exercised 10,000 IDs in 20 groups, rejected overflow and checked 200 native ranking comparisons | No live load measurement |
+| G6 | Compared 2,212 planning calculations and 440 service responses with TypeScript. Tested both report views at 320, 390, 768, 960 and 1,280 px and simulated forms at two widths | CI and human evaluation are separate |
+
+**Next evidence needed.** A custodian must freeze a fresh, authorized multilingual comparison, the usual review process, disjoint groups, sample sizes and time budget. Independently adjudicate the complete batch and evaluate the teams' missed losses and effort before choosing an operating rule. The study does not establish customer demand, performance on future traffic or permission to deploy.
+
+## Earlier decision · 31 December 2026 · Review priorities
 
 **BLOCK both replacements. HOLD for live use.** The [new English search comparison](priority.md) gained 95 and lost 13 supported answers across 1,000 questions. The [Kiswahili reader replay](reader.md) gained 69 and lost six across 295. A short review changes which cases appear first. The decision still uses every case.
 

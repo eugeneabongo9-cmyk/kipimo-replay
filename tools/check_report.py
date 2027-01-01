@@ -323,6 +323,157 @@ def check_reader(page, get, text, width_check, local):
     get("translation-tab").click()
 
 
+def check_planner(page, get, text, width_check):
+    """Cross-check every control against fixed evidence and an exported packet."""
+    from kipimo.review import ballot, digest, plan
+    from research.priority import SIGNALS, order
+
+    require(
+        get("planner").is_visible() and text("ra-chance") == "91.1% chance",
+        "Audit default",
+    )
+    cases = json.loads((ROOT / "evidence/priority.json").read_text())["cohorts"]
+    data = json.loads((ROOT / "evidence/review-audit.json").read_text())["results"]
+    for name, runs in data.items():
+        get("ra-" + name).click()
+        for mode, row in runs.items():
+            get("ra-order").select_option(mode)
+            for option in row["plans"]:
+                get("ra-limits").get_by_role(
+                    "button", name=str(option["limit"]), exact=True
+                ).click()
+                require(int(text("ra-value")) == option["draws"], "Planner effort")
+                require(
+                    int(text("ra-observed").split()[0]) == option["ranked_extra_found"],
+                    "Ranked comparison",
+                )
+                require(
+                    int(text("ra-result").split("· ")[1].split()[0])
+                    == option["if_clean"],
+                    "Planner bound",
+                )
+                width_check()
+    get("ra-search").click()
+    get("ra-order").select_option("new")
+    get("ra-draws").fill("40")
+    require(text("ra-result") == "95% upper bound · 15 losses", "English unseen bound")
+    with page.expect_download() as download:
+        get("ra-export").click()
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "batch.json"
+        download.value.save_as(path)
+        batch = json.loads(path.read_text())
+        ids = order(
+            [{k: r[k] for k in SIGNALS} for r in cases["search"]["rows"]], "new"
+        )
+        require(
+            batch
+            == {
+                "batch": "demo-search",
+                "groups": [
+                    {"name": "en", "ids": ids, "targeted": 27, "random": 40, "limit": 9}
+                ],
+            },
+            "Ranked export mismatch",
+        )
+        record = plan(batch)
+        require(
+            len(ballot(batch, record, digest(record))["reviews"]) == 67,
+            "Invalid review handoff",
+        )
+    width_check()
+    get("ra-explore").click()
+    require(
+        text("pq-used") == "67"
+        and get("pq-new").get_attribute("aria-pressed") == "true",
+        "Queue handoff",
+    )
+    get("planner-tab").click()
+    get("ra-custom").click()
+    get("ra-size").fill("20")
+    require(
+        get("ra-export").is_disabled() and get("ra-error").is_visible(),
+        "Invalid batch accepted",
+    )
+    get("ra-target").fill("0")
+    get("ra-limits").get_by_role("button", name="0", exact=True).click()
+    require(text("ra-value") == "19", "Boundary tie")
+    get("ra-draws").focus()
+    page.keyboard.press("ArrowLeft")
+    require(text("ra-result") == "95% upper bound · 1 loss", "Keyboard audit")
+    get("ra-match").click()
+    get("ra-minutes").fill("3")
+    require(text("ra-time") == "57 min total", "Time arithmetic")
+    get("ra-target").fill("20")
+    require(
+        text("ra-left") == "0"
+        and text("ra-n") == "0"
+        and get("ra-draws").is_disabled(),
+        "Census",
+    )
+    get("ra-size").fill("10000")
+    width_check()
+    get("ra-reset").click()
+    get("ra-reader").click()
+    get("priority-tab").click()
+    get("pq-search").click()
+    page.wait_for_selector("#pq-graph svg")
+    print("PASS · 24 audit settings, custom counts, keyboard and review export")
+
+
+def check_review_form(browser):
+    from kipimo.review import prepare, read, score
+
+    frame = read(ROOT / "examples/review.json")
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "cases"
+        pin = prepare(frame, path)
+        record = read(path / "plan.json")
+        for width in (320, 1080):
+            page = browser.new_page(
+                viewport={"width": width, "height": 820}, offline=True
+            )
+            page.goto((path / "review.html").as_uri())
+
+            def get(name, page=page):
+                return page.locator("#" + name)
+
+            require(
+                page.evaluate("document.documentElement.scrollWidth") <= width,
+                "Private form width",
+            )
+            require(get("save").is_disabled(), "Exported incomplete ratings")
+            for i in range(9):
+                get("lost" if i == 8 else "kept").click()
+                if i < 8:
+                    get("next").click()
+            get("back").click()
+            get("blank").click()
+            require(get("save").is_disabled(), "Unresolved case ignored")
+            get("back").click()
+            get("jump").click()
+            require(
+                get("status").inner_text() == "8 / 9", "Did not find unresolved case"
+            )
+            get("kept").focus()
+            page.keyboard.press("Enter")
+            with page.expect_download() as download:
+                get("save").click()
+            file = path / "download.json"
+            download.value.save_as(file)
+            result = score(frame, record, read(file), pin)
+            require(
+                result["decision"] == "BLOCK"
+                and result["observed_losses"] == 1
+                and result["groups"][1]["targeted_losses"]
+                + result["groups"][1]["random_losses"]
+                == 1,
+                "Wrong loss or group on export",
+            )
+            page.close()
+    print("PASS · synthetic private reviews and verified exports at 320 and 1080 px")
+
+
 def inspect(page, width, report):
     problems = []
     page.on("pageerror", lambda error: problems.append(str(error)))
@@ -348,6 +499,7 @@ def inspect(page, width, report):
             "Viewport overflow",
         )
 
+    check_planner(page, get, text, width_check)
     check_priority(page, get, text, width_check, report.name == "local.html")
     check_reader(page, get, text, width_check, report.name == "reader-local.html")
     check_translation(page, get, text, width_check, report.name == "private.html")
@@ -557,6 +709,7 @@ def main():
         )
         try:
             check_ballot(browser)
+            check_review_form(browser)
             for width in (1280, 960, 768, 390, 320):
                 page = browser.new_page(
                     viewport={"width": width, "height": 900}, offline=True

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Kipimo · Private case review</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.55 system-ui,sans-serif;margin:0;color:#193333;background:#f3f6f2}
+header{background:#142c30;color:white;padding:20px 6%;letter-spacing:-.4px;font-size:21px}
+header span{color:#afe8cb}
+main{width:min(92%,630px);margin:36px auto}
+p{color:#4f6566;margin:8px 0 18px}h1{font-size:clamp(25px,5vw,34px);line-height:1.2;letter-spacing:-.03em;margin:0}
+aside,section{border:1px solid #d2dfdb;padding:clamp(16px,4vw,27px);border-radius:17px;background:white}
+nav,.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+button,select{background:white;color:inherit;font:600 15px system-ui;border:1px solid #b0c5c0;border-radius:9px;padding:12px;cursor:pointer}
+button:disabled{opacity:.48;cursor:auto}
+button:focus-visible,select:focus-visible{outline:3px solid #3679d9;outline-offset:3px}
+button[aria-pressed=true],#save{background:#006549;color:white;border-color:#006549}
+#lost[aria-pressed=true]{background:#a23924;border-color:#a23924}
+#group{color:#006549;font:600 14px ui-monospace,monospace;overflow-wrap:anywhere}
+#case{font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:-.03em;overflow-wrap:anywhere}
+#choices{display:grid;gap:10px;margin:15px 0 21px}
+#choices button{text-align:left}
+progress{display:block;width:100%;accent-color:#057055;margin:6px 0 22px}
+aside{margin-top:14px;font-size:14px;background:#e2f2e8;border:none}
+small{color:#516763;overflow-wrap:anywhere;display:block;margin:17px 0}
+#jump{max-width:100%}#status{font-size:14px}
+</style>
+</head>
+<body>
+<header><b>Kipimo</b> <span>/ Private review</span></header>
+<main>
+<h1>Did the update lose a correct answer?</h1>
+<p>Look up each ID in your own system. Apply the same question, evidence and rubric to both versions. Leave unresolved cases blank.</p>
+<div class="row"><strong id="count" aria-live="polite"></strong><button id="jump">Next unfinished</button></div>
+<progress id="progress" aria-label="Completed reviews"></progress>
+<section>
+<div aria-live="polite"><div id="group"></div><b id="case"></b></div>
+<div role="group" id="choices" aria-label="Did the update lose a correct answer?">
+<button id="lost">Yes · Only the original was correct</button>
+<button id="kept">No · No correct answer was lost</button>
+<button id="blank">Unsure · Leave for follow-up</button>
+</div>
+<nav><button id="back">Previous</button><span id="status"></span><button id="next">Next</button></nav>
+</section>
+<aside><b>Keep this tab open while you review.</b>
+<p>Choices live only in this tab. Finish every case to export the judgments. The file contains the plan fingerprint, group names, IDs and yes or no decisions.</p>
+<button disabled id="save">Export judgments</button>
+</aside>
+<small id="pin"></small>
+</main>
+<script id="packet" type="application/json">%%RATINGS%%</script>
+<script>
+const get=id=>document.getElementById(id);
+const packet=JSON.parse(get('packet').textContent), rows=packet.reviews;
+let index=0, done=0;
+get("pin").textContent="Plan · "+packet.plan_sha256;
+get("progress").max=rows.length;
+const choices={lost:true,kept:false,blank:null};
+function show() {
+  const row=rows[index];
+  get("count").textContent=done+" of "+rows.length+" reviewed";
+  get("group").textContent=row.group;
+  get("case").textContent="Case "+row.id;
+  get("progress").value=done;
+  get("status").textContent=(index+1)+" / "+rows.length;
+  for(const [name,value] of Object.entries(choices)){
+    get(name).setAttribute("aria-pressed",String(row.loss===value));
+  }
+  get("next").disabled=index===rows.length-1;
+  get("back").disabled=index===0;
+  get("save").disabled=done!==rows.length;
+  get("jump").disabled=done===rows.length;
+}
+for(const [name,value] of Object.entries(choices)){
+  get(name).onclick=()=>{
+    done+=Number(value!==null)-Number(rows[index].loss!==null);
+    rows[index].loss=value;
+    show();
+  };
+}
+get("back").onclick=()=>{index--; show()};
+get("next").onclick=()=>{index++; show()};
+get("jump").onclick=()=>{
+  for(let j=1;j<=rows.length;j++){
+    const i=(index+j)%rows.length;
+    if(rows[i].loss===null){index=i;show();return}
+  }
+};
+get("save").onclick=()=>{
+  if(rows.some(row=>row.loss===null))return;
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(packet)],{type:"application/json"}));
+  a.download="judgments-"+packet.plan_sha256.slice(0,12)+".json";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+show();
+</script>
+</body>
+</html>

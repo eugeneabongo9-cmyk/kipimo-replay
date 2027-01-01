@@ -173,7 +173,8 @@
   Translation.mount(bench.translation);
   ReaderLab.mount(bench.readerStudy);
   Priority.mount(bench.priority,bench.readerStudy.rows.map(r=>r.id));
-  const tabs=["priority","reader","translation","confidence-lab","lab","replay","results","field"];
+  Planner.mount(bench.priority);
+  const tabs=["planner","priority","reader","translation","confidence-lab","lab","replay","results","field"];
   for(const id of tabs){
     get(id+"-tab").addEventListener("click",()=>{
       for(const part of tabs){

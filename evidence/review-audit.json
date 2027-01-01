@@ -1,0 +1,317 @@
+{
+  "input_sha256": "ef25238849e6812b6621b270f67094723c4a624e397e0cbbc6e4bfd15cee7a8a",
+  "production": "HOLD",
+  "protocol_sha256": "673732add806af39ebbaba2d10a523534e57584afe9c3525f4763ef3bbd7f23e",
+  "results": {
+    "reader": {
+      "drop": {
+        "changed": 237,
+        "decision": "BLOCK",
+        "if_40_clean": 13,
+        "known_remaining": 4,
+        "plans": [
+          {
+            "draws": 203,
+            "fewer": 1,
+            "if_clean": 0,
+            "limit": 0,
+            "random_expected_found": 3.812207,
+            "random_miss_all": 2.5189e-06,
+            "ranked_extra_found": 4,
+            "ranked_remaining": 0
+          },
+          {
+            "draws": 165,
+            "fewer": 2,
+            "if_clean": 1,
+            "limit": 1,
+            "random_expected_found": 3.098592,
+            "random_miss_all": 0.0023339536,
+            "ranked_extra_found": 3,
+            "ranked_remaining": 1
+          },
+          {
+            "draws": 96,
+            "fewer": 5,
+            "if_clean": 4,
+            "limit": 4,
+            "random_expected_found": 1.802817,
+            "random_miss_all": 0.0889261168,
+            "ranked_extra_found": 0,
+            "ranked_remaining": 4
+          },
+          {
+            "draws": 54,
+            "fewer": 10,
+            "if_clean": 9,
+            "limit": 9,
+            "random_expected_found": 1.014085,
+            "random_miss_all": 0.3075114192,
+            "ranked_extra_found": 0,
+            "ranked_remaining": 4
+          }
+        ],
+        "remainder": 213,
+        "targeted": 24,
+        "targeted_losses": 2
+      },
+      "new": {
+        "changed": 237,
+        "decision": "BLOCK",
+        "if_40_clean": 13,
+        "known_remaining": 6,
+        "plans": [
+          {
+            "draws": 203,
+            "fewer": 1,
+            "if_clean": 0,
+            "limit": 0,
+            "random_expected_found": 5.71831,
+            "random_miss_all": 1.7e-09,
+            "ranked_extra_found": 6,
+            "ranked_remaining": 0
+          },
+          {
+            "draws": 165,
+            "fewer": 2,
+            "if_clean": 1,
+            "limit": 1,
+            "random_expected_found": 4.647887,
+            "random_miss_all": 0.000101579,
+            "ranked_extra_found": 5,
+            "ranked_remaining": 1
+          },
+          {
+            "draws": 96,
+            "fewer": 5,
+            "if_clean": 4,
+            "limit": 4,
+            "random_expected_found": 2.704225,
+            "random_miss_all": 0.0258890535,
+            "ranked_extra_found": 3,
+            "ranked_remaining": 3
+          },
+          {
+            "draws": 54,
+            "fewer": 10,
+            "if_clean": 9,
+            "limit": 9,
+            "random_expected_found": 1.521127,
+            "random_miss_all": 0.1688511588,
+            "ranked_extra_found": 0,
+            "ranked_remaining": 6
+          }
+        ],
+        "remainder": 213,
+        "targeted": 24,
+        "targeted_losses": 0
+      },
+      "old": {
+        "changed": 237,
+        "decision": "BLOCK",
+        "if_40_clean": 13,
+        "known_remaining": 4,
+        "plans": [
+          {
+            "draws": 203,
+            "fewer": 1,
+            "if_clean": 0,
+            "limit": 0,
+            "random_expected_found": 3.812207,
+            "random_miss_all": 2.5189e-06,
+            "ranked_extra_found": 3,
+            "ranked_remaining": 1
+          },
+          {
+            "draws": 165,
+            "fewer": 2,
+            "if_clean": 1,
+            "limit": 1,
+            "random_expected_found": 3.098592,
+            "random_miss_all": 0.0023339536,
+            "ranked_extra_found": 2,
+            "ranked_remaining": 2
+          },
+          {
+            "draws": 96,
+            "fewer": 5,
+            "if_clean": 4,
+            "limit": 4,
+            "random_expected_found": 1.802817,
+            "random_miss_all": 0.0889261168,
+            "ranked_extra_found": 2,
+            "ranked_remaining": 2
+          },
+          {
+            "draws": 54,
+            "fewer": 10,
+            "if_clean": 9,
+            "limit": 9,
+            "random_expected_found": 1.014085,
+            "random_miss_all": 0.3075114192,
+            "ranked_extra_found": 2,
+            "ranked_remaining": 2
+          }
+        ],
+        "remainder": 213,
+        "targeted": 24,
+        "targeted_losses": 2
+      }
+    },
+    "search": {
+      "drop": {
+        "changed": 261,
+        "decision": "BLOCK",
+        "if_40_clean": 15,
+        "known_remaining": 9,
+        "plans": [
+          {
+            "draws": 223,
+            "fewer": 1,
+            "if_clean": 0,
+            "limit": 0,
+            "random_expected_found": 8.576923,
+            "random_miss_all": 0.0,
+            "ranked_extra_found": 9,
+            "ranked_remaining": 0
+          },
+          {
+            "draws": 182,
+            "fewer": 2,
+            "if_clean": 1,
+            "limit": 1,
+            "random_expected_found": 7.0,
+            "random_miss_all": 7.416e-07,
+            "ranked_extra_found": 9,
+            "ranked_remaining": 0
+          },
+          {
+            "draws": 105,
+            "fewer": 5,
+            "if_clean": 4,
+            "limit": 4,
+            "random_expected_found": 4.038462,
+            "random_miss_all": 0.0041309672,
+            "ranked_extra_found": 7,
+            "ranked_remaining": 2
+          },
+          {
+            "draws": 60,
+            "fewer": 10,
+            "if_clean": 9,
+            "limit": 9,
+            "random_expected_found": 2.307692,
+            "random_miss_all": 0.0658089817,
+            "ranked_extra_found": 5,
+            "ranked_remaining": 4
+          }
+        ],
+        "remainder": 234,
+        "targeted": 27,
+        "targeted_losses": 4
+      },
+      "new": {
+        "changed": 261,
+        "decision": "BLOCK",
+        "if_40_clean": 15,
+        "known_remaining": 13,
+        "plans": [
+          {
+            "draws": 223,
+            "fewer": 1,
+            "if_clean": 0,
+            "limit": 0,
+            "random_expected_found": 12.388889,
+            "random_miss_all": 0.0,
+            "ranked_extra_found": 13,
+            "ranked_remaining": 0
+          },
+          {
+            "draws": 182,
+            "fewer": 2,
+            "if_clean": 1,
+            "limit": 1,
+            "random_expected_found": 10.111111,
+            "random_miss_all": 9e-10,
+            "ranked_extra_found": 11,
+            "ranked_remaining": 2
+          },
+          {
+            "draws": 105,
+            "fewer": 5,
+            "if_clean": 4,
+            "limit": 4,
+            "random_expected_found": 5.833333,
+            "random_miss_all": 0.000326407,
+            "ranked_extra_found": 8,
+            "ranked_remaining": 5
+          },
+          {
+            "draws": 60,
+            "fewer": 10,
+            "if_clean": 9,
+            "limit": 9,
+            "random_expected_found": 3.333333,
+            "random_miss_all": 0.0188463481,
+            "ranked_extra_found": 5,
+            "ranked_remaining": 8
+          }
+        ],
+        "remainder": 234,
+        "targeted": 27,
+        "targeted_losses": 0
+      },
+      "old": {
+        "changed": 261,
+        "decision": "BLOCK",
+        "if_40_clean": 15,
+        "known_remaining": 9,
+        "plans": [
+          {
+            "draws": 223,
+            "fewer": 1,
+            "if_clean": 0,
+            "limit": 0,
+            "random_expected_found": 8.576923,
+            "random_miss_all": 0.0,
+            "ranked_extra_found": 9,
+            "ranked_remaining": 0
+          },
+          {
+            "draws": 182,
+            "fewer": 2,
+            "if_clean": 1,
+            "limit": 1,
+            "random_expected_found": 7.0,
+            "random_miss_all": 7.416e-07,
+            "ranked_extra_found": 9,
+            "ranked_remaining": 0
+          },
+          {
+            "draws": 105,
+            "fewer": 5,
+            "if_clean": 4,
+            "limit": 4,
+            "random_expected_found": 4.038462,
+            "random_miss_all": 0.0041309672,
+            "ranked_extra_found": 8,
+            "ranked_remaining": 1
+          },
+          {
+            "draws": 60,
+            "fewer": 10,
+            "if_clean": 9,
+            "limit": 9,
+            "random_expected_found": 2.307692,
+            "random_miss_all": 0.0658089817,
+            "ranked_extra_found": 7,
+            "ranked_remaining": 2
+          }
+        ],
+        "remainder": 234,
+        "targeted": 27,
+        "targeted_losses": 4
+      }
+    }
+  }
+}

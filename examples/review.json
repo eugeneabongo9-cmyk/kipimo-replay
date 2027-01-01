@@ -1,0 +1,7 @@
+{
+  "batch": "support-demo",
+  "groups": [
+    {"name": "en", "targeted": 2, "random": 3, "limit": 1, "ids": [22, 14, 17, 11, 13, 18, 19, 21, 25, 26]},
+    {"name": "sw", "targeted": 1, "random": "auto", "limit": 0, "ids": [42, 33, 27, 51]}
+  ]
+}

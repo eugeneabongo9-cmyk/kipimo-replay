@@ -2,7 +2,7 @@
 
 Kipimo finds questions an AI update starts getting wrong. It replays search and reading separately, compares the cited passages, and helps reviewers decide which changed answers to inspect first. The offline demo includes English and Kiswahili.
 
-[Interactive report](docs/replay.html) · [Review study](docs/priority.md) · [Reader study](docs/reader.md) · [Reproduce](docs/reproduce.md) · [Data and models](docs/data.md) · [Status](docs/progress.md)
+[Interactive report](docs/replay.html) · [Private review guide](docs/review-audit.md) · [Review study](docs/priority.md) · [Reader study](docs/reader.md) · [Reproduce](docs/reproduce.md) · [Data and models](docs/data.md) · [Status](docs/progress.md)
 
 ## Start here
 
@@ -11,6 +11,20 @@ Open the downloaded `docs/replay.html` file in a browser. To rebuild it from sou
 ```sh
 python3 -m kipimo demo
 ```
+
+### How many changes do you need to check?
+
+Open **Audit planner**. In the Kiswahili replay, the first 24 priority checks found two losses. Following the same ranking for another 96 checks found **none of the remaining four**. A uniform random sample of 96 from the remaining 213 changes had a **91.1% chance** of finding at least one. In the English replay, continuing the ranking found seven more against a random expectation of 4.04. These are historical counts and exact sampling calculations. No human judgments were collected.
+
+Choose **My batch** to estimate review hours and the 95% upper bound on missed losses after a clean sample. For several languages at once, use a CSV of group aliases, numeric case IDs and priority flags. The offline form leaves conversations in your existing review system.
+
+```sh
+mkdir -p build
+python3 -m kipimo.review from-csv examples/review.csv --batch support-trial --limit 1 > build/frame.json
+python3 -m kipimo.review plan build/frame.json build/round-01
+```
+
+Keep the printed fingerprint separately. Open `build/round-01/review.html` and follow the [review and verification guide](docs/review-audit.md). The [24 comparisons](evidence/review-audit.json) reproduce with `python3 -m research.review_audit`. Any observed loss blocks the update. A clean sample stays on hold.
 
 ### A higher score hid 13 lost answers
 
@@ -151,7 +165,7 @@ python3 -m kipimo.compare --fail-on-loss examples/candidate.json examples/gain.j
 
 ## Verify the claims
 
-[This hosted run](https://github.com/eugeneabongo9-cmyk/kipimo-replay/actions/runs/52961789299) covers the older v5 study. The new v6 and v7 results were verified locally. The commands below run the offline checks in your checkout.
+[The v7 merge passed hosted checks](https://github.com/eugeneabongo9-cmyk/kipimo-replay/actions/runs/53036214043). Check the latest branch run under [Actions](https://github.com/eugeneabongo9-cmyk/kipimo-replay/actions). The commands below run the offline checks in your checkout.
 
 ```sh
 python3 tools/verify.py
@@ -160,7 +174,7 @@ make native
 python3 -m tools.native_check
 ```
 
-The verifier runs 207 tests plus positive, negative and malformed controls. It repeats the checks from an isolated source copy with a different hash seed, compares output bytes and writes `build/verification.json`. The training command fits the scalar optimizer from frozen feature differences. The native check runs 200 randomized comparisons. CI also rebuilds the TypeScript and checks the published HTML against the generated output.
+The verifier runs 225 tests plus positive, negative and malformed controls. It repeats the checks from an isolated source copy with a different hash seed, compares output bytes and writes `build/verification.json`. The training command fits the scalar optimizer from frozen feature differences. The native check runs 200 randomized comparisons. CI also rebuilds the TypeScript and checks the published HTML against the generated output.
 
 | Gate command | Exit | Expected behavior |
 | --- | ---: | --- |
@@ -179,6 +193,7 @@ The tests can pass while the candidate is correctly rejected. [Run the full rese
 
 ## Source map
 
+- [Private review](kipimo/review.py), [offline form](kipimo/review.html), [independent design check](research/review_audit.py) and [audit planner](explorer/planner.ts)
 - [Review order](research/priority.py), [blind inference](research/priority_run.py), [independent audit](research/priority_audit.py), [SQL evidence](research/priority.sql) and [review explorer](explorer/priority.ts)
 - [Reader inference](research/repair_run.py), [score audit](research/repair_audit.py), [paired analysis](research/repair.py) and [independent ballots](research/reader_review.py)
 - [AfriQA inference](research/afriqa_run.py), [SQL span audit](research/afriqa.sql), [paired decisions](research/afriqa.py), [translation explorer](explorer/translation.ts) and [export verifier](research/afriqa_review.py)

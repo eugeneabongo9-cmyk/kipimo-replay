@@ -14,7 +14,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-ARTIFACTS = ["candidate.json", "repair.json", "replay.html"]
+ARTIFACTS = [
+    "candidate.json",
+    "repair.json",
+    "replay.html",
+    "review-audit.json",
+    "review-plan.json",
+    "review-clean.json",
+    "review-loss.json",
+    "review-missing.json",
+]
 INCLUDE = [
     ".github/prompts/kipimo.prompt.md",
     ".github/workflows/controls.yml",
@@ -30,6 +39,8 @@ INCLUDE = [
     "examples/gain.json",
     "examples/signals.json",
     "examples/repair.json",
+    "examples/review.csv",
+    "examples/review.json",
     "package.json",
     "package-lock.json",
 ]
@@ -79,7 +90,7 @@ def execute(base, name, args, expected, marker, checks, seed):
     if name == "tests":
         match = re.search(r"Ran (\d+) tests?", output)
         check(
-            match and int(match.group(1)) >= 207 and "skipped=" not in output,
+            match and int(match.group(1)) >= 225 and "skipped=" not in output,
             "baseline tests missing or skipped",
         )
     checks.append(
@@ -319,6 +330,106 @@ print("27 queued changes, zero losses in view")"""
             checks,
             seed,
         )
+    execute(
+        base,
+        "review replay",
+        ["-m", "research.review_audit", "--rebuild"],
+        0,
+        "24 fixed plans matched SQL",
+        checks,
+        seed,
+    )
+    check(
+        sha(build / "review-audit.json") == sha(base / "evidence/review-audit.json"),
+        "Published review plans differ from recomputation",
+    )
+    execute(
+        base,
+        "review CSV",
+        [
+            "-m",
+            "kipimo.review",
+            "from-csv",
+            "examples/review.csv",
+            "--batch",
+            "trial",
+            "--limit",
+            "1",
+        ],
+        0,
+        '"batch": "trial"',
+        checks,
+        seed,
+    )
+    # Fixed tape for synthetic QA only. Production draws use OS randomness.
+    plans = """from pathlib import Path
+import json
+from kipimo.review import ballot,digest,read
+frame=read(Path("examples/review.json"))
+record={"schema":"kipimo.review.v1","frame_sha256":digest(frame),"draws":[[0,0,0],[0,0,0]]}
+folder=Path("build")
+pin=digest(record)
+(folder/"review-plan.json").write_text(json.dumps(record))
+form=ballot(frame,record,pin)
+assert len(form["reviews"])==9
+for tag in ("clean","loss","missing"):
+    for r in form["reviews"]:
+        r["loss"]=tag=="loss" and r["group"]=="sw" and r["id"]==42
+    if tag=="missing": form["reviews"].pop()
+    (folder/("review-"+tag+".json")).write_text(json.dumps(form))
+print("Nine scheduled cases, one small-group veto")"""
+    execute(
+        base, "review groups", ["-c", plans], 0, "Nine scheduled cases", checks, seed
+    )
+    pin = hashlib.sha256(
+        json.dumps(
+            json.loads((build / "review-plan.json").read_text()),
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
+    ).hexdigest()
+    for tag, code, message in [
+        ("clean", 4, '"decision": "HOLD"'),
+        ("loss", 2, '"decision": "BLOCK"'),
+        ("missing", 3, "INVALID Wrong or incomplete review packet"),
+    ]:
+        execute(
+            base,
+            "review " + tag,
+            [
+                "-m",
+                "kipimo.review",
+                "verify",
+                "examples/review.json",
+                "build/review-plan.json",
+                "build/review-" + tag + ".json",
+                "--pin",
+                pin,
+            ],
+            code,
+            message,
+            checks,
+            seed,
+        )
+    execute(
+        base,
+        "review summary",
+        [
+            "-m",
+            "kipimo.review",
+            "verify",
+            "examples/review.json",
+            "build/review-plan.json",
+            "build/review-loss.json",
+            "--pin",
+            pin,
+            "--markdown",
+        ],
+        2,
+        "## Kipimo review · BLOCK",
+        checks,
+        seed,
+    )
     paired = ["examples/candidate.json", "examples/gain.json"]
     for flag, code in [([], 0), (["--fail-on-loss"], 2)]:
         execute(
@@ -460,8 +571,8 @@ def gate_records(frozen, direct, isolated):
         (
             "G6",
             "demo",
-            "priority SQL",
-            "Build and independently recount all embedded review orders",
+            "review replay",
+            "Build the report and check all review plans against SQL and an independent probability oracle",
             "Browser and hosted CI are separate checks",
         ),
     ]
@@ -483,6 +594,7 @@ def gate_records(frozen, direct, isolated):
                     "evidence/afriqa.json",
                     "evidence/reader-repair.json",
                     "evidence/priority.json",
+                    "evidence/review-audit.json",
                     "build/no-loss-prefix.json",
                     "build/reordered.json",
                     *["build/" + p for p in ARTIFACTS],

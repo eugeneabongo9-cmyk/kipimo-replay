@@ -350,13 +350,152 @@ td:first-child,th:first-child{text-align:left}
 #pq-ranking button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -2px var(--green)}
 #pq-ranking b{font-weight:650}
 @media(max-width:600px){#pq-ranking{display:grid;gap:1px}#pq-ranking button{justify-content:space-between;padding:8px 0}}
+/* Fixed-batch review planner */
+#planner .hero h1{font-size:clamp(30px,3.7vw,45px)}
+#planner .hero p{max-width:625px}
+.ra-board{grid-template-columns:1.16fr 1fr}
+#planner .row{flex-wrap:wrap;gap:8px}
+#planner .ra-plan{display:flex;flex-direction:column;background:#123b39;color:#f7fffa;border-color:#123b39;position:relative;padding:26px 30px}
+#ra-source{font-size:13px;color:#b8dbd4}
+#ra-count{margin:12px 0 21px;font-size:17px;color:#cae2dc}
+#ra-number{font-size:clamp(51px,6vw,75px);line-height:1.1;letter-spacing:-3px;color:white;margin-right:6px;font-weight:600}
+#ra-bar{height:17px;display:flex;border-radius:5px;overflow:hidden;background:#496c67}
+#ra-first,.ra-legend div:nth-child(1) span:before{background:#ffca7d}
+#ra-part,.ra-legend div:nth-child(2) span:before{background:#67dab5}
+.ra-legend div:nth-child(3) span:before{background:#72958e}
+.ra-legend{display:grid;grid-template-columns:repeat(3,1fr);font-variant-numeric:tabular-nums;margin:16px 0 21px;gap:5px}
+.ra-legend b{display:block;font-size:22px;font-weight:550}
+.ra-legend span{font-size:14px;color:#d2ebe5}
+.ra-legend span:before{display:inline-block;content:"";width:9px;height:9px;margin:0 7px 1px 0;border-radius:50%}
+.ra-bound{border-top:1px solid #41665e;padding-top:19px}
+.ra-bound p{color:#c9e2dc;font-size:14px}
+.ra-bound strong{font-weight:560;font-size:clamp(20px,2.25vw,28px);color:#adf1d5;letter-spacing:-.6px;display:block;margin:3px 0 6px;line-height:1.22}
+#ra-error{color:#ffe0ae;margin:28px 0}
+.ra-choices,.ra-export,.ra-top label{font-size:14px}
+.ra-choices label,#ra-tolerance,.ra-top label{font-weight:550}
+#ra-tolerance{margin-top:15px}
+#ra-limits,.ra-flex{display:flex;gap:8px;align-items:center}
+#ra-limits{margin:10px 0 16px}
+#ra-limits button,#ra-match,#ra-order,.ra-choices input[type=number]{border:1px solid #bfcec8;border-radius:8px;line-height:1.2}
+#ra-limits button{flex:1 1 0;padding:10px 5px;font-size:16px}
+#ra-limits button[aria-pressed=true],#ra-export{background:#04684f;color:white;border-color:#04684f}
+#ra-match,#ra-reset,#ra-explore{padding:7px 9px;color:#00674d;font-size:13px}
+#ra-explore{padding-left:0}
+#ra-match:disabled,#ra-export:disabled{opacity:.55;cursor:default}
+#ra-value{font-size:21px;color:#00684f;font-weight:650}
+#ra-draws{display:block;width:100%;margin:6px 0 8px;height:25px;accent-color:#076649;cursor:pointer}
+#ra-needed{font-size:13px;color:#506663}
+.ra-choices input[type=number]{font:inherit;padding:8px;width:100%;color:#183c36;margin-top:3px}
+#ra-values{margin-top:10px}
+.ra-choices #ra-minutes{width:64px;margin:0 4px 0 0}
+.ra-effort{border-top:1px solid var(--line);padding-top:15px;margin-top:14px}
+#ra-order{font-size:14px;padding:9px 7px;max-width:100%;background:white}
+#ra-context{margin:0 0 4px}
+#ra-opening,#ra-block,.ra-export p,.ra-pair p{font-size:14px;color:var(--sub);margin-top:8px}
+#ra-block{font-weight:600;color:#993820}
+.ra-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.ra-pair>div{padding:18px 20px;border-radius:10px;background:#f3f6f3}
+.ra-pair>div+div{background:#e6f5ef}
+.ra-pair h3{font-size:15px}
+.ra-pair strong{font-size:clamp(22px,2.6vw,31px);font-weight:580;display:block;letter-spacing:-.8px;margin-top:7px}
+.ra-pair>div+div strong{color:var(--green)}
+.ra-export{margin-top:18px;overflow-wrap:anywhere}
+.ra-export summary{font-weight:600;color:var(--green);cursor:pointer;margin-top:12px}
+.ra-export pre{max-width:100%;font-size:13px;background:#f4f8f6}
+#planner input:focus-visible,#planner summary:focus-visible{outline:3px solid #448bed;outline-offset:3px}
+@media(min-width:861px) and (max-width:1110px){.tabs{gap:12px}.tabs button{font-size:12px}#planner .hero{align-items:flex-start;flex-direction:column;gap:14px}}
+@media(max-width:920px){.ra-board{grid-template-columns:1fr 1fr}#planner .ra-plan{padding:22px}.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px}.tabs button{padding:9px 0;font-size:13px}}
+@media(max-width:760px){.ra-board,.ra-pair{grid-template-columns:1fr;gap:12px}.ra-top label{margin-top:8px}#ra-studies{width:100%}#ra-studies button{flex:auto;padding:9px 4px}.ra-pair>div{padding:15px}.ra-legend span{font-size:13px}}
+@media(max-width:470px){.tabs button{font-size:12px;padding:7px 0}#planner .ra-plan{padding:19px 15px}.ra-legend span{font-size:12px}.ra-legend span:before{width:7px;height:7px;margin-right:4px}.ra-legend b{font-size:19px}#ra-count{font-size:14px}.ra-top label{width:100%;display:grid;gap:5px}.ra-plan h2{font-size:18px}#ra-studies button{font-size:13px}#ra-source{font-size:12px}}
+@media(max-width:368px){.tabs button{font-size:11px}.ra-legend span{font-size:11px}.ra-legend span:before{margin-right:3px}.ra-legend{gap:2px;grid-template-columns:1fr 1fr 1.15fr}#ra-values{font-size:12px}}
 </style>
 </head>
 <body>
 <header><div class="wrap head"><div class="brand"><svg viewBox="0 0 32 32" class="mark" aria-hidden="true"><path d="M4 3h6v26H4zm9 11L23 3h8L20 14zm0 4h7l11 11h-8z" fill="#b4ecd2"/></svg>Kipimo <span>Replay</span></div><button class="primary" id="open">Build specification</button></div></header>
 <main class="wrap">
-<nav class="tabs" aria-label="Analysis view"><button id="priority-tab" aria-pressed="true">Review queue</button><button id="reader-tab" aria-pressed="false">Reader lab</button><button id="translation-tab" aria-pressed="false">Translation study</button><button id="confidence-lab-tab" aria-pressed="false">Answer or abstain</button><button id="lab-tab" aria-pressed="false">Try a trip</button><button id="replay-tab" aria-pressed="false">Trace replay</button><button id="results-tab" aria-pressed="false">Model studies</button><button id="field-tab" aria-pressed="false">Field trials</button></nav>
-<section id="priority" aria-labelledby="pq-title">
+<nav class="tabs" aria-label="Analysis view"><button id="planner-tab" aria-pressed="true">Audit planner</button><button id="priority-tab" aria-pressed="false">Review queue</button><button id="reader-tab" aria-pressed="false">Reader lab</button><button id="translation-tab" aria-pressed="false">Translation study</button><button id="confidence-lab-tab" aria-pressed="false">Answer or abstain</button><button id="lab-tab" aria-pressed="false">Try a trip</button><button id="replay-tab" aria-pressed="false">Trace replay</button><button id="results-tab" aria-pressed="false">Model studies</button><button id="field-tab" aria-pressed="false">Field trials</button></nav>
+<section id="planner" aria-labelledby="ra-title">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Review planning &nbsp; / &nbsp; Fixed batch</div>
+      <h1 id="ra-title">How much review is enough?</h1>
+      <p>Inspect priority cases first. Then check a random sample of the rest to measure what the ranking could miss.</p>
+    </div>
+    <div class="switch" id="ra-studies" role="group" aria-label="Review population">
+      <button id="ra-reader" aria-pressed="true">Kiswahili</button>
+      <button id="ra-search" aria-pressed="false">English</button>
+      <button id="ra-custom" aria-pressed="false">My batch</button>
+    </div>
+  </div>
+  <div class="board ra-board">
+    <section class="panel ra-plan" aria-labelledby="ra-heading">
+      <div class="row"><h2 id="ra-heading">Review plan</h2><span id="ra-source"></span></div>
+      <div id="ra-calc" aria-live="polite" aria-atomic="true">
+        <p id="ra-count"><b id="ra-number"></b> <span id="ra-unit"></span></p>
+        <div id="ra-bar" aria-hidden="true"><div id="ra-first"></div><div id="ra-part"></div></div>
+        <div class="ra-legend">
+          <div><span>Priority</span><b id="ra-k"></b></div>
+          <div><span>Random</span><b id="ra-n"></b></div>
+          <div><span>Unchecked</span><b id="ra-left"></b></div>
+        </div>
+        <div class="ra-bound"><p id="ra-condition"></p><strong id="ra-result"></strong><p id="ra-note"></p></div>
+      </div>
+      <p hidden id="ra-error" role="alert"></p>
+    </section>
+    <section class="panel ra-choices" aria-label="Plan settings">
+      <div class="row"><h2>Set the review budget</h2><button id="ra-reset">Reset</button></div>
+      <div id="ra-values" class="ra-flex" hidden>
+        <label>Changed cases<input id="ra-size" type="number" value="500" min="1" max="10000" step="1"></label>
+        <label>Priority cases<input id="ra-target" type="number" value="50" min="0" max="10000" step="1"></label>
+      </div>
+      <div id="ra-tolerance">Maximum unseen losses if the sample is clean</div>
+      <div id="ra-limits" role="group" aria-labelledby="ra-tolerance">
+        <button aria-pressed="false">0</button><button aria-pressed="false">1</button>
+        <button aria-pressed="true">4</button><button aria-pressed="false">9</button>
+      </div>
+      <div class="row"><label for="ra-draws">Random checks</label><output id="ra-value" for="ra-draws"></output></div>
+      <input id="ra-draws" type="range" min="0" max="213" step="1" value="96" aria-describedby="ra-needed">
+      <div class="row ra-flex"><p id="ra-needed"></p><button id="ra-match">Use minimum</button></div>
+      <div class="row ra-effort">
+        <label for="ra-minutes"><input id="ra-minutes" type="number" value="2" min="1" max="120" step="1"> min per case</label>
+        <b id="ra-time"></b>
+      </div>
+      <p class="help">Time is an estimate for one reviewer. Set your own pace.</p>
+    </section>
+  </div>
+  <section class="panel" id="ra-replay" aria-labelledby="ra-test">
+    <div class="row ra-top">
+      <div><div id="ra-context" class="eyebrow"></div>
+      <h2 id="ra-test">What if we kept following the ranking?</h2></div>
+      <label>Order <select id="ra-order"><option value="drop">Largest margin drop</option><option value="old">Strongest original</option><option value="new">Weakest new answer</option></select></label>
+    </div>
+    <p id="ra-opening"></p>
+    <div class="ra-pair">
+      <div><h3 id="ra-follow"></h3><strong id="ra-observed"></strong><p id="ra-after"></p></div>
+      <div><h3 id="ra-uniform"></h3><strong id="ra-chance"></strong><p id="ra-expect"></p></div>
+    </div>
+    <p id="ra-block"></p>
+    <button id="ra-explore">Inspect the ranked cases →</button>
+  </section>
+  <section class="panel ra-export">
+    <div class="row"><h2>Run a private review</h2><button id="ra-export">Export batch JSON</button></div>
+    <p id="ra-explain"></p>
+    <details id="ra-steps">
+      <summary>Use the file with Kipimo</summary>
+      <p>Place the export in the ignored <code>build/</code> folder of your Kipimo checkout. For your own batch, replace the example IDs with the complete ranked list of opaque numeric IDs and use a new batch name. Keep private data outside Git. Freeze the file before any judgments.</p>
+      <pre id="ra-command"></pre>
+      <p>Keep the printed fingerprint outside the review folder. Open <code>build/check/review.html</code>, look up each ID in your own system and export the judgments. Use the downloaded path and the saved fingerprint with the verifier.</p>
+      <pre id="ra-verify"></pre>
+      <p>An observed loss blocks the change. A clean review stays on hold. A failed integrity check invalidates the result.</p>
+    </details>
+    <details><summary>What the 95% bound means</summary>
+      <p>Choose the sample size before inspecting outcomes. Draw uniformly without replacement from the fixed remainder. For each possible number of losses, calculate the chance of seeing zero. The bound keeps the largest count for which that chance exceeds 5%. The verifier also handles samples with losses.</p>
+      <p>With correct labels, the procedure covers the actual unseen count on at least 95% of repeated random draws. This applies to one fixed batch, with no repeated draws or early stopping. It says nothing about future traffic or human error rates. Plan multiple groups together in the command line for simultaneous coverage.</p>
+    </details>
+  </section>
+  <p class="foot">Kipimo Replay &nbsp; / &nbsp; Offline analysis &nbsp; / &nbsp; No production approval</p>
+</section>
+<section id="priority" hidden aria-labelledby="pq-title">
   <div class="hero pq-hero">
     <div><div class="eyebrow" id="pq-source"></div>
       <h1 id="pq-title">Which changes deserve a closer look?</h1>

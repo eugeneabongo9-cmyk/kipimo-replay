@@ -22,7 +22,7 @@ namespace Priority {
   };
   const reasons:Record<string,string>={Y:"Exact answer",D:"Wrong passage",S:"Wrong span","?":"Reference absent"};
   const lost=(r:Row)=>r.result[0]==="Y"&&r.result[1]!=="Y";
-  function rank(signals:Signal[],mode:Mode){
+  export function rank(signals:Signal[],mode:Mode){
     const key=(r:Signal)=>mode==="drop"?r.new-r.old:mode==="old"?-r.old:r.new;
     return signals.filter(r=>r.change!=="same").sort((a,b)=>key(a)-key(b)||a.id-b.id).map(r=>r.id);
   }

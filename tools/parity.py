@@ -97,7 +97,43 @@ def check(archive=False):
     print("PASS ·", len(queries), "Python and TypeScript responses identical")
 
 
+def review_parity():
+    from kipimo.review import minimum, upper
+
+    cases = [
+        (size, draws, limit)
+        for size in [*range(32), 79, 213, 234, 1000, 10000]
+        for draws in (
+            range(size + 1) if size < 32 else [0, 1, size // 2, size - 1, size]
+        )
+        for limit in (0, 1, 4, 9)
+    ]
+    proc = subprocess.run(
+        [
+            "node",
+            "-e",
+            """
+    const {Planner}=require('./explorer/index.js');
+    const rows=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+    process.stdout.write(JSON.stringify(rows.map(([s,d,l])=>[Planner.bound(s,d),Planner.minimum(s,l)])));
+    """,
+        ],
+        cwd=ROOT,
+        input=json.dumps(cases),
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=45,
+    )
+    actual = json.loads(proc.stdout)
+    for (size, draws, limit), out in zip(cases, actual, strict=True):
+        if [upper(size, draws, 0), minimum(size, limit)] != out:
+            raise ValueError(f"Review calculation differs at {size}, {draws}, {limit}")
+    print("PASS ·", len(cases), "Python and TypeScript review calculations matched")
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--archive", action="store_true")
     check(cli.parse_args().archive)
+    review_parity()
